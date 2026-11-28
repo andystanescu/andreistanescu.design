@@ -38,14 +38,9 @@ export function getInsights(): Insight[] {
     .all(now) as Insight[];
 }
 
-/** Published articles in publication-date order for the homepage. */
+/** Follow the admin order so its first eligible article is featured. */
 export function getHomepageInsights(): Insight[] {
-  return getInsights().map((insight, order) => ({ insight, order }))
-    .sort((a, b) => {
-      const dateA = Date.parse(a.insight.published_at) || 0;
-      const dateB = Date.parse(b.insight.published_at) || 0;
-      return dateB - dateA || a.order - b.order;
-    }).slice(0, 3).map(({ insight }) => insight);
+  return getInsights().slice(0, 3);
 }
 
 export function getInsightBySlug(slug: string, includeUnpublished = false): Insight | undefined {
