@@ -79,3 +79,14 @@
 }
 
 @media (prefers-reduced-motion: reduce) { .filterResults, .card { animation: none; } }
+
+/* Article filters stay on one line; an overflow menu holds the remaining tags. */
+.tagBar{position:relative;display:flex;align-items:center;gap:var(--space-200);width:100%;min-width:0;padding-bottom:var(--space-100)}
+.tagMeasurements{position:absolute;left:0;top:0;display:flex;gap:var(--space-200);width:max-content;visibility:hidden;pointer-events:none;contain:layout}
+.visibleTag{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.moreWrap{position:relative;flex:none;margin-left:auto}
+.moreButton{min-width:44px;font-size:20px;line-height:1}
+.moreMenu{position:absolute;z-index:20;top:calc(100% + var(--space-100));right:0;display:flex;flex-direction:column;gap:var(--space-50);width:max-content;max-width:min(320px,90vw);max-height:50vh;overflow:auto;padding:var(--space-100);border:1px solid var(--border-default);border-radius:var(--radius-md);background:var(--bg-surface);box-shadow:var(--shadow-level-2)}
+.moreMenu button{width:100%;padding:var(--space-100) var(--space-200);border:0;border-radius:var(--radius-sm);background:transparent;color:var(--text-primary);font:500 14px/1.4 var(--font-family-body);text-align:left;cursor:pointer;overflow-wrap:anywhere}
+.moreMenu button:hover,.moreMenu button:focus-visible{background:var(--bg-subtle);color:var(--text-accent)}
+@media(max-width:900px){.tagBar{gap:var(--space-150)}.tagMeasurements{gap:var(--space-150)}.tagBar .filter,.tagBar .filterActive{min-height:44px}}

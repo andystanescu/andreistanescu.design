@@ -1,10 +1,11 @@
 "use client";
 
-import { useMemo, useRef, useState, type PointerEvent } from "react";
+import { useMemo, useState } from "react";
 import type { Insight } from "@/data/insights";
 import { calculateReadingTime } from "@/lib/readingTime";
 import { ArticlePreview } from "@/components/insights/ArticlePreview/ArticlePreview";
 import { EmptyState } from "@/components/EmptyState/EmptyState";
+import { ArticleTagFilters } from "./ArticleTagFilters";
 import styles from "./InsightsListing.module.css";
 
 function getTags(value: string) {
@@ -18,7 +19,6 @@ function getFilterValues(insight: Insight) {
 export function InsightsListing({ insights }: { insights: Insight[] }) {
   const [selectedTag, setSelectedTag] = useState("All");
   const [visibleCount, setVisibleCount] = useState(9);
-  const dragState = useRef({ active: false, startX: 0, scrollLeft: 0, moved: false });
   const tags = useMemo(
     () => Array.from(new Set(insights.flatMap(getFilterValues))),
     [insights]
@@ -36,39 +36,12 @@ export function InsightsListing({ insights }: { insights: Insight[] }) {
     setVisibleCount(9);
   };
 
-  const startFilterDrag = (event: PointerEvent<HTMLDivElement>) => {
-    dragState.current = { active: false, startX: 0, scrollLeft: 0, moved: false };
-    if (event.pointerType === "touch" || event.button !== 0) return;
-    if (event.currentTarget.scrollWidth <= event.currentTarget.clientWidth) return;
-    dragState.current = { active: true, startX: event.clientX, scrollLeft: event.currentTarget.scrollLeft, moved: false };
-  };
-
-  const moveFilterDrag = (event: PointerEvent<HTMLDivElement>) => {
-    if (!dragState.current.active) return;
-    const distance = event.clientX - dragState.current.startX;
-    if (Math.abs(distance) <= 4) return;
-    dragState.current.moved = true;
-    if (!event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.setPointerCapture(event.pointerId);
-    event.currentTarget.scrollLeft = dragState.current.scrollLeft - distance;
-  };
-
-  const endFilterDrag = (event: PointerEvent<HTMLDivElement>) => {
-    if (!dragState.current.active) return;
-    dragState.current.active = false;
-    if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
-  };
-
   if (insights.length === 0) return null;
 
   return (
     <>
       <section className={styles.featuredSection}>
-        <div className={styles.filters} role="list" aria-label="Filter articles by tag" data-scroll-group onPointerDown={startFilterDrag} onPointerMove={moveFilterDrag} onPointerUp={endFilterDrag} onPointerCancel={endFilterDrag}>
-          <button type="button" aria-pressed={selectedTag === "All"} className={selectedTag === "All" ? styles.filterActive : styles.filter} onClick={() => selectTag("All")}>All</button>
-          {tags.map((tag) => (
-            <button key={tag} type="button" aria-pressed={selectedTag === tag} className={selectedTag === tag ? styles.filterActive : styles.filter} onClick={() => selectTag(tag)}>{tag}</button>
-          ))}
-        </div>
+        <ArticleTagFilters tags={tags} selected={selectedTag} onSelect={selectTag} />
 
         {featured && <ArticlePreview key={featured.slug} className={styles.filterResults} slug={featured.slug} category={featured.category} title={featured.title} excerpt={featured.excerpt} minutes={calculateReadingTime(featured.body)} thumbnail={featured.thumbnail_image} featured headingLevel="h2" />}
       </section>

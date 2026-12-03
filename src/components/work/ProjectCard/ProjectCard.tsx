@@ -24,10 +24,10 @@ export function ProjectCard({ slug, title, description, thumbnail, heroCode, cat
   const Heading = headingLevel;
   const statuses = [inProgress ? "In progress" : "", protectedStudy ? "Protected" : ""].filter(Boolean);
   return (
-    <Link className={`${styles.card} ${featured ? styles.featured : ""} ${className}`} href={`/work/${encodeURIComponent(slug)}`} data-scroll-group>
+    <Link className={`${styles.card} ${featured ? styles.featured : ""} ${className}`} href={`/work/${encodeURIComponent(slug)}`} data-scroll-group data-project-card>
       <p className={`label-eyebrow ${styles.kicker}`}>{category || "Case study"} / {String(index).padStart(2, "0")}</p>
       <Heading className={`${featured ? "heading-01" : "heading-03"} ${styles.title}`}>{title}</Heading>
-      <p className={`body-small ${styles.description}`}>{description}</p>
+      <p className={`body-small ${styles.description}`} data-project-description>{description}</p>
       <div className={`${styles.media} ${mediaTreatment === "feature" ? styles.featureMedia : styles.standardMedia}`} style={thumbnail ? { backgroundImage: `url(${thumbnail})` } : undefined} aria-hidden="true"><ThumbnailMotion code={heroCode} /></div>
       {(year || statuses.length > 0) && <div className={styles.metadata}>{year && <span>{year}</span>}{statuses.map((status) => <span key={status}>{status}</span>)}</div>}
       <span className={styles.action}>View case study <ArrowIcon size={16} /></span>
