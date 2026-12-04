@@ -72,7 +72,7 @@ export function LiveComponentBlock({ code, chrome = "framed", runtime = "auto", 
     return <StaticCodeSurface code={code} chrome={displayChrome} language={language || "code"} />;
   }
 
-  return <ReactComponentSurface code={code} chrome={displayChrome} revision={revision} onRetry={() => setRevision((value) => value + 1)} fill={fill} onReady={onReady} onFailure={onFailure} />;
+  return <ReactComponentSurface code={code} chrome={displayChrome} revision={revision} onRetry={() => setRevision((value) => value + 1)} fill={fill} publicInline={publicInline} onReady={onReady} onFailure={onFailure} />;
 }
 
 function StaticCodeSurface({ code, chrome, language }: { code: string; chrome: "framed" | "minimal"; language: string }) {
@@ -161,7 +161,7 @@ function HtmlComponentSurface({ code, chrome, language, autoHeight }: { code: st
   );
 }
 
-function ReactComponentSurface({ code, chrome, revision, onRetry, fill, onReady, onFailure }: { code: string; chrome: "framed" | "minimal"; revision: number; onRetry: () => void; fill: boolean; onReady?: () => void; onFailure?: () => void }) {
+function ReactComponentSurface({ code, chrome, revision, onRetry, fill, publicInline, onReady, onFailure }: { code: string; chrome: "framed" | "minimal"; revision: number; onRetry: () => void; fill: boolean; publicInline: boolean; onReady?: () => void; onFailure?: () => void }) {
   const [view, setView] = React.useState<"preview" | "code">("preview");
   const [copied, setCopied] = React.useState(false);
   const [error, setError] = React.useState("");
@@ -220,7 +220,7 @@ function ReactComponentSurface({ code, chrome, revision, onRetry, fill, onReady,
           </button>
         </div>
       </div>}
-      {view === "preview" ? error ? <InteractiveErrorState message={error} onRetry={() => { setError(""); onRetry(); }} /> : <div className={`${chrome === "minimal" ? styles.previewMinimal : styles.preview} ${fill ? styles.fill : ""}`}>{runtimeUrl && <iframe key={revision} ref={frameRef} title="Interactive component preview" sandbox="allow-scripts" srcDoc={`<!doctype html><html><head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-eval' ${runtimeUrl}; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:; connect-src 'none'; frame-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'"><meta name="viewport" content="width=device-width, initial-scale=1"><style>html,body{margin:0;padding:0;background:transparent}html{overflow-y:hidden}${fill ? "html,body,#preview-root,#preview-root>[data-live-wrapper],#preview-root>[data-live-wrapper]>[data-live-result]{width:100%;height:100%;min-width:0;min-height:0}html,body,#preview-root{overflow:hidden}" : ""}*{box-sizing:border-box}</style><script defer src="${runtimeUrl}"></script></head><body><div id="preview-root"></div></body></html>`} className={styles.htmlPreviewAuto} style={{ height: fill ? "100%" : height }} />}</div> : <pre className={styles.code}><code>{code}</code></pre>}
+      {view === "preview" ? error ? <InteractiveErrorState message={error} onRetry={() => { setError(""); onRetry(); }} /> : <div className={`${chrome === "minimal" ? styles.previewMinimal : styles.preview} ${fill ? styles.fill : ""}`}>{runtimeUrl && <iframe key={revision} ref={frameRef} title="Interactive component preview" sandbox="allow-scripts" srcDoc={`<!doctype html><html><head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-eval' ${runtimeUrl}; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:; connect-src 'none'; frame-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'"><meta name="viewport" content="width=device-width, initial-scale=1"><style>html,body{margin:0;padding:0;background:${publicInline ? "var(--bg-canvas, transparent)" : "transparent"}}html{overflow-y:hidden}${fill ? "html,body,#preview-root,#preview-root>[data-live-wrapper],#preview-root>[data-live-wrapper]>[data-live-result]{width:100%;height:100%;min-width:0;min-height:0}html,body,#preview-root{overflow:hidden}" : ""}*{box-sizing:border-box}</style><script defer src="${runtimeUrl}"></script></head><body><div id="preview-root"></div></body></html>`} className={styles.htmlPreviewAuto} style={{ height: fill ? "100%" : height, ...(publicInline ? { background: "var(--bg-canvas)" } : {}) }} />}</div> : <pre className={styles.code}><code>{code}</code></pre>}
     </div>
   );
 }
