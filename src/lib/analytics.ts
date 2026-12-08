@@ -217,7 +217,7 @@ export function getEngagementDashboardData(range: EngagementRange, options: { co
   }
   const journeyPageSize = 10;
   const requestedJourneyPage = Math.max(1, Math.min(1_000_000, Math.floor(options.journeyPage || 1)));
-  const journeyCondition = " AND ((SELECT COUNT(*) FROM engagement_pages p WHERE p.session_id=s.session_id) > 1 OR s.engagement_level='deep')";
+  const journeyCondition = " AND EXISTS (SELECT 1 FROM engagement_pages p WHERE p.session_id=s.session_id)";
   const journeyTotal = (db.prepare(`SELECT COUNT(*) AS total FROM engagement_sessions s WHERE s.actor_class IN ('likely_human','uncertain')${filter.clause}${journeyCondition}`).get(...filter.params) as { total: number }).total;
   const journeyPage = Math.min(requestedJourneyPage, Math.max(1, Math.ceil(journeyTotal / journeyPageSize)));
   const journeyOffset = (journeyPage - 1) * journeyPageSize;

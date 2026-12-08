@@ -92,6 +92,7 @@ export function EngagementTracker() {
     if (lastPage.current !== pathname) {
       emit("page_view");
       lastPage.current = pathname;
+      flush();
     }
 
     const content = document.querySelector<HTMLElement>('main [class*="RichContent_content"], main [class*="articleBody"], main article, main') || document.querySelector<HTMLElement>("main");
