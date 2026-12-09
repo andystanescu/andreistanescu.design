@@ -40,6 +40,7 @@ export function LatestInsights() {
             featured
             headingLevel="h2"
             presentation="editorial"
+            className={styles.featuredArticle}
           />
           {supporting.length > 0 && (
             <div className={styles.supporting}>
