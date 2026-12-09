@@ -13,6 +13,8 @@ import { readCategorySelection, replaceCaseStudyCategories } from "@/lib/categor
 import { getSessionSecret } from "@/lib/auth";
 import { encryptCaseStudyPassword } from "@/lib/caseStudyPasswordEncryption";
 import { markEditorAssessmentPlacement } from "@/lib/assessmentPlacement";
+import { parseCvHighlights, readCvPurposes } from "@/lib/cvHighlights";
+import { validCaseStudyCompany } from "@/lib/caseStudyCompany";
 
 export async function POST(
   request: NextRequest,
@@ -21,6 +23,16 @@ export async function POST(
   const { id } = await params;
   const form = await request.formData();
   const intent = String(form.get("intent") ?? "publish");
+  let cvHighlights: string | undefined;
+  if (form.has("cv_highlights") && intent !== "discard_body_draft" && intent !== "save_assessment_engagements") {
+    try {
+      const highlights = parseCvHighlights(JSON.parse(String(form.get("cv_highlights"))));
+      const purposes = readCvPurposes((db.prepare("SELECT value FROM settings WHERE key = 'cv_purposes'").get() as { value: string } | undefined)?.value);
+      const ids = new Set(purposes.map((purpose) => purpose.id));
+      if (highlights.some((highlight) => highlight.purposeIds.some((purpose) => !ids.has(purpose)))) throw new Error("A selected purpose no longer exists.");
+      cvHighlights = JSON.stringify(highlights);
+    } catch { return NextResponse.json({ error: "CV highlights could not be saved. Check the selected purposes." }, { status: 400 }); }
+  }
   if (intent === "discard_body_draft") {
     db.prepare("UPDATE case_studies SET body_draft = NULL, body_draft_enabled = 0 WHERE id = ?").run(id);
     return NextResponse.json({ discarded: true });
@@ -48,7 +60,7 @@ export async function POST(
   let categories;
   try { categories = readCategorySelection(form); } catch { return NextResponse.json({ error: "Invalid category selection" }, { status: 400 }); }
   const category = categories ? categories[0]?.name ?? "" : String(form.get("category") ?? "").trim();
-  const year = String(form.get("year") ?? "").trim();
+  const yearInput = form.has("year") ? String(form.get("year") ?? "").trim() : null;
   const projectRole = String(form.get("project_role") ?? "").trim();
   const contribution = String(form.get("contribution") ?? "").trim();
   const timeline = String(form.get("timeline") ?? "").trim();
@@ -104,7 +116,7 @@ export async function POST(
   }
 
   const existing = db
-    .prepare("SELECT body, cover_image, thumbnail_image, hero_code, published, password_hashes, published_at FROM case_studies WHERE id = ?")
+    .prepare("SELECT body, cover_image, thumbnail_image, hero_code, published, password_hashes, published_at, year, company_name FROM case_studies WHERE id = ?")
     .get(id) as {
       body: string;
       cover_image: string;
@@ -113,7 +125,12 @@ export async function POST(
       published: number;
       password_hashes: string;
       published_at: string;
+      year: string;
+      company_name: string;
     } | undefined;
+  const year = yearInput ?? existing?.year ?? "";
+  const company = form.has("company_name") ? String(form.get("company_name") ?? "").trim() : existing?.company_name ?? "";
+  if (!validCaseStudyCompany(db, company, existing?.company_name)) return NextResponse.json({ error: "Select a company from Experience." }, { status: 400 });
   const published = intent === "publish" ? 1 : Number(existing?.published ?? 0);
   const publishedBody = intent === "publish" && !bodyDraftEnabled ? body : existing?.body ?? "";
   const bodyDraft = body === publishedBody ? null : body;
@@ -198,6 +215,8 @@ export async function POST(
       const code = saveHeroVisualCode(existing?.hero_code ?? "", String(form.get("hero_code") ?? ""), intent === "publish");
       db.prepare("UPDATE case_studies SET hero_code = ?, hero_code_draft = ? WHERE id = ?").run(code.live, code.draft, id);
     }
+    if (cvHighlights !== undefined) db.prepare("UPDATE case_studies SET cv_highlights = ? WHERE id = ?").run(cvHighlights, id);
+    db.prepare("UPDATE case_studies SET company_name = ? WHERE id = ?").run(company, id);
     if (categories && existing) replaceCaseStudyCategories(Number(id), categories);
     db.exec("COMMIT");
   } catch {

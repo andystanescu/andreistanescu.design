@@ -19,16 +19,19 @@ import type { RelatedReadingOption } from "@/lib/relatedReadings";
 import { assessmentEditorBody } from "@/lib/assessmentPlacement";
 import { parseCaseStudyOverview } from "@/lib/caseStudyOverview";
 import { LiveComponentBlock } from "@/components/LiveComponentBlock/LiveComponentBlock";
+import { CvHighlightsEditor } from "./CvHighlightsEditor";
+import { readCvHighlights, type CvPurpose } from "@/lib/cvHighlights";
 
 type CategoryOption = { id: number; name: string };
 type PasswordEntry = { name: string; masked: string; revealable?: boolean };
-type Props = { study: CaseStudy; metrics: CaseStudyMetric[]; assessment: CaseStudyAssessment; categories: CategoryOption[]; selectedCategoryIds: number[]; relatedReadings: RelatedReadingOption[]; existingTags: string[]; passwordRequired: boolean; passwordEntries: PasswordEntry[]; authorAvatarUrl?: string; action?: string };
-type Tab = "details" | "outcomes" | "overview" | "assessment" | "content" | "metadata" | "visibility";
+type Props = { study: CaseStudy; metrics: CaseStudyMetric[]; assessment: CaseStudyAssessment; categories: CategoryOption[]; selectedCategoryIds: number[]; relatedReadings: RelatedReadingOption[]; existingTags: string[]; passwordRequired: boolean; passwordEntries: PasswordEntry[]; authorAvatarUrl?: string; action?: string; purposes: CvPurpose[]; companies: string[] };
+type Tab = "details" | "outcomes" | "overview" | "highlights" | "assessment" | "content" | "metadata" | "visibility";
 
-export function CaseStudyEditor({ study, metrics, assessment, categories, selectedCategoryIds, relatedReadings, existingTags, passwordRequired, passwordEntries, authorAvatarUrl, action }: Props) {
+export function CaseStudyEditor({ study, metrics, assessment, categories, selectedCategoryIds, relatedReadings, existingTags, passwordRequired, passwordEntries, authorAvatarUrl, action, purposes, companies }: Props) {
   const editing = study.id > 0;
   const overview = parseCaseStudyOverview(study.overview);
   const [tab, setTab] = useState<Tab>(editing ? "content" : "details");
+  const [cvHighlights, setCvHighlights] = useState(() => readCvHighlights(study.cv_highlights));
   const studyAuthor = "author" in study && typeof study.author === "string" ? study.author : "";
   const publishedDate = "published_at" in study && typeof study.published_at === "string" ? study.published_at : "";
   const formRef = useRef<HTMLFormElement>(null);
@@ -133,14 +136,15 @@ export function CaseStudyEditor({ study, metrics, assessment, categories, select
   return (
     <form ref={formRef} data-editor-page className={`${adminStyles.form} ${styles.editorForm}`} action={action ?? `/api/admin/case-studies/${study.id}`} method="POST" encType="multipart/form-data" onInput={markUnsaved} onChange={markUnsaved}>
       <input type="hidden" name="hero_code" value={heroCode} />
+      <input type="hidden" name="cv_highlights" value={JSON.stringify(cvHighlights)} />
       <input type="hidden" name="assessment_placement" value={assessment.placement} />
       <header className={styles.editorHeader}>
           <div className={styles.editorHeading}><p className={styles.editorEyebrow}>ADMIN · CASE STUDY</p><h1>{editing ? study.title : "New case study"}</h1></div>
           <div className={styles.editorActions}>{saveState !== "idle" && <span className={styles.saveStatus}>{saveState === "saving" ? "Saving…" : saveState === "error" ? "Save failed" : "Saved"}</span>}{editing && <><button type="button" className={adminStyles.secondaryButton} onClick={() => void saveDraft()}>Save</button><Link href={`/work/${encodeURIComponent(study.slug)}?preview=1`} target="_blank" className={adminStyles.secondaryButton}>Preview</Link></>}<Link href="/admin/case-studies" className={adminStyles.tertiaryButton}>Cancel</Link><button type="submit" name="intent" value={editing ? "publish" : "draft"} className={adminStyles.submit}>{editing ? "Publish" : "Create case study"}</button></div>
         <div className={styles.tabs} role="tablist" aria-label="Case study details">
-        {(["details", "outcomes", "overview", "assessment", "content", "metadata", "visibility"] as const).map((value) => (
+        {(["details", "outcomes", "overview", "highlights", "assessment", "content", "metadata", "visibility"] as const).map((value) => (
           <button key={value} id={`case-study-tab-${value}`} type="button" role="tab" aria-selected={tab === value} aria-controls={`case-study-panel-${value}`} tabIndex={tab === value ? 0 : -1} className={tab === value ? styles.tabActive : styles.tab} onClick={() => setTab(value)}>
-            {value === "details" ? "Details" : value === "outcomes" ? "Outcomes" : value === "overview" ? "Overview" : value === "assessment" ? "Assessment" : value === "metadata" ? "Metadata and SEO" : value === "visibility" ? "Visibility" : "Content"}
+            {value === "details" ? "Details" : value === "outcomes" ? "Outcomes" : value === "overview" ? "Overview" : value === "highlights" ? "CV highlights" : value === "assessment" ? "Assessment" : value === "metadata" ? "Metadata and SEO" : value === "visibility" ? "Visibility" : "Content"}
           </button>
         ))}
         </div>
@@ -150,7 +154,7 @@ export function CaseStudyEditor({ study, metrics, assessment, categories, select
       <div className={styles.editorMain}>
       <section id="case-study-panel-details" role="tabpanel" aria-labelledby="case-study-tab-details" hidden={tab !== "details"} className={styles.panel} aria-label="Case study details">
         <CategoryCards categories={categories} selectedIds={selectedCategoryIds} />
-        <Field label="Year"><select name="year" defaultValue={study.year} className={adminStyles.input}><option value="">Select a year</option>{Array.from({ length: new Date().getFullYear() - 2014 }, (_, index) => String(new Date().getFullYear() - index)).map((year) => <option key={year} value={year}>{year}</option>)}</select></Field>
+        <Field label="Company"><select name="company_name" defaultValue={study.company_name} className={adminStyles.input}><option value="">Select a company</option>{study.company_name && !companies.includes(study.company_name) && <option value={study.company_name}>{study.company_name} (no longer in Experience)</option>}{companies.map((company) => <option key={company} value={company}>{company}</option>)}</select><small className="body-small">Companies come from Experience. This selection connects highlights to a company in the CV and is not displayed on the case study.</small></Field>
         <Field label="Slug (used in the URL: /work/…)" ><input name="slug" defaultValue={study.slug} required className={adminStyles.input} /></Field>
         <Field label="Eyebrow"><input name="eyebrow" defaultValue={study.eyebrow} className={adminStyles.input} /></Field>
         <Field label="Title"><input name="title" defaultValue={study.title} required className={adminStyles.input} /></Field>
@@ -179,6 +183,10 @@ export function CaseStudyEditor({ study, metrics, assessment, categories, select
         <Field label="What changed"><textarea name="overview_change" defaultValue={overview.change} className={adminStyles.textarea} rows={4} /></Field>
         <label className={adminStyles.checkboxField}><input type="checkbox" name="overview_public" role="switch" defaultChecked={overview.publicWhenProtected} /><span className={adminStyles.switch} aria-hidden="true" /><span>Show overview without a password</span></label>
         <p className="body-small">When off, the overview is visible only after a protected case study is unlocked. Unprotected case studies show it normally.</p>
+      </section>
+
+      <section id="case-study-panel-highlights" role="tabpanel" aria-labelledby="case-study-tab-highlights" hidden={tab !== "highlights"} className={styles.panel} aria-label="CV highlights">
+        <CvHighlightsEditor initialPurposes={purposes} highlights={cvHighlights} onChange={(next) => { setCvHighlights(next); markUnsaved(); }} />
       </section>
 
       <section id="case-study-panel-assessment" role="tabpanel" aria-labelledby="case-study-tab-assessment" hidden={tab !== "assessment"} className={styles.panel} aria-label="Assessment">

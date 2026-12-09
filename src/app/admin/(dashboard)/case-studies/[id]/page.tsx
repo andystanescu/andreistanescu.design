@@ -8,6 +8,8 @@ import { getCaseStudyAssessment } from "@/data/caseStudies";
 import { getSettings } from "@/lib/settings";
 import { getRelatedReadingOptions } from "@/lib/relatedReadings";
 import { getCategories, getCaseStudyCategoryIds } from "@/lib/categories";
+import { readCvPurposes } from "@/lib/cvHighlights";
+import { getExperienceCompanies } from "@/lib/caseStudyCompany";
 
 export const dynamic = "force-dynamic";
 
@@ -52,7 +54,7 @@ export default async function EditCaseStudyPage({
   return (
     <>
       {error && <p style={{ color: "var(--border-error)" }}>{error}</p>}
-      <CaseStudyEditor existingTags={getExistingTags()} study={clientStudy} metrics={metrics} assessment={assessment} categories={categories.map((category) => ({ ...category }))} selectedCategoryIds={getCaseStudyCategoryIds(study.id)} relatedReadings={getRelatedReadingOptions({ slug: study.slug, contentType: "case_study" })} passwordRequired={Boolean(study.password_required)} passwordEntries={passwordEntries} authorAvatarUrl={getSettings().about_hero_image} />
+      <CaseStudyEditor companies={getExperienceCompanies(db)} purposes={readCvPurposes((db.prepare("SELECT value FROM settings WHERE key = 'cv_purposes'").get() as { value: string } | undefined)?.value)} existingTags={getExistingTags()} study={clientStudy} metrics={metrics} assessment={assessment} categories={categories.map((category) => ({ ...category }))} selectedCategoryIds={getCaseStudyCategoryIds(study.id)} relatedReadings={getRelatedReadingOptions({ slug: study.slug, contentType: "case_study" })} passwordRequired={Boolean(study.password_required)} passwordEntries={passwordEntries} authorAvatarUrl={getSettings().about_hero_image} />
     </>
   );
 }

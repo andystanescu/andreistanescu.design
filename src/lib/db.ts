@@ -277,6 +277,7 @@ db.exec(`
 `);
 addColumnIfMissing("case_studies", "category", "category TEXT NOT NULL DEFAULT ''");
 addColumnIfMissing("case_studies", "year", "year TEXT NOT NULL DEFAULT ''");
+addColumnIfMissing("case_studies", "company_name", "company_name TEXT NOT NULL DEFAULT ''");
 addColumnIfMissing("case_studies", "project_role", "project_role TEXT NOT NULL DEFAULT ''");
 addColumnIfMissing("case_studies", "contribution", "contribution TEXT NOT NULL DEFAULT ''");
 addColumnIfMissing("case_studies", "timeline", "timeline TEXT NOT NULL DEFAULT ''");
@@ -285,6 +286,7 @@ addColumnIfMissing("case_studies", "team", "team TEXT NOT NULL DEFAULT ''");
 addColumnIfMissing("case_studies", "outcome_eyebrow", "outcome_eyebrow TEXT NOT NULL DEFAULT 'OUTCOMES'");
 addColumnIfMissing("case_studies", "outcome_title", "outcome_title TEXT NOT NULL DEFAULT ''");
 addColumnIfMissing("case_studies", "overview", "overview TEXT NOT NULL DEFAULT '{}'");
+addColumnIfMissing("case_studies", "cv_highlights", "cv_highlights TEXT NOT NULL DEFAULT '[]'");
 addColumnIfMissing("case_studies", "metrics", "metrics TEXT NOT NULL DEFAULT '[]'");
 addColumnIfMissing("case_studies", "assessment", "assessment TEXT NOT NULL DEFAULT '{}'");
 addColumnIfMissing("case_studies", "password_required", "password_required INTEGER NOT NULL DEFAULT 0");

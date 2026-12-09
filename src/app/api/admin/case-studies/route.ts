@@ -13,6 +13,8 @@ import { getSessionSecret } from "@/lib/auth";
 import { encryptCaseStudyPassword } from "@/lib/caseStudyPasswordEncryption";
 import { assessmentCriteriaList, getPrimaryComplexityDrivers, parseAssessmentActivityCategories } from "@/data/caseStudyAssessment";
 import { markEditorAssessmentPlacement } from "@/lib/assessmentPlacement";
+import { parseCvHighlights, readCvPurposes } from "@/lib/cvHighlights";
+import { validCaseStudyCompany } from "@/lib/caseStudyCompany";
 
 export async function POST(request: NextRequest) {
   const form = await request.formData();
@@ -22,6 +24,8 @@ export async function POST(request: NextRequest) {
   try { categories = readCategorySelection(form); } catch { return new Response("Invalid category selection", { status: 400 }); }
   const category = categories ? categories[0]?.name ?? "" : String(form.get("category") ?? "").trim();
   const year = String(form.get("year") ?? "").trim();
+  const company = String(form.get("company_name") ?? "").trim();
+  if (!validCaseStudyCompany(db, company)) return new Response("Select a company from Experience.", { status: 400 });
   const projectRole = String(form.get("project_role") ?? "").trim();
   const contribution = String(form.get("contribution") ?? "").trim();
   const timeline = String(form.get("timeline") ?? "").trim();
@@ -63,6 +67,13 @@ export async function POST(request: NextRequest) {
   catch { return new Response("Engagement data could not be read.", { status: 400 }); }
   const scores = Object.fromEntries(assessmentCriteriaList.map(({ key }) => [key, Math.max(0, Math.min(5, Number(form.get(`assessment_score_${key}`)) || 0))]));
   const assessment = JSON.stringify({ scores, activityCategories, overall: String(form.get("assessment_overall") ?? "").trim(), overallDescription: String(form.get("assessment_overall_description") ?? "").trim(), primaryDrivers: getPrimaryComplexityDrivers(scores), placement: String(form.get("assessment_placement") ?? "start") });
+  let cvHighlights: string;
+  try {
+    const highlights = parseCvHighlights(JSON.parse(String(form.get("cv_highlights") ?? "[]")));
+    const ids = new Set(readCvPurposes((db.prepare("SELECT value FROM settings WHERE key = 'cv_purposes'").get() as { value: string } | undefined)?.value).map((purpose) => purpose.id));
+    if (highlights.some((highlight) => highlight.purposeIds.some((purpose) => !ids.has(purpose)))) throw new Error("Invalid purpose.");
+    cvHighlights = JSON.stringify(highlights);
+  } catch { return new Response("CV highlights could not be saved. Check the selected purposes.", { status: 400 }); }
 
   const maxPosition = db
     .prepare("SELECT COALESCE(MAX(position), -1) AS max FROM case_studies")
@@ -104,6 +115,8 @@ export async function POST(request: NextRequest) {
     );
     db.prepare("UPDATE case_studies SET hero_code = ? WHERE id = ?").run(String(form.get("hero_code") ?? "").slice(0, 100000), Number(result.lastInsertRowid));
     db.prepare("UPDATE case_studies SET assessment = ? WHERE id = ?").run(assessment, Number(result.lastInsertRowid));
+    db.prepare("UPDATE case_studies SET cv_highlights = ? WHERE id = ?").run(cvHighlights, Number(result.lastInsertRowid));
+    db.prepare("UPDATE case_studies SET company_name = ? WHERE id = ?").run(company, Number(result.lastInsertRowid));
     if (categories) replaceCaseStudyCategories(Number(result.lastInsertRowid), categories);
     applyPendingCategoryAssignments(db, Number(result.lastInsertRowid), slug);
     if (passwordRequired || passwordHashes.length) {

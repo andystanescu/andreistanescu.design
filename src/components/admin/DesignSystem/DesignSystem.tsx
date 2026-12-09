@@ -172,7 +172,7 @@ export function DesignSystem({ palettes, icons, iconSources, section, sources, i
 
     <Section id="media" eyebrow="SITE COMPONENTS" title="Media & gallery" description="Use media containers for figures and interactive content. The gallery includes keyboard controls and a lightbox.">
       <Example title="Gallery and lightbox" rule="Choose a tile to open the real lightbox. Arrow keys change images and Escape closes it."><ImageGallery images={[{ src: "/assets/lattice-diagram.svg", alt: "Connected lattice", caption: "A connected lattice" }, { src: "/assets/mark-product-architecture.svg", alt: "Product architecture mark", caption: "A second example" }]} /></Example>
-      <Example title="Before and after" rule="The comparison component presents two labelled images side by side."><BeforeAfterComparison before={{ src: "/assets/mark-design-systems.svg", alt: "Before example" }} after={{ src: "/assets/mark-product-architecture.svg", alt: "After example" }} /></Example>
+      <Example title="Before and after" rule="Drag the divider to compare images on desktop and tablet. On mobile, the images are stacked."><BeforeAfterComparison before={{ src: "/assets/mark-design-systems.svg", alt: "Before example" }} after={{ src: "/assets/mark-product-architecture.svg", alt: "After example" }} /></Example>
       <Example title="Code block" rule="The content renderer uses this frame and copy control for code authored in the editor."><CodeBlockContent className={styles.exampleCode} html={'<pre><code>const example = true;</code></pre>'} /></Example>
     </Section>
 

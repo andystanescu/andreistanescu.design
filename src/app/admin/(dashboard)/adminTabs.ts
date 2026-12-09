@@ -8,6 +8,8 @@ export const ABOUT_TABS = [
   { label: "Philosophy", href: "/admin/about-philosophy" },
   { label: "Highlights", href: "/admin/about-highlights" },
   { label: "Experience", href: "/admin/about-experiences" },
+  { label: "Skills", href: "/admin/about/skills" },
+  { label: "CV editor", href: "/admin/about/cv" },
   { label: "Page settings", href: "/admin/about/settings" },
 ];
 

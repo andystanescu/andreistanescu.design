@@ -9,6 +9,7 @@ export type CaseStudy = {
   eyebrow: string;
   category: string;
   year: string;
+  company_name: string;
   project_role: string;
   contribution: string;
   timeline: string;
@@ -30,6 +31,7 @@ export type CaseStudy = {
   outcome_eyebrow: string;
   outcome_title: string;
   overview: string;
+  cv_highlights: string;
   metrics: string;
   assessment: string;
   password_required: number;
@@ -66,11 +68,12 @@ export function getCaseStudies(): CaseStudy[] {
     .prepare(
       "SELECT * FROM case_studies WHERE published = 1 ORDER BY position ASC, id ASC"
     )
-    .all() as CaseStudy[];
+    .all().map((row) => ({ ...row, cv_highlights: "[]", company_name: "" })) as CaseStudy[];
 }
 
 export function getCaseStudyBySlug(slug: string, includeUnpublished = false): CaseStudy | undefined {
-  return db
+  const study = db
     .prepare(`SELECT * FROM case_studies WHERE slug = ?${includeUnpublished ? "" : " AND published = 1"}`)
     .get(slug) as CaseStudy | undefined;
+  return study ? { ...study, cv_highlights: "[]", company_name: "" } : undefined;
 }

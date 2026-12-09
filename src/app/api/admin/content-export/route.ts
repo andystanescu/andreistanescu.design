@@ -23,9 +23,9 @@ export async function GET(request: NextRequest) {
   const caseStudies = selected.has("caseStudies") ? (db
     .prepare(
       `SELECT slug, eyebrow, title, description, tags, position, published, in_progress,
-              body, body_draft, body_draft_enabled, cover_image, thumbnail_image, category, year,
+              body, body_draft, body_draft_enabled, cover_image, thumbnail_image, category, year, company_name,
               project_role, contribution, timeline, scope, team,
-              outcome_eyebrow, outcome_title, metrics, assessment, overview,
+              outcome_eyebrow, outcome_title, metrics, assessment, overview, cv_highlights,
               password_required, author, published_at,
               meta_title, meta_description, meta_keywords, canonical_url, og_image, no_index
        FROM case_studies ORDER BY position, id`
@@ -87,7 +87,7 @@ export async function GET(request: NextRequest) {
     position: page.position,
   }));
   const pageContent = (pages as Array<Record<string, unknown>>).map((page) => Object.fromEntries(Object.entries(page).filter(([key]) => !["show_in_nav", "visible", "nav_label", "position"].includes(key))));
-  const groupedSettings = (configuration.settings as Array<{ key: string; value: string }>).filter(({ key }) => selected.has(settingTransferGroup(key)));
+  const groupedSettings = (configuration.settings as Array<{ key: string; value: string }>).filter(({ key }) => selected.has(settingTransferGroup(key)) || (key === "cv_purposes" && selected.has("pages")));
   const selectedConfiguration = {
     settings: groupedSettings,
     ...(selected.has("categories") ? { categories: configuration.categories, categoryAssignments: exportCategoryAssignments(db) } : {}),

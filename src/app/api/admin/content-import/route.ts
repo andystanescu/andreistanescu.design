@@ -9,6 +9,8 @@ import { insightsAvailable, servicesAvailable } from "@/lib/features";
 import { applyPendingCategoryAssignments } from "@/lib/pendingCategoryAssignments";
 import { importCategoryAssignments, importCoreCategories } from "@/lib/coreCategoryTransfer";
 import { uploadFilenames } from "@/lib/contentTransfer";
+import { parseCvHighlights, parseCvPurposes } from "@/lib/cvHighlights";
+import { parseCvSkills } from "@/lib/cvSkills";
 
 type ContentRecord = Record<string, unknown>;
 
@@ -80,6 +82,20 @@ export async function POST(request: NextRequest) {
     }
     const importedSettings = Array.isArray(configuration.settings) ? configuration.settings : [];
     const importedSettingValues = new Map(importedSettings.map((record) => [text(record, "key"), text(record, "value")]));
+    if (importedSettingValues.has("cv_purposes")) {
+      try { parseCvPurposes(JSON.parse(importedSettingValues.get("cv_purposes")!)); }
+      catch { return NextResponse.json({ error: "The export contains invalid CV purposes." }, { status: 400 }); }
+    }
+    if (importedSettingValues.has("about_cv_skills")) {
+      try { parseCvSkills(JSON.parse(importedSettingValues.get("about_cv_skills")!)); }
+      catch { return NextResponse.json({ error: "The export contains invalid CV skills." }, { status: 400 }); }
+    }
+    for (const record of caseStudies) {
+      if (typeof record.cv_highlights === "string") {
+        try { parseCvHighlights(JSON.parse(record.cv_highlights)); }
+        catch { return NextResponse.json({ error: "The export contains invalid CV highlights." }, { status: 400 }); }
+      }
+    }
     const themeSettingKeys = ["theme_config", "theme_primary_500", "theme_secondary_500", "theme_accent_500", "theme_neutral_500", "theme_customized"];
     const hasThemeSettings = themeSettingKeys.some((key) => importedSettingValues.has(key));
     let importedTheme: { kind: "publish"; config: string; anchors: PaletteAnchors } | { kind: "reset" } | null = null;
@@ -266,6 +282,8 @@ export async function POST(request: NextRequest) {
           text(record, "canonical_url"), text(record, "og_image"), integer(record, "no_index")
         );
         if (typeof record.overview === "string") db.prepare("UPDATE case_studies SET overview = ? WHERE slug = ?").run(record.overview, slug);
+        if (typeof record.company_name === "string") db.prepare("UPDATE case_studies SET company_name = ? WHERE slug = ?").run(record.company_name.trim(), slug);
+        if (typeof record.cv_highlights === "string") db.prepare("UPDATE case_studies SET cv_highlights = ? WHERE slug = ?").run(record.cv_highlights, slug);
         if (typeof record.hero_code === "string") db.prepare("UPDATE case_studies SET hero_code = ? WHERE slug = ?").run(record.hero_code, slug);
         if (Object.hasOwn(record, "hero_code_draft") && (typeof record.hero_code_draft === "string" || record.hero_code_draft === null)) db.prepare("UPDATE case_studies SET hero_code_draft = ? WHERE slug = ?").run(record.hero_code_draft, slug);
         if (Array.isArray(record.category_names)) {

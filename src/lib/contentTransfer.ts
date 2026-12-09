@@ -14,6 +14,7 @@ export const TRANSFER_GROUPS = [
 export type TransferKey = (typeof TRANSFER_GROUPS)[number]["key"];
 
 export function settingTransferGroup(key: string): TransferKey {
+  if (key === "cv_purposes") return "caseStudies";
   if (key === "author_name" || key.startsWith("logo_") || key.startsWith("theme_")) return "siteIdentity";
   if (key === "navigation_style" || key.startsWith("footer_")) return "navigation";
   if (key.startsWith("about_") || key.startsWith("homepage_") || key.startsWith("approach_") || key.startsWith("work_outcome_")) return "pages";
