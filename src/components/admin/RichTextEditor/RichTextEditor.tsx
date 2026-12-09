@@ -5,438 +5,23 @@ import { AdminIcon } from "@/components/admin/AdminIcon/AdminIcon";
 import type { ReactNode } from "react";
 import { useEditor, useEditorState, EditorContent, type Editor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
-import Blockquote from "@tiptap/extension-blockquote";
-import Paragraph from "@tiptap/extension-paragraph";
-import Image from "@tiptap/extension-image";
 import Link from "@tiptap/extension-link";
 import Placeholder from "@tiptap/extension-placeholder";
-import CodeBlockLowlight from "@tiptap/extension-code-block-lowlight";
 import { AllSelection, NodeSelection, TextSelection } from "@tiptap/pm/state";
-import { Node as TiptapNode } from "@tiptap/core";
 import { createLowlight, common } from "lowlight";
 import { AccentMark } from "./AccentMark";
-import { LiveComponentBlock } from "@/components/LiveComponentBlock/LiveComponentBlock";
+import { AssessmentBlock } from "./extensions/AssessmentBlock";
+import { InteractiveCodeBlock } from "./extensions/InteractiveCodeBlock";
+import { AttributedBlockquote, StyledParagraph } from "./extensions/TextBlocks";
+import { CalloutBlock } from "./extensions/CalloutBlock";
+import { RelatedInsightBlock } from "./extensions/RelatedInsightBlock";
+import { GalleryBlock } from "./extensions/GalleryBlock";
+import { BeforeAfterBlock } from "./extensions/BeforeAfterBlock";
+import { ResizableImage } from "./extensions/ResizableImage";
 import type { RelatedReadingOption } from "@/lib/relatedReadings";
 import styles from "./RichTextEditor.module.css";
 
 const lowlight = createLowlight(common);
-
-const AssessmentBlock = TiptapNode.create({
-  name: "assessmentBlock", group: "block", atom: true, draggable: true,
-  parseHTML() { return [{ tag: 'aside[data-assessment-block="true"]' }]; },
-  renderHTML() { return ["aside", { "data-assessment-block": "true" }]; },
-  addNodeView() {
-    return () => {
-      const element = document.createElement("aside");
-      element.className = styles.galleryBlock;
-      element.contentEditable = "false";
-      element.textContent = "Assessment · drag to move or select and delete";
-      return { dom: element };
-    };
-  },
-});
-
-// A code block can be flagged "interactive" — on the public page it renders
-// as a live, running React component (via react-live) instead of
-// syntax-highlighted text. The flag round-trips as data-interactive="true"
-// on the <pre> (see RichContent's splitInteractiveBlocks, which looks for
-// exactly that attribute).
-const InteractiveCodeBlock = CodeBlockLowlight.extend({
-  addAttributes() {
-    return {
-      ...this.parent?.(),
-      interactive: {
-        default: true,
-        parseHTML: () => true,
-        renderHTML: () => ({ "data-interactive": "true" }),
-      },
-      chrome: {
-        default: "framed",
-        parseHTML: (element: HTMLElement) => element.getAttribute("data-chrome") || "framed",
-        renderHTML: (attributes: { chrome?: string }) =>
-          attributes.chrome === "minimal" ? { "data-chrome": "minimal" } : {},
-      },
-      runtime: {
-        default: "auto",
-        parseHTML: (element: HTMLElement) => {
-          const runtime = element.getAttribute("data-runtime");
-          return runtime === "react" || runtime === "html" || runtime === "static" ? runtime : "auto";
-        },
-        renderHTML: (attributes: { runtime?: string }) => ({ "data-runtime": attributes.runtime || "auto" }),
-      },
-      mediaVariant: {
-        default: "wide",
-        parseHTML: (element: HTMLElement) => element.getAttribute("data-media-variant") || "wide",
-        renderHTML: (attributes: { mediaVariant?: string }) => ({ "data-media-variant": attributes.mediaVariant || "wide" }),
-      },
-      embedLabel: {
-        default: "",
-        parseHTML: (element: HTMLElement) => element.getAttribute("data-embed-label") || "",
-        renderHTML: (attributes: { embedLabel?: string }) => attributes.embedLabel ? { "data-embed-label": attributes.embedLabel } : {},
-      },
-      embedHelp: {
-        default: "",
-        parseHTML: (element: HTMLElement) => element.getAttribute("data-embed-help") || "",
-        renderHTML: (attributes: { embedHelp?: string }) => attributes.embedHelp ? { "data-embed-help": attributes.embedHelp } : {},
-      },
-    };
-  },
-});
-
-const AttributedBlockquote = Blockquote.extend({
-  addAttributes() {
-    return {
-      attribution: {
-        default: "",
-        parseHTML: (element: HTMLElement) => element.getAttribute("data-attribution") || "",
-        renderHTML: (attributes: { attribution?: string }) =>
-          attributes.attribution ? { "data-attribution": attributes.attribution } : {},
-      },
-    };
-  },
-  addNodeView() {
-    return ({ node, editor, getPos }) => {
-      let currentNode = node;
-      const dom = document.createElement("blockquote");
-      const contentDOM = document.createElement("div");
-      const input = document.createElement("input");
-      input.type = "text";
-      input.className = `${styles.imageCaptionInput} ${styles.quoteAttributionInput}`;
-      input.placeholder = "Quote attribution";
-      input.setAttribute("aria-label", "Quote attribution");
-      input.contentEditable = "false";
-      input.value = node.attrs.attribution || "";
-      const syncVisibility = () => {
-        let position: number | undefined;
-        try {
-          position = typeof getPos === "function" ? getPos() : undefined;
-        } catch {
-          return;
-        }
-        if (typeof position !== "number") return;
-        const { from, to } = editor.state.selection;
-        const selectionIsInsideQuote = from > position && to < position + currentNode.nodeSize;
-        const shouldHide = !selectionIsInsideQuote && document.activeElement !== input;
-        // Avoid repeatedly writing the same DOM attribute. ProseMirror observes
-        // node-view mutations, so redundant writes can create a render loop
-        // while an existing case study is being opened.
-        if (input.hidden !== shouldHide) input.hidden = shouldHide;
-      };
-      input.addEventListener("input", () => {
-        const position = typeof getPos === "function" ? getPos() : undefined;
-        if (typeof position !== "number") return;
-        editor.view.dispatch(editor.state.tr.setNodeMarkup(position, undefined, { ...currentNode.attrs, attribution: input.value }));
-      });
-      input.addEventListener("mousedown", (event) => event.stopPropagation());
-      input.addEventListener("blur", syncVisibility);
-      editor.on("selectionUpdate", syncVisibility);
-      dom.append(contentDOM, input);
-      queueMicrotask(syncVisibility);
-      return {
-        dom,
-        contentDOM,
-        stopEvent: (event) => event.target === input,
-        ignoreMutation: (mutation) => mutation.target === input,
-        update: (updatedNode) => {
-          if (updatedNode.type !== currentNode.type) return false;
-          currentNode = updatedNode;
-          if (document.activeElement !== input) input.value = updatedNode.attrs.attribution || "";
-          syncVisibility();
-          return true;
-        },
-        destroy: () => {
-          editor.off("selectionUpdate", syncVisibility);
-          input.removeEventListener("blur", syncVisibility);
-        },
-      };
-    };
-  },
-});
-
-const StyledParagraph = Paragraph.extend({
-  addAttributes() {
-    return {
-      className: {
-        default: "",
-        parseHTML: (element: HTMLElement) => element.getAttribute("class") || "",
-        renderHTML: (attributes: { className?: string }) =>
-          attributes.className ? { class: attributes.className } : {},
-      },
-    };
-  },
-});
-
-const CalloutBlock = TiptapNode.create({
-  name: "callout",
-  group: "block",
-  content: "block+",
-  defining: true,
-  addAttributes() {
-    return {
-      variant: { default: "note", parseHTML: (element: HTMLElement) => element.getAttribute("data-callout") || "note", renderHTML: (attributes: { variant?: string }) => ({ "data-callout": attributes.variant || "note" }) },
-      title: { default: "Note", parseHTML: (element: HTMLElement) => element.getAttribute("data-callout-title") || "Note", renderHTML: (attributes: { title?: string }) => ({ "data-callout-title": attributes.title || "Note", "aria-label": attributes.title || "Note" }) },
-    };
-  },
-  parseHTML() { return [{ tag: "aside[data-callout]" }]; },
-  renderHTML({ HTMLAttributes }) { return ["aside", HTMLAttributes, 0]; },
-});
-
-const RelatedInsightBlock = TiptapNode.create({
-  name: "relatedInsight",
-  group: "block",
-  atom: true,
-  addAttributes() {
-    return {
-      slug: { default: "", parseHTML: (element: HTMLElement) => element.getAttribute("data-related-insight") || "", renderHTML: (attributes: { slug?: string }) => ({ "data-related-insight": attributes.slug || "" }) },
-      title: { default: "", parseHTML: (element: HTMLElement) => element.getAttribute("data-title") || "", renderHTML: (attributes: { title?: string }) => attributes.title ? { "data-title": attributes.title } : {} },
-      contentType: { default: "article", parseHTML: (element: HTMLElement) => element.getAttribute("data-content-type") === "case_study" ? "case_study" : "article", renderHTML: (attributes: { contentType?: string }) => ({ "data-content-type": attributes.contentType === "case_study" ? "case_study" : "article" }) },
-    };
-  },
-  parseHTML() { return [{ tag: "aside[data-related-insight]" }]; },
-  renderHTML({ HTMLAttributes }) { return ["aside", HTMLAttributes]; },
-  addNodeView() {
-    return ({ node }) => {
-      const element = document.createElement("aside");
-      element.className = styles.relatedInsightBlock;
-      element.contentEditable = "false";
-      element.textContent = `Related ${node.attrs.contentType === "case_study" ? "case study" : "article"} · ${node.attrs.title || node.attrs.slug}`;
-      return { dom: element };
-    };
-  },
-});
-
-const GalleryBlock = TiptapNode.create({
-  name: "imageGallery",
-  group: "block",
-  atom: true,
-  addAttributes() {
-    return {
-      images: { default: "", parseHTML: (element: HTMLElement) => element.getAttribute("data-image-gallery") || "", renderHTML: (attributes: { images?: string }) => ({ "data-image-gallery": attributes.images || "" }) },
-      mediaVariant: { default: "wide", parseHTML: (element: HTMLElement) => element.getAttribute("data-media-variant") || "wide", renderHTML: (attributes: { mediaVariant?: string }) => ({ "data-media-variant": attributes.mediaVariant || "wide" }) },
-    };
-  },
-  parseHTML() { return [{ tag: "aside[data-image-gallery]" }]; },
-  renderHTML({ HTMLAttributes }) { return ["aside", HTMLAttributes]; },
-  addNodeView() {
-    return ({ node }) => {
-      const element = document.createElement("aside");
-      element.className = styles.galleryBlock;
-      element.contentEditable = "false";
-      let count = 0;
-      try { count = JSON.parse(decodeURIComponent(node.attrs.images || "")).length; } catch { /* Show malformed data as an empty gallery. */ }
-      element.textContent = `Image gallery · ${count} image${count === 1 ? "" : "s"}`;
-      return { dom: element };
-    };
-  },
-});
-
-const BeforeAfterBlock = TiptapNode.create({
-  name: "beforeAfter",
-  group: "block",
-  atom: true,
-  addAttributes() {
-    return {
-      comparison: { default: "", parseHTML: (element: HTMLElement) => element.getAttribute("data-before-after") || "", renderHTML: (attributes: { comparison?: string }) => ({ "data-before-after": attributes.comparison || "" }) },
-      mediaVariant: { default: "wide", parseHTML: (element: HTMLElement) => element.getAttribute("data-media-variant") || "wide", renderHTML: (attributes: { mediaVariant?: string }) => ({ "data-media-variant": attributes.mediaVariant || "wide" }) },
-    };
-  },
-  parseHTML() { return [{ tag: "aside[data-before-after]" }]; },
-  renderHTML({ HTMLAttributes }) { return ["aside", HTMLAttributes]; },
-  addNodeView() {
-    return () => {
-      const element = document.createElement("aside");
-      element.className = styles.galleryBlock;
-      element.contentEditable = "false";
-      element.textContent = "Before / after comparison";
-      return { dom: element };
-    };
-  },
-});
-
-// Images remain ordinary HTML images when the editor is saved, but in the
-// editor they get a small native corner handle for manual resizing.
-const ResizableImage = Image.extend({
-  addAttributes() {
-    return {
-      ...this.parent?.(),
-      width: {
-        default: null,
-        parseHTML: (element: HTMLElement) => element.getAttribute("width") || null,
-        renderHTML: (attributes: { width?: string | null }) =>
-          attributes.width ? { width: attributes.width } : {},
-      },
-      caption: {
-        default: "",
-        parseHTML: (element: HTMLElement) => element.getAttribute("data-caption") || "",
-        renderHTML: (attributes: { caption?: string }) =>
-          attributes.caption ? { "data-caption": attributes.caption } : {},
-      },
-      source: {
-        default: "",
-        parseHTML: (element: HTMLElement) => element.getAttribute("data-source") || element.closest("figure")?.querySelector("[data-figure-context]")?.textContent || "",
-        renderHTML: (attributes: { source?: string }) => attributes.source ? { "data-source": attributes.source } : {},
-      },
-      mediaVariant: {
-        default: "contained",
-        parseHTML: (element: HTMLElement) => element.getAttribute("data-media-variant") || element.closest("figure")?.getAttribute("data-media-variant") || "contained",
-        renderHTML: (attributes: { mediaVariant?: string }) => ({ "data-media-variant": attributes.mediaVariant || "contained" }),
-      },
-    };
-  },
-  parseHTML() {
-    return [
-      {
-        tag: "figure",
-        getAttrs: (element: HTMLElement) => {
-          const image = element.querySelector("img[src]");
-          if (!image) return false;
-          const figcaption = element.querySelector("figcaption");
-          const context = figcaption?.querySelector("[data-figure-context]")?.textContent || "";
-          return {
-            src: image.getAttribute("src"), alt: image.getAttribute("alt") || "",
-            title: image.getAttribute("title") || "", width: image.getAttribute("width") || null,
-            caption: figcaption?.querySelector("[data-figure-caption]")?.textContent || (context ? Array.from(figcaption?.childNodes || []).filter((child) => child.nodeType === Node.TEXT_NODE).map((child) => child.textContent).join("").trim() : figcaption?.textContent || ""),
-            source: context,
-            mediaVariant: element.getAttribute("data-media-variant") || image.getAttribute("data-media-variant") || "contained",
-          };
-        },
-      },
-      ...(this.parent?.() || []),
-    ];
-  },
-  renderHTML({ HTMLAttributes, node }: { HTMLAttributes: Record<string, unknown>; node: { attrs: { caption?: string; source?: string; mediaVariant?: string } } }) {
-    const caption = typeof node.attrs.caption === "string" ? node.attrs.caption.trim() : "";
-    const source = typeof node.attrs.source === "string" ? node.attrs.source.trim() : "";
-    if (!caption && !source) return ["img", HTMLAttributes];
-    const imageAttributes = { ...HTMLAttributes };
-    delete imageAttributes["data-media-variant"];
-    delete imageAttributes["data-source"];
-    const captionContent: Array<string | Record<string, string> | unknown[]> = ["figcaption", {}];
-    if (caption) captionContent.push(["span", { "data-figure-caption": "" }, caption]);
-    if (source) captionContent.push(["small", { "data-figure-context": "" }, source]);
-    return ["figure", { "data-media-variant": node.attrs.mediaVariant || "contained" }, ["img", imageAttributes], captionContent];
-  },
-  addNodeView() {
-    return ({ node, editor, getPos }) => {
-      const wrapper = document.createElement("span");
-      const image = document.createElement("img");
-      const handle = document.createElement("button");
-      const captionInput = document.createElement("input");
-      const sourceInput = document.createElement("input");
-      const attrs = node.attrs as { src: string; alt?: string; title?: string; width?: string | null; caption?: string; source?: string; mediaVariant?: string };
-
-      wrapper.className = styles.resizableImage;
-      wrapper.setAttribute("data-resizable-image", "true");
-      wrapper.setAttribute("data-media-variant", attrs.mediaVariant || "contained");
-      wrapper.setAttribute("contenteditable", "false");
-      image.src = attrs.src;
-      image.alt = attrs.alt || "";
-      image.draggable = true;
-      if (attrs.title) image.title = attrs.title;
-      if (attrs.width) image.width = Number(attrs.width);
-      captionInput.type = "text";
-      captionInput.className = styles.imageCaptionInput;
-      captionInput.placeholder = "Add image caption…";
-      captionInput.setAttribute("aria-label", "Image caption");
-      captionInput.value = attrs.caption || "";
-      sourceInput.type = "text";
-      sourceInput.className = `${styles.imageCaptionInput} ${styles.figureContextInput}`;
-      sourceInput.placeholder = "Optional source or context…";
-      sourceInput.setAttribute("aria-label", "Image source or context");
-      sourceInput.value = attrs.source || "";
-      handle.type = "button";
-      handle.className = styles.imageResizeHandle;
-      handle.setAttribute("aria-label", "Resize image");
-      handle.title = "Drag to resize image";
-      wrapper.append(image, captionInput, sourceInput, handle);
-
-      const updateWidth = (width: number) => {
-        const pos = typeof getPos === "function" ? getPos() : null;
-        if (pos == null) return;
-        editor.view.dispatch(
-          editor.state.tr.setNodeMarkup(pos, undefined, {
-            ...node.attrs,
-            width: String(Math.round(width)),
-          })
-        );
-      };
-
-      const selectImage = (event: MouseEvent) => {
-        event.preventDefault();
-        event.stopPropagation();
-        const pos = typeof getPos === "function" ? getPos() : null;
-        if (pos != null) editor.commands.setNodeSelection(pos);
-      };
-
-      const updateCaption = () => {
-        const pos = typeof getPos === "function" ? getPos() : null;
-        if (pos == null) return;
-        const currentNode = editor.state.doc.nodeAt(pos);
-        if (!currentNode) return;
-        editor.view.dispatch(editor.state.tr.setNodeMarkup(pos, undefined, { ...currentNode.attrs, caption: captionInput.value }));
-      };
-
-      const updateSource = () => {
-        const pos = typeof getPos === "function" ? getPos() : null;
-        if (pos == null) return;
-        const currentNode = editor.state.doc.nodeAt(pos);
-        if (!currentNode) return;
-        editor.view.dispatch(editor.state.tr.setNodeMarkup(pos, undefined, { ...currentNode.attrs, source: sourceInput.value }));
-      };
-
-      const startResize = (event: PointerEvent) => {
-        event.preventDefault();
-        event.stopPropagation();
-        const startX = event.clientX;
-        const startWidth = image.getBoundingClientRect().width;
-        const maxWidth = editor.view.dom.clientWidth || startWidth;
-        handle.setPointerCapture?.(event.pointerId);
-
-        const move = (moveEvent: PointerEvent) => {
-          const nextWidth = Math.max(120, Math.min(maxWidth, startWidth + moveEvent.clientX - startX));
-          wrapper.style.width = `${nextWidth}px`;
-        };
-        const finish = () => {
-          const width = image.getBoundingClientRect().width;
-          updateWidth(width);
-          wrapper.style.width = "";
-          window.removeEventListener("pointermove", move);
-          window.removeEventListener("pointerup", finish);
-          window.removeEventListener("pointercancel", finish);
-        };
-        window.addEventListener("pointermove", move);
-        window.addEventListener("pointerup", finish, { once: true });
-        window.addEventListener("pointercancel", finish, { once: true });
-      };
-
-      handle.addEventListener("pointerdown", startResize);
-      image.addEventListener("click", selectImage);
-      captionInput.addEventListener("input", updateCaption);
-      sourceInput.addEventListener("input", updateSource);
-      return {
-        dom: wrapper,
-        stopEvent: (event: Event) => event.target === handle || handle.contains(event.target as Node) || event.target === captionInput || event.target === sourceInput,
-        update: (updatedNode: typeof node) => {
-          if (updatedNode.type !== node.type) return false;
-          image.src = updatedNode.attrs.src;
-          image.alt = updatedNode.attrs.alt || "";
-          if (updatedNode.attrs.width) image.width = Number(updatedNode.attrs.width);
-          else image.removeAttribute("width");
-          captionInput.value = updatedNode.attrs.caption || "";
-          sourceInput.value = updatedNode.attrs.source || "";
-          wrapper.setAttribute("data-media-variant", updatedNode.attrs.mediaVariant || "contained");
-          return true;
-        },
-        destroy: () => {
-          handle.removeEventListener("pointerdown", startResize);
-          image.removeEventListener("click", selectImage);
-          captionInput.removeEventListener("input", updateCaption);
-          sourceInput.removeEventListener("input", updateSource);
-        },
-      };
-    };
-  },
-});
 
 type RichTextEditorProps = {
   name: string;
@@ -473,33 +58,22 @@ function ToolbarIcon({ name }: { name: ToolbarIconName }) {
 }
 
 function readToolbarState(editor: Editor | null) {
-  const selectedNode = editor?.state.selection.$from.parent;
-  let hasLiveCode = false;
   let hasAssessment = false;
   editor?.state.doc.descendants((node) => {
-    if (node.type.name === "codeBlock" && node.attrs.interactive) hasLiveCode = true;
     if (node.type.name === "assessmentBlock") hasAssessment = true;
   });
   return {
     bold: editor?.isActive("bold") ?? false,
     italic: editor?.isActive("italic") ?? false,
     bulletList: editor?.isActive("bulletList") ?? false,
-    liveCode: selectedNode?.type.name === "codeBlock" ? selectedNode.textContent : "",
-    hasLiveCode,
     hasAssessment,
     orderedList: editor?.isActive("orderedList") ?? false,
     codeBlock: editor?.isActive("codeBlock") ?? false,
-    interactive: editor?.isActive("codeBlock") ?? false,
     inlineCode: editor?.isActive("code") ?? false,
-    chrome: (editor?.getAttributes("codeBlock").chrome as "framed" | "minimal" | undefined) ?? "framed",
-    runtime: (editor?.getAttributes("codeBlock").runtime as "auto" | "react" | "html" | "static" | undefined) ?? "auto",
-    language: (editor?.getAttributes("codeBlock").language as string | undefined) ?? "",
-    embedLabel: (editor?.getAttributes("codeBlock").embedLabel as string | undefined) ?? "",
-    embedHelp: (editor?.getAttributes("codeBlock").embedHelp as string | undefined) ?? "",
     callout: editor?.isActive("callout") ?? false,
     calloutVariant: (editor?.getAttributes("callout").variant as "note" | "decision" | "outcome" | "constraint" | undefined) ?? "note",
-    mediaType: editor?.isActive("image") ? "image" : editor?.isActive("imageGallery") ? "imageGallery" : editor?.isActive("beforeAfter") ? "beforeAfter" : editor?.isActive("codeBlock") ? "codeBlock" : "",
-    mediaVariant: ((editor?.isActive("image") ? editor.getAttributes("image").mediaVariant : editor?.isActive("imageGallery") ? editor.getAttributes("imageGallery").mediaVariant : editor?.isActive("beforeAfter") ? editor.getAttributes("beforeAfter").mediaVariant : editor?.isActive("codeBlock") ? editor.getAttributes("codeBlock").mediaVariant : "contained") as "contained" | "wide" | "bleed") || "contained",
+    mediaType: editor?.isActive("image") ? "image" : editor?.isActive("imageGallery") ? "imageGallery" : editor?.isActive("beforeAfter") ? "beforeAfter" : "",
+    mediaVariant: ((editor?.isActive("image") ? editor.getAttributes("image").mediaVariant : editor?.isActive("imageGallery") ? editor.getAttributes("imageGallery").mediaVariant : editor?.isActive("beforeAfter") ? editor.getAttributes("beforeAfter").mediaVariant : "contained") as "contained" | "wide" | "bleed") || "contained",
     blockType: (editor?.isActive("codeBlock") || editor?.isActive("code")
       ? "code"
       : editor?.isActive("paragraph", { className: "label-eyebrow" })
@@ -543,7 +117,6 @@ export function RichTextEditor({
   const toolbarRef = useRef<HTMLDivElement>(null);
   const typeStyleRef = useRef<HTMLDivElement>(null);
   const [typeStyleOpen, setTypeStyleOpen] = useState(false);
-  const [codeExpanded, setCodeExpanded] = useState(false);
   const [insertMenuOpen, setInsertMenuOpen] = useState(false);
   const [toolbarOverflowed, setToolbarOverflowed] = useState(false);
   const [toolbarCompact, setToolbarCompact] = useState(false);
@@ -669,7 +242,7 @@ export function RichTextEditor({
       const wrapper = wrapperRef.current;
       if (!wrapper) return;
       const { selection } = editor.state;
-      const names = new Set(["image", "imageGallery", "beforeAfter", "codeBlock", "callout"]);
+      const names = new Set(["image", "imageGallery", "beforeAfter", "callout"]);
       let position: number | null = null;
       if (selection instanceof NodeSelection && names.has(selection.node.type.name)) position = selection.from;
       else for (let depth = selection.$from.depth; depth > 0; depth--) {
@@ -1035,7 +608,11 @@ export function RichTextEditor({
         <button
           type="button"
           className={styles.toolbarButton}
-          onClick={() => editor.chain().focus().setCodeBlock().run()}
+          onClick={() => {
+            const { $to, to } = editor.state.selection;
+            const position = $to.depth ? $to.after(1) : to;
+            editor.chain().focus().insertContentAt(position, { type: "codeBlock", attrs: { interactive: true } }, { updateSelection: false }).setTextSelection(position + 1).run();
+          }}
           aria-label="Insert code block"
         >
           <ToolbarIcon name="code" /><span>Live code</span>
@@ -1103,33 +680,7 @@ export function RichTextEditor({
         </div>}
         {toolbarAddon && <div className={styles.toolbarAddon}>{toolbarAddon}</div>}
       </div>
-      {elementControlsAnchor && (state.codeBlock || state.mediaType || state.callout) && <div className={styles.elementControls} style={elementControlsAnchor} aria-label="Selected element settings">
-        {state.codeBlock && <button type="button" className={styles.codeExpandButton} onClick={() => setCodeExpanded((expanded) => !expanded)} aria-expanded={codeExpanded}>{codeExpanded ? "Collapse code" : "Expand code"}</button>}
-        {state.codeBlock && <label className={styles.runtimeControl}>
-          <span>Preview as</span>
-          <select
-            value={state.runtime}
-            aria-label="Live code preview type"
-            onChange={(event) => {
-              const runtime = event.target.value as "auto" | "react" | "html" | "static";
-              const language = runtime === "react" ? "tsx" : runtime === "html" ? "html" : state.language || null;
-              editor.chain().updateAttributes("codeBlock", { runtime, language }).run();
-            }}
-          >
-            <option value="auto">Automatic</option>
-            <option value="react">React / TSX</option>
-            <option value="html">HTML / CSS / JS</option>
-            <option value="static">Static code</option>
-          </select>
-        </label>}
-        {state.codeBlock && <label className={styles.runtimeControl}>
-          <span>Label</span>
-          <input value={state.embedLabel} aria-label="Embed label" placeholder="Optional" onChange={(event) => editor.chain().updateAttributes("codeBlock", { embedLabel: event.target.value }).run()} />
-        </label>}
-        {state.codeBlock && <label className={styles.runtimeControl}>
-          <span>Help</span>
-          <input value={state.embedHelp} aria-label="Embed caption or help" placeholder="Optional" onChange={(event) => editor.chain().updateAttributes("codeBlock", { embedHelp: event.target.value }).run()} />
-        </label>}
+      {elementControlsAnchor && (state.mediaType || state.callout) && <div className={styles.elementControls} style={elementControlsAnchor} aria-label="Selected element settings">
         {state.mediaType && <label className={styles.runtimeControl}>
           <span>Media width</span>
           <select
@@ -1256,18 +807,9 @@ export function RichTextEditor({
           <div className={styles.comparisonWidgetActions}><button type="button" className={styles.comparisonCancel} onClick={closeRelatedReading}>Cancel</button><button type="button" className={styles.comparisonInsert} disabled={!relatedInsightSlug} onClick={handleRelatedInsightInsert}>Insert related reading</button></div>
         </div>
       )}
-      <div
-        className={state.hasLiveCode && !codeExpanded ? styles.collapsedLiveCode : undefined}
-        onMouseDownCapture={() => setTypeStyleOpen(false)}
-      >
+      <div onMouseDownCapture={() => setTypeStyleOpen(false)}>
         <EditorContent editor={editor} />
       </div>
-      {state.interactive && state.liveCode.trim() && (
-        <div className={styles.editorPreview}>
-          <p className={styles.editorPreviewLabel}>⚡ Live preview</p>
-          <LiveComponentBlock code={state.liveCode} runtime={state.runtime} language={state.language} />
-        </div>
-      )}
       <input
         ref={(element) => {
           hiddenInputRef.current = element;

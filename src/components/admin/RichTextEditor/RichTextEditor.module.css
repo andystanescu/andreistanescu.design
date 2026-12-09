@@ -366,44 +366,23 @@
   line-height: 1.6;
 }
 
-.editorPreview {
-  margin-top: var(--space-200);
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-}
-
-.collapsedLiveCode :global(pre[data-interactive="true"]) {
-  max-height: 3.2em;
-  overflow: hidden;
-}
-
-.codeExpandButton {
-  margin: var(--space-100) 0 0;
-  padding: 0;
-  border: 0;
-  color: var(--text-secondary);
-  background: transparent;
-  font: 500 12px/1.3 var(--font-family-body);
-  cursor: pointer;
-}
-
-.codeExpandButton:hover,
-.codeExpandButton:focus-visible {
-  color: var(--accent-foundation);
-}
-
-.editorPreviewLabel {
-  margin: 0 0 var(--space-100);
-  color: var(--text-accent);
-  font: 500 12px/1.3 var(--font-family-body);
-  text-transform: uppercase;
-}
-
-.editorPreview :global(.liveComponent) {
-  margin: 0;
-}
+.liveCodeBlock{margin-block:var(--space-300);overflow:hidden;border:1px solid var(--border-field);border-radius:var(--radius-md);background:var(--bg-surface)}
+.liveCodeHeader{display:flex;min-height:48px;align-items:center;justify-content:space-between;gap:var(--space-200);padding-inline:var(--space-200);border-bottom:1px solid var(--border-default)}
+.liveCodeLabel{color:var(--text-secondary);font:600 12px/1.3 var(--font-family-body)}
+.liveCodeViews{display:flex;gap:var(--space-50)}
+.liveCodeViews button{min-height:44px;padding:var(--space-100) var(--space-150);border:0;border-radius:var(--radius-sm);background:transparent;color:var(--text-secondary);font:500 12px/1.3 var(--font-family-body);cursor:pointer}
+.liveCodeViews button[aria-pressed="true"]{background:var(--bg-subtle);color:var(--text-primary)}
+.liveCodeViews button:focus-visible,.liveCodeSettings summary:focus-visible{outline:2px solid var(--border-focus);outline-offset:2px}
+.content:global(.ProseMirror) .liveCodeSource{min-height:160px;max-height:480px;margin:0;overflow:auto;border-radius:0}
+.content:global(.ProseMirror) .liveCodeSource[hidden]{display:none}
+.liveCodePreview{min-height:160px;padding:var(--space-200);background:var(--bg-canvas)}
+.content:global(.ProseMirror) .liveCodeEmpty{margin:0;color:var(--text-secondary);font:14px/1.5 var(--font-family-body)}
+.liveCodeSettings{border-top:1px solid var(--border-default);color:var(--text-secondary);font:500 12px/1.4 var(--font-family-body)}
+.liveCodeSettings summary{display:flex;min-height:44px;box-sizing:border-box;align-items:center;justify-content:space-between;padding:var(--space-150) var(--space-200);list-style:none;cursor:pointer}
+.liveCodeSettings summary::-webkit-details-marker{display:none}
+.liveCodeSettings summary::after{content:"+";font-size:18px}
+.liveCodeSettings[open] summary::after{content:"−"}
+.liveCodeSettingsFields{display:flex;flex-wrap:wrap;gap:var(--space-100);padding:0 var(--space-100) var(--space-200)}
 
 /* editorProps.attributes.class puts "ProseMirror" on the SAME element as
    .content (it's the contenteditable root itself, not a wrapper) — so
