@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ImageField } from "@/components/admin/ImageField/ImageField";
 import styles from "../../admin.module.css";
 
@@ -45,7 +46,7 @@ export default async function NewHighlightItemPage({
         </label>
 
         <div className={styles.formActions}>
-          <a href="/admin/about-highlights" className={styles.tertiaryButton}>Cancel</a>
+          <Link href="/admin/about-highlights" className={styles.tertiaryButton}>Cancel</Link>
           <button type="submit" className={styles.submit}>
             <span className="label-button">Create item</span>
           </button>

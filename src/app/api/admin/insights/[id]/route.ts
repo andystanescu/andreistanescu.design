@@ -1,6 +1,6 @@
 import { relativeRedirect } from "@/lib/relativeRedirect";
 import { setInsightCategory } from "@/modules/insights/migration";
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest } from "next/server";
 import { db } from "@/lib/db";
 import type { Insight } from "@/data/insights";
 import { resolveImageField } from "@/lib/uploads";

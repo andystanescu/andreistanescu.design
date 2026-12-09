@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { AboutExperience } from "@/lib/about";
 import styles from "@/app/admin/(dashboard)/admin.module.css";
 
@@ -16,6 +17,6 @@ export function ExperienceForm({ action, item }: Props) {
     <label className={styles.field}><span className="label-small" style={{ color: "var(--text-secondary)" }}>Description</span><textarea className={styles.textarea} name="description" defaultValue={item?.description ?? ""} required /></label>
     <label className={styles.checkboxField}><input type="checkbox" name="published" role="switch" defaultChecked={item ? !!item.published : true} /><span className={styles.switch} aria-hidden="true" /><span className="body-default">Show on About page</span></label>
     <p className="body-small">The company remains available when connecting case study highlights to the CV.</p>
-    <div className={styles.formActions}><a href="/admin/about-experiences" className={styles.tertiaryButton}>Cancel</a><button type="submit" className={styles.submit}><span className="label-button">Save experience</span></button></div>
+    <div className={styles.formActions}><Link href="/admin/about-experiences" className={styles.tertiaryButton}>Cancel</Link><button type="submit" className={styles.submit}><span className="label-button">Save experience</span></button></div>
   </form>;
 }

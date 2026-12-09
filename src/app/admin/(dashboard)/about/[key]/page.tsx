@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getSection } from "@/lib/about";
 import { getSettings } from "@/lib/settings";
@@ -89,7 +90,7 @@ export default async function EditAboutSectionPage({
         </label>
 
         <div className={styles.formActions}>
-          <a href="/admin/about" className={styles.tertiaryButton}>Cancel</a>
+          <Link href="/admin/about" className={styles.tertiaryButton}>Cancel</Link>
           <button type="submit" className={styles.submit}>
             <span className="label-button">Save changes</span>
           </button>

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import type { ApproachStep } from "@/lib/approachSteps";
@@ -81,7 +82,7 @@ export default async function EditApproachStepPage({
         </label>
 
         <div className={styles.formActions}>
-          <a href="/admin/approach-steps" className={styles.tertiaryButton}>Cancel</a>
+          <Link href="/admin/approach-steps" className={styles.tertiaryButton}>Cancel</Link>
           <button type="submit" className={styles.submit}>
             <span className="label-button">Save changes</span>
           </button>

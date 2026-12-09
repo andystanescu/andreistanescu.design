@@ -1,6 +1,8 @@
 import { readFile } from "fs/promises";
 import { basename, join } from "path";
 import { getUploadsDir } from "@/lib/uploads";
+// Recover interrupted content imports before serving any uploaded asset.
+import "@/lib/db";
 
 const MIME_TYPES: Record<string, string> = {
   jpg: "image/jpeg",

@@ -1,5 +1,5 @@
 import { relativeRedirect } from "@/lib/relativeRedirect";
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest } from "next/server";
 import { db } from "@/lib/db";
 import type { ApproachStep } from "@/lib/approachSteps";
 import { resolveImageField } from "@/lib/uploads";

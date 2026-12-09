@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { mkdir, writeFile } from "fs/promises";
 import { existsSync } from "fs";
 import { basename, join } from "path";
 import { getUploadsDir } from "@/lib/uploads";
@@ -11,6 +10,7 @@ import { importCategoryAssignments, importCoreCategories } from "@/lib/coreCateg
 import { uploadFilenames } from "@/lib/contentTransfer";
 import { parseCvHighlights, parseCvPurposes } from "@/lib/cvHighlights";
 import { parseCvSkills } from "@/lib/cvSkills";
+import { runContentImport, validateImportAssets } from "@/lib/contentImportTransaction";
 
 type ContentRecord = Record<string, unknown>;
 
@@ -132,20 +132,13 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    if (Array.isArray(payload.assets)) {
-      const uploadsDir = getUploadsDir();
-      await mkdir(uploadsDir, { recursive: true });
-      for (const asset of payload.assets) {
-        const filename = typeof asset.filename === "string" ? basename(asset.filename) : "";
-        if (!filename || filename !== asset.filename || typeof asset.content !== "string") continue;
-        await writeFile(join(uploadsDir, filename), Buffer.from(asset.content, "base64"));
-      }
-    }
+    const assets = validateImportAssets(payload.assets);
+    const uploadsDir = getUploadsDir();
+    const incomingAssets = new Set(assets.map((asset) => asset.filename));
+    const missingInsightMedia = [...uploadFilenames(insights)].filter((filename) => !incomingAssets.has(filename) && !existsSync(join(uploadsDir, basename(filename))));
+    const insightMigration = insightsAvailable() ? await import("@/modules/insights/migration") : null;
 
-    const missingInsightMedia = [...uploadFilenames(insights)].filter((filename) => !existsSync(join(getUploadsDir(), basename(filename))));
-
-    db.exec("BEGIN");
-    try {
+    runContentImport(db, uploadsDir, assets, () => {
       const saveSetting = db.prepare("INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value");
       for (const record of importedSettings) {
         const key = text(record, "key").trim();
@@ -169,7 +162,7 @@ export async function POST(request: NextRequest) {
 
       const homepageSections = Array.isArray(configuration.homepageSections) ? configuration.homepageSections : [];
       importCoreCategories(db, Array.isArray(configuration.categories) ? configuration.categories : []);
-      if (insightsAvailable() && Array.isArray(configuration.categories)) { const { migrateInsightsCategories } = await import("@/modules/insights/migration"); migrateInsightsCategories(db); }
+      if (insightMigration && Array.isArray(configuration.categories)) insightMigration.migrateInsightsCategories(db);
       const saveHomepageSection = db.prepare(`INSERT OR REPLACE INTO homepage_sections
         (key, eyebrow, headline, description, position, fixed, cta_primary_label,
          cta_primary_href, cta_secondary_label, cta_secondary_href, visible, content)
@@ -304,8 +297,7 @@ export async function POST(request: NextRequest) {
 
       importCategoryAssignments(db, assignments);
 
-      if (insightsAvailable()) {
-      const { setInsightCategory } = await import("@/modules/insights/migration");
+      if (insightMigration) {
       const upsertInsight = db.prepare(
         `INSERT INTO insights
           (slug, title, excerpt, body, published_at, scheduled_at, position, published,
@@ -335,7 +327,7 @@ export async function POST(request: NextRequest) {
           text(record, "canonical_url"), text(record, "og_image"), integer(record, "no_index")
         );
         const importedInsight = db.prepare("SELECT id FROM insights WHERE slug = ?").get(slug) as { id: number };
-        setInsightCategory(db, importedInsight.id, text(record, "category"));
+        insightMigration.setInsightCategory(db, importedInsight.id, text(record, "category"));
       }
       }
 
@@ -433,11 +425,7 @@ export async function POST(request: NextRequest) {
         if (!eventKey || !createdAt || !["view", "share", "download"].includes(eventType) || !["case_study", "article", "cv"].includes(contentType)) continue;
         importAnalyticsEvent.run(eventKey, eventType, contentType, text(record, "content_id"), text(record, "source"), text(record, "country"), text(record, "visitor_hash"), createdAt);
       }
-      db.exec("COMMIT");
-    } catch (error) {
-      db.exec("ROLLBACK");
-      throw error;
-    }
+    });
 
     const pendingCategories = (db.prepare("SELECT COUNT(DISTINCT study_slug) AS count FROM pending_case_study_categories").get() as { count: number }).count;
     return NextResponse.json({ imported: { caseStudies: caseStudies.length, insights: insights.length, pages: pages.length, experiences: experiences.length, analyticsEvents: analyticsEvents.length }, pendingCategories, missingInsightMedia });

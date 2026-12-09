@@ -161,15 +161,19 @@ function HtmlComponentSurface({ code, chrome, language, autoHeight }: { code: st
   );
 }
 
+const subscribeNever = () => () => {};
+const getEmptySnapshot = () => "";
+const getRuntimeUrl = () => new URL("/assets/live-component-runtime.js", window.location.origin).href;
+
 function ReactComponentSurface({ code, chrome, revision, onRetry, fill, publicInline, onReady, onFailure }: { code: string; chrome: "framed" | "minimal"; revision: number; onRetry: () => void; fill: boolean; publicInline: boolean; onReady?: () => void; onFailure?: () => void }) {
   const [view, setView] = React.useState<"preview" | "code">("preview");
   const [copied, setCopied] = React.useState(false);
-  const [error, setError] = React.useState("");
+  const [errorState, setErrorState] = React.useState<{ code: string; message: string } | null>(null);
+  const error = errorState?.code === code ? errorState.message : "";
   const [height, setHeight] = React.useState(150);
-  const [runtimeUrl, setRuntimeUrl] = React.useState("");
+  const runtimeUrl = React.useSyncExternalStore(subscribeNever, getRuntimeUrl, getEmptySnapshot);
   const frameRef = React.useRef<HTMLIFrameElement>(null);
   const channel = React.useId();
-  React.useEffect(() => { setRuntimeUrl(new URL("/assets/live-component-runtime.js", window.location.origin).href); }, []);
   const send = React.useCallback(() => {
     const frame = frameRef.current;
     if (!frame?.contentWindow) return;
@@ -181,11 +185,11 @@ function ReactComponentSurface({ code, chrome, revision, onRetry, fill, publicIn
   React.useEffect(() => {
     const receive = (event: MessageEvent) => {
       if (event.source !== frameRef.current?.contentWindow || event.data?.source !== "conscept-react-preview") return;
-      if (event.data.type === "ready") { setError(""); send(); return; }
+      if (event.data.type === "ready") { setErrorState(null); send(); return; }
       if (event.data.channel !== channel) return;
       if (event.data.type === "rendered") onReady?.();
       if (!fill && event.data.type === "height" && typeof event.data.height === "number" && Number.isFinite(event.data.height) && event.data.height > 0 && event.data.height <= 100000) setHeight(Math.ceil(event.data.height));
-      if (event.data.type === "error" && typeof event.data.message === "string") { setError(event.data.message.slice(0, 2000)); onFailure?.(); }
+      if (event.data.type === "error" && typeof event.data.message === "string") { setErrorState({ code, message: event.data.message.slice(0, 2000) }); onFailure?.(); }
     };
     window.addEventListener("message", receive);
     const observer = new MutationObserver(send);
@@ -193,8 +197,8 @@ function ReactComponentSurface({ code, chrome, revision, onRetry, fill, publicIn
     const media = window.matchMedia("(prefers-color-scheme: dark)");
     media.addEventListener("change", send);
     return () => { window.removeEventListener("message", receive); observer.disconnect(); media.removeEventListener("change", send); };
-  }, [channel, send, onReady, onFailure, fill]);
-  React.useEffect(() => { setError(""); send(); }, [send]);
+  }, [channel, send, onReady, onFailure, fill, code]);
+  React.useEffect(() => { send(); }, [send]);
 
   const handleCopy = async () => {
     try {
@@ -220,7 +224,7 @@ function ReactComponentSurface({ code, chrome, revision, onRetry, fill, publicIn
           </button>
         </div>
       </div>}
-      {view === "preview" ? error ? <InteractiveErrorState message={error} onRetry={() => { setError(""); onRetry(); }} /> : <div className={`${chrome === "minimal" ? styles.previewMinimal : styles.preview} ${fill ? styles.fill : ""}`}>{runtimeUrl && <iframe key={revision} ref={frameRef} title="Interactive component preview" sandbox="allow-scripts" srcDoc={`<!doctype html><html><head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-eval' ${runtimeUrl}; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:; connect-src 'none'; frame-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'"><meta name="viewport" content="width=device-width, initial-scale=1"><style>html,body{margin:0;padding:0;background:${publicInline ? "var(--bg-canvas, transparent)" : "transparent"}}html{overflow-y:hidden}${fill ? "html,body,#preview-root,#preview-root>[data-live-wrapper],#preview-root>[data-live-wrapper]>[data-live-result]{width:100%;height:100%;min-width:0;min-height:0}html,body,#preview-root{overflow:hidden}" : ""}*{box-sizing:border-box}</style><script defer src="${runtimeUrl}"></script></head><body><div id="preview-root"></div></body></html>`} className={styles.htmlPreviewAuto} style={{ height: fill ? "100%" : height, ...(publicInline ? { background: "var(--bg-canvas)" } : {}) }} />}</div> : <pre className={styles.code}><code>{code}</code></pre>}
+      {view === "preview" ? error ? <InteractiveErrorState message={error} onRetry={() => { setErrorState(null); onRetry(); }} /> : <div className={`${chrome === "minimal" ? styles.previewMinimal : styles.preview} ${fill ? styles.fill : ""}`}>{runtimeUrl && <iframe key={revision} ref={frameRef} title="Interactive component preview" sandbox="allow-scripts" srcDoc={`<!doctype html><html><head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-eval' ${runtimeUrl}; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:; connect-src 'none'; frame-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'"><meta name="viewport" content="width=device-width, initial-scale=1"><style>html,body{margin:0;padding:0;background:${publicInline ? "var(--bg-canvas, transparent)" : "transparent"}}html{overflow-y:hidden}${fill ? "html,body,#preview-root,#preview-root>[data-live-wrapper],#preview-root>[data-live-wrapper]>[data-live-result]{width:100%;height:100%;min-width:0;min-height:0}html,body,#preview-root{overflow:hidden}" : ""}*{box-sizing:border-box}</style><script defer src="${runtimeUrl}"></script></head><body><div id="preview-root"></div></body></html>`} className={styles.htmlPreviewAuto} style={{ height: fill ? "100%" : height, ...(publicInline ? { background: "var(--bg-canvas)" } : {}) }} />}</div> : <pre className={styles.code}><code>{code}</code></pre>}
     </div>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { RelatedReadingList } from "@/components/RelatedReadingList/RelatedReadingList";
 import type { ResolvedRelatedReading } from "@/lib/relatedReadings";
@@ -20,6 +20,18 @@ export function TableOfContents({ items, relatedReadings = [] }: { items: TocIte
   const [activeIndex, setActiveIndex] = useState(0);
   const [open, setOpen] = useState(false);
   const [mobileDialog, setMobileDialog] = useState(false);
+
+  const closeNavigator = useCallback(({ restoreFocus = true, navigateTo }: { restoreFocus?: boolean; navigateTo?: string } = {}) => {
+    if (historyEntryRef.current) {
+      pendingNavigationRef.current = navigateTo || null;
+      restoreFocusRef.current = restoreFocus;
+      window.history.back();
+      return;
+    }
+    setOpen(false);
+    if (navigateTo) router.push(navigateTo, { scroll: true });
+    else if (restoreFocus) window.requestAnimationFrame(() => toggleRef.current?.focus());
+  }, [router]);
 
   useEffect(() => {
     if (items.length === 0) return;
@@ -90,25 +102,13 @@ export function TableOfContents({ items, relatedReadings = [] }: { items: TocIte
       document.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("popstate", onPopState);
     };
-  }, [open, router]);
+  }, [open, router, closeNavigator]);
 
   function openNavigator() {
     setMobileDialog(window.matchMedia("(max-width: 640px)").matches);
     window.history.pushState({ ...(window.history.state || {}), chapterNavigatorOpen: true }, "");
     historyEntryRef.current = true;
     setOpen(true);
-  }
-
-  function closeNavigator({ restoreFocus = true, navigateTo }: { restoreFocus?: boolean; navigateTo?: string } = {}) {
-    if (historyEntryRef.current) {
-      pendingNavigationRef.current = navigateTo || null;
-      restoreFocusRef.current = restoreFocus;
-      window.history.back();
-      return;
-    }
-    setOpen(false);
-    if (navigateTo) router.push(navigateTo, { scroll: true });
-    else if (restoreFocus) window.requestAnimationFrame(() => toggleRef.current?.focus());
   }
 
   const activeItem = items[activeIndex];

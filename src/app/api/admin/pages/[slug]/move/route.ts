@@ -1,5 +1,5 @@
 import { relativeRedirect } from "@/lib/relativeRedirect";
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest } from "next/server";
 import { movePagePosition } from "@/lib/pages";
 
 export async function POST(

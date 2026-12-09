@@ -653,6 +653,7 @@ export function RichTextEditor({
       // Narrow editors need multiple rows: the essential controls and draft
       // actions alone can be wider than a phone, even after inserts are hidden.
       setToolbarCompact(toolbar.clientWidth < 768);
+      if (toolbar.clientWidth >= 768) setToolbarHidden(false);
       setToolbarOverflowed(false);
     };
 
@@ -689,7 +690,7 @@ export function RichTextEditor({
   }, [editor]);
 
   useEffect(() => {
-    if (!editor || !toolbarCompact) { setToolbarHidden(false); return; }
+    if (!editor || !toolbarCompact) return;
     const mobile = window.matchMedia("(max-width: 767px)");
     let lastTop = wrapperRef.current?.getBoundingClientRect().top ?? 0;
     let frame = 0;
@@ -921,7 +922,7 @@ export function RichTextEditor({
     <div className={styles.wrapper} ref={wrapperRef}>
       <div
         ref={toolbarRef}
-        className={`${styles.toolbar} ${toolbarOverflowed ? styles.toolbarOverflowed : ""} ${toolbarCompact ? styles.toolbarCompact : ""} ${toolbarHidden ? styles.toolbarHidden : ""}`}
+        className={`${styles.toolbar} ${toolbarOverflowed ? styles.toolbarOverflowed : ""} ${toolbarCompact ? styles.toolbarCompact : ""} ${toolbarCompact && toolbarHidden ? styles.toolbarHidden : ""}`}
       >
         <div className={styles.toolbarSelectWrap} ref={typeStyleRef}>
           <button

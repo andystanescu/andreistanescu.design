@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getSection } from "@/lib/homepage";
 import styles from "../../admin.module.css";
@@ -124,7 +125,7 @@ export default async function EditHomepageSectionPage({
         )}
 
         <div className={styles.formActions}>
-          <a href="/admin/homepage" className={styles.tertiaryButton}>Cancel</a>
+          <Link href="/admin/homepage" className={styles.tertiaryButton}>Cancel</Link>
           <button type="submit" className={styles.submit}>
             <span className="label-button">Save changes</span>
           </button>

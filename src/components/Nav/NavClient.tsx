@@ -115,6 +115,7 @@ export function NavClient({ links, logoIdentity, logoImage, logoIconImage, navig
     if (!menuOpen) return;
 
     const previousFocus = document.activeElement as HTMLElement | null;
+    const menuToggle = menuToggleRef.current;
     window.requestAnimationFrame(() => overlayRef.current?.querySelector<HTMLElement>("a, button")?.focus());
 
     function handleKeyDown(e: KeyboardEvent) {
@@ -136,7 +137,7 @@ export function NavClient({ links, logoIdentity, logoImage, logoIconImage, navig
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
       window.removeEventListener("resize", handleResize);
-      (previousFocus?.isConnected ? previousFocus : menuToggleRef.current)?.focus();
+      (previousFocus?.isConnected ? previousFocus : menuToggle)?.focus();
     };
   }, [menuOpen, navigationStyle]);
 

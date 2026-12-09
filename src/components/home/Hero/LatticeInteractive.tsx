@@ -490,7 +490,7 @@ export function LatticeInteractive({ children, mode = "drift" }: { children: Rea
         p.el.style.transform = "";
       }
     };
-  }, []);
+  }, [mode]);
 
   return (
     <div ref={containerRef} className={styles.lattice}>

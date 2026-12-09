@@ -25,6 +25,7 @@ import { readCvHighlights, type CvPurpose } from "@/lib/cvHighlights";
 type CategoryOption = { id: number; name: string };
 type PasswordEntry = { name: string; masked: string; revealable?: boolean };
 type Props = { study: CaseStudy; metrics: CaseStudyMetric[]; assessment: CaseStudyAssessment; categories: CategoryOption[]; selectedCategoryIds: number[]; relatedReadings: RelatedReadingOption[]; existingTags: string[]; passwordRequired: boolean; passwordEntries: PasswordEntry[]; authorAvatarUrl?: string; action?: string; purposes: CvPurpose[]; companies: string[] };
+const overallOptions = ["Focused engagement", "Defined initiative", "Strategic initiative", "Transformation programme", "Enterprise programme"];
 type Tab = "details" | "outcomes" | "overview" | "highlights" | "assessment" | "content" | "metadata" | "visibility";
 
 export function CaseStudyEditor({ study, metrics, assessment, categories, selectedCategoryIds, relatedReadings, existingTags, passwordRequired, passwordEntries, authorAvatarUrl, action, purposes, companies }: Props) {
@@ -50,7 +51,6 @@ export function CaseStudyEditor({ study, metrics, assessment, categories, select
   const [heroCodeOpen, setHeroCodeOpen] = useState(false);
   const bodyDiffersFromLive = bodyValue !== prepareBody(study.body);
   const [scores, setScores] = useState<Record<string, string>>(() => Object.fromEntries(assessmentCriteriaList.map((criterion) => [criterion.key, String(assessment.scores[criterion.key] ?? "")] )));
-  const overallOptions = ["Focused engagement", "Defined initiative", "Strategic initiative", "Transformation programme", "Enterprise programme"];
   const overallDescriptions: Record<string, string> = { "Focused engagement": "A contained piece of work with a clear problem, owner, and delivery path.", "Defined initiative": "A bounded initiative involving a small number of teams, decisions, or dependencies.", "Strategic initiative": "A meaningful piece of work that influences product direction, priorities, or ways of working.", "Transformation programme": "A sustained change across products, teams, systems, or organisational practices.", "Enterprise programme": "A broad, high-stakes programme requiring organisation-wide coordination and long-term governance." };
   const suggestedOverall = useMemo(() => {
     const values = Object.values(scores).map(Number).filter((value) => value >= 1 && value <= 5);

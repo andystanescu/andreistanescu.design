@@ -1,0 +1,6113 @@
+{
+  "schemaVersion": 2,
+  "name": "Platform design system",
+  "description": "Inventory of the default public and admin design system. Token values describe the out-of-box implementation, not a saved, customised theme.",
+  "primitives": {
+    "colour": {
+      "--colour-amber-100": {
+        "value": "#fef3e0",
+        "source": "src/app/globals.css"
+      },
+      "--colour-amber-400": {
+        "value": "#f0a91e",
+        "source": "src/app/globals.css"
+      },
+      "--colour-amber-700": {
+        "value": "#8a5a00",
+        "source": "src/app/globals.css"
+      },
+      "--colour-blue-100": {
+        "value": "#e8f0fd",
+        "source": "src/app/globals.css"
+      },
+      "--colour-blue-400": {
+        "value": "#5b9df0",
+        "source": "src/app/globals.css"
+      },
+      "--colour-blue-700": {
+        "value": "#1d4ed8",
+        "source": "src/app/globals.css"
+      },
+      "--colour-green-100": {
+        "value": "#e6f4ec",
+        "source": "src/app/globals.css"
+      },
+      "--colour-green-400": {
+        "value": "#4ade80",
+        "source": "src/app/globals.css"
+      },
+      "--colour-green-700": {
+        "value": "#146b45",
+        "source": "src/app/globals.css"
+      },
+      "--colour-navy-900": {
+        "value": "#0a1020",
+        "source": "src/app/globals.css"
+      },
+      "--colour-neutral-000": {
+        "value": "#ffffff",
+        "source": "src/app/globals.css"
+      },
+      "--colour-neutral-100": {
+        "value": "#f1efec",
+        "source": "src/app/globals.css"
+      },
+      "--colour-neutral-200": {
+        "value": "#e2e0dc",
+        "source": "src/app/globals.css"
+      },
+      "--colour-neutral-300": {
+        "value": "#c8ccd0",
+        "source": "src/app/globals.css"
+      },
+      "--colour-neutral-400": {
+        "value": "#98a0ac",
+        "source": "src/app/globals.css"
+      },
+      "--colour-neutral-450": {
+        "value": "#828994",
+        "source": "src/app/globals.css"
+      },
+      "--colour-neutral-50": {
+        "value": "#faf9f7",
+        "source": "src/app/globals.css"
+      },
+      "--colour-neutral-500": {
+        "value": "#6b7280",
+        "source": "src/app/globals.css"
+      },
+      "--colour-neutral-550": {
+        "value": "#5c646f",
+        "source": "src/app/globals.css"
+      },
+      "--colour-neutral-600": {
+        "value": "#3e4650",
+        "source": "src/app/globals.css"
+      },
+      "--colour-neutral-700": {
+        "value": "#2a313b",
+        "source": "src/app/globals.css"
+      },
+      "--colour-neutral-800": {
+        "value": "#1b212b",
+        "source": "src/app/globals.css"
+      },
+      "--colour-neutral-900": {
+        "value": "#11161f",
+        "source": "src/app/globals.css"
+      },
+      "--colour-neutral-950": {
+        "value": "#0a0e16",
+        "source": "src/app/globals.css"
+      },
+      "--colour-orange-300": {
+        "value": "#ff8a66",
+        "source": "src/app/globals.css"
+      },
+      "--colour-orange-400": {
+        "value": "#ff6a42",
+        "source": "src/app/globals.css"
+      },
+      "--colour-orange-500": {
+        "value": "#e8441c",
+        "source": "src/app/globals.css"
+      },
+      "--colour-orange-600": {
+        "value": "#c73815",
+        "source": "src/app/globals.css"
+      },
+      "--colour-orange-700": {
+        "value": "#b8330f",
+        "source": "src/app/globals.css"
+      },
+      "--colour-orange-800": {
+        "value": "#8f260a",
+        "source": "src/app/globals.css"
+      },
+      "--colour-orange-900": {
+        "value": "#6b1c07",
+        "source": "src/app/globals.css"
+      },
+      "--colour-red-100": {
+        "value": "#fce9ec",
+        "source": "src/app/globals.css"
+      },
+      "--colour-red-300": {
+        "value": "#ff8fa3",
+        "source": "src/app/globals.css"
+      },
+      "--colour-red-600": {
+        "value": "#9b1c31",
+        "source": "src/app/globals.css"
+      }
+    },
+    "generatedPalettes": {
+      "anchors": {
+        "primary": "#11161F",
+        "secondary": "#3E4650",
+        "accent": "#E8441C",
+        "neutral": "#6B7280"
+      },
+      "tones": [
+        50,
+        100,
+        200,
+        300,
+        400,
+        500,
+        600,
+        700,
+        800,
+        900,
+        950
+      ],
+      "values": {
+        "primary": {
+          "50": "#DBDFE8",
+          "100": "#A7ACB6",
+          "200": "#717781",
+          "300": "#474C56",
+          "400": "#282D36",
+          "500": "#11161F",
+          "600": "#0C1119",
+          "700": "#070B12",
+          "800": "#03050A",
+          "900": "#000103",
+          "950": "#000001"
+        },
+        "secondary": {
+          "50": "#E1E8F0",
+          "100": "#B9C0C9",
+          "200": "#8F96A0",
+          "300": "#6C747E",
+          "400": "#525A64",
+          "500": "#3E4650",
+          "600": "#323A43",
+          "700": "#252C34",
+          "800": "#151B22",
+          "900": "#04080E",
+          "950": "#000102"
+        },
+        "accent": {
+          "50": "#FFEBE6",
+          "100": "#FFC8BB",
+          "200": "#FF9F89",
+          "300": "#FF7657",
+          "400": "#F55936",
+          "500": "#E8441C",
+          "600": "#C92F00",
+          "700": "#9F2300",
+          "800": "#6C1400",
+          "900": "#330500",
+          "950": "#0B0100"
+        },
+        "neutral": {
+          "50": "#E8EDF8",
+          "100": "#CAD0DC",
+          "200": "#AAB0BD",
+          "300": "#8F96A3",
+          "400": "#7B8290",
+          "500": "#6B7280",
+          "600": "#595F6C",
+          "700": "#444A56",
+          "800": "#2B303B",
+          "900": "#0F131C",
+          "950": "#010206"
+        }
+      },
+      "source": "packages/core-domain/src/themePalette.ts"
+    }
+  },
+  "semanticTokens": {
+    "colour": {
+      "--accent-foundation": {
+        "light": "#e8441c",
+        "dark": "#ff6a42",
+        "source": "src/app/globals.css"
+      },
+      "--accent-system": {
+        "light": "#c8ccd0",
+        "dark": "#2a313b",
+        "source": "src/app/globals.css"
+      },
+      "--action-ghost-hover": {
+        "light": "#f1efec",
+        "dark": "#1b212b",
+        "source": "src/app/globals.css"
+      },
+      "--action-ghost-pressed": {
+        "light": "#e2e0dc",
+        "dark": "#2a313b",
+        "source": "src/app/globals.css"
+      },
+      "--action-link-hover": {
+        "light": "#8f260a",
+        "dark": "#ff8a66",
+        "source": "src/app/globals.css"
+      },
+      "--action-link-pressed": {
+        "light": "#6b1c07",
+        "dark": "#ff6a42",
+        "source": "src/app/globals.css"
+      },
+      "--action-link-text": {
+        "light": "#11161f",
+        "dark": "#ffffff",
+        "source": "src/app/globals.css"
+      },
+      "--action-on-deep-bg": {
+        "light": "#ffffff",
+        "dark": "#ffffff",
+        "source": "src/app/globals.css"
+      },
+      "--action-on-deep-hover": {
+        "light": "#ff8a66",
+        "dark": "#ff8a66",
+        "source": "src/app/globals.css"
+      },
+      "--action-on-deep-hover-text": {
+        "light": "#11161f",
+        "dark": "#11161f",
+        "source": "src/app/globals.css"
+      },
+      "--action-on-deep-pressed": {
+        "light": "#ff6a42",
+        "dark": "#ff6a42",
+        "source": "src/app/globals.css"
+      },
+      "--action-on-deep-text": {
+        "light": "#11161f",
+        "dark": "#11161f",
+        "source": "src/app/globals.css"
+      },
+      "--action-primary-bg": {
+        "light": "#11161f",
+        "dark": "#ffffff",
+        "source": "src/app/globals.css"
+      },
+      "--action-primary-hover": {
+        "light": "#e8441c",
+        "dark": "#e8441c",
+        "source": "src/app/globals.css"
+      },
+      "--action-primary-hover-text": {
+        "light": "#0a0e16",
+        "dark": "#0a0e16",
+        "source": "src/app/globals.css"
+      },
+      "--action-primary-pressed": {
+        "light": "#ff6a42",
+        "dark": "#ff6a42",
+        "source": "src/app/globals.css"
+      },
+      "--action-primary-text": {
+        "light": "#ffffff",
+        "dark": "#11161f",
+        "source": "src/app/globals.css"
+      },
+      "--action-secondary-bg": {
+        "light": "#faf9f7",
+        "dark": "#11161f",
+        "source": "src/app/globals.css"
+      },
+      "--action-secondary-border": {
+        "light": "#11161f",
+        "dark": "#ffffff",
+        "source": "src/app/globals.css"
+      },
+      "--action-secondary-hover": {
+        "light": "#f1efec",
+        "dark": "#1b212b",
+        "source": "src/app/globals.css"
+      },
+      "--action-secondary-pressed": {
+        "light": "#e2e0dc",
+        "dark": "#2a313b",
+        "source": "src/app/globals.css"
+      },
+      "--action-secondary-text": {
+        "light": "#11161f",
+        "dark": "#ffffff",
+        "source": "src/app/globals.css"
+      },
+      "--action-tertiary-bg": {
+        "light": "#f1efec",
+        "dark": "#1b212b",
+        "source": "src/app/globals.css"
+      },
+      "--action-tertiary-border": {
+        "light": "#828994",
+        "dark": "#6b7280",
+        "source": "src/app/globals.css"
+      },
+      "--action-tertiary-hover": {
+        "light": "#e2e0dc",
+        "dark": "#2a313b",
+        "source": "src/app/globals.css"
+      },
+      "--action-tertiary-pressed": {
+        "light": "#c8ccd0",
+        "dark": "#3e4650",
+        "source": "src/app/globals.css"
+      },
+      "--action-tertiary-text": {
+        "light": "#11161f",
+        "dark": "#ffffff",
+        "source": "src/app/globals.css"
+      },
+      "--bg-canvas": {
+        "light": "#faf9f7",
+        "dark": "#11161f",
+        "source": "src/app/globals.css"
+      },
+      "--bg-deep": {
+        "light": "#0a1020",
+        "dark": "#0a1020",
+        "source": "src/app/globals.css"
+      },
+      "--bg-error": {
+        "light": "#fce9ec",
+        "dark": "#1b212b",
+        "source": "src/app/globals.css"
+      },
+      "--bg-field": {
+        "light": "#ffffff",
+        "dark": "#1b212b",
+        "source": "src/app/globals.css"
+      },
+      "--bg-info": {
+        "light": "#e8f0fd",
+        "dark": "#1b212b",
+        "source": "src/app/globals.css"
+      },
+      "--bg-inset": {
+        "light": "#f1efec",
+        "dark": "#1b212b",
+        "source": "src/app/globals.css"
+      },
+      "--bg-inverse": {
+        "light": "#11161f",
+        "dark": "#faf9f7",
+        "source": "src/app/globals.css"
+      },
+      "--bg-subtle": {
+        "light": "#f1efec",
+        "dark": "#0a0e16",
+        "source": "src/app/globals.css"
+      },
+      "--bg-success": {
+        "light": "#e6f4ec",
+        "dark": "#1b212b",
+        "source": "src/app/globals.css"
+      },
+      "--bg-surface": {
+        "light": "#ffffff",
+        "dark": "#1b212b",
+        "source": "src/app/globals.css"
+      },
+      "--bg-warning": {
+        "light": "#fef3e0",
+        "dark": "#1b212b",
+        "source": "src/app/globals.css"
+      },
+      "--border-default": {
+        "light": "#e2e0dc",
+        "dark": "#2a313b",
+        "source": "src/app/globals.css"
+      },
+      "--border-error": {
+        "light": "#9b1c31",
+        "dark": "#ff8fa3",
+        "source": "src/app/globals.css"
+      },
+      "--border-field": {
+        "light": "#5c646f",
+        "dark": "#98a0ac",
+        "source": "src/app/globals.css"
+      },
+      "--border-field-hover": {
+        "light": "#3e4650",
+        "dark": "#c8ccd0",
+        "source": "src/app/globals.css"
+      },
+      "--border-focus": {
+        "light": "#11161f",
+        "dark": "#ffffff",
+        "source": "src/app/globals.css"
+      },
+      "--border-info": {
+        "light": "#1d4ed8",
+        "dark": "#5b9df0",
+        "source": "src/app/globals.css"
+      },
+      "--border-on-deep": {
+        "light": "#98a0ac",
+        "dark": "#98a0ac",
+        "source": "src/app/globals.css"
+      },
+      "--border-on-deep-strong": {
+        "light": "#c8ccd0",
+        "dark": "#c8ccd0",
+        "source": "src/app/globals.css"
+      },
+      "--border-strong": {
+        "light": "#c8ccd0",
+        "dark": "#3e4650",
+        "source": "src/app/globals.css"
+      },
+      "--border-success": {
+        "light": "#146b45",
+        "dark": "#4ade80",
+        "source": "src/app/globals.css"
+      },
+      "--border-warning": {
+        "light": "#8a5a00",
+        "dark": "#f0a91e",
+        "source": "src/app/globals.css"
+      },
+      "--focus-ring": {
+        "light": "var(--border-focus)",
+        "dark": "var(--border-focus)",
+        "source": "src/app/globals.css"
+      },
+      "--text-accent": {
+        "light": "#8f260a",
+        "dark": "#ff8a66",
+        "source": "src/app/globals.css"
+      },
+      "--text-error": {
+        "light": "#9b1c31",
+        "dark": "#ff8fa3",
+        "source": "src/app/globals.css"
+      },
+      "--text-info": {
+        "light": "#1d4ed8",
+        "dark": "#5b9df0",
+        "source": "src/app/globals.css"
+      },
+      "--text-inverse": {
+        "light": "#ffffff",
+        "dark": "#11161f",
+        "source": "src/app/globals.css"
+      },
+      "--text-on-deep-accent": {
+        "light": "#ff8a66",
+        "dark": "#ff8a66",
+        "source": "src/app/globals.css"
+      },
+      "--text-on-deep-primary": {
+        "light": "#ffffff",
+        "dark": "#ffffff",
+        "source": "src/app/globals.css"
+      },
+      "--text-on-deep-secondary": {
+        "light": "#c8ccd0",
+        "dark": "#c8ccd0",
+        "source": "src/app/globals.css"
+      },
+      "--text-on-deep-tertiary": {
+        "light": "#98a0ac",
+        "dark": "#98a0ac",
+        "source": "src/app/globals.css"
+      },
+      "--text-placeholder": {
+        "light": "#5c646f",
+        "dark": "#98a0ac",
+        "source": "src/app/globals.css"
+      },
+      "--text-primary": {
+        "light": "#11161f",
+        "dark": "#ffffff",
+        "source": "src/app/globals.css"
+      },
+      "--text-secondary": {
+        "light": "#3e4650",
+        "dark": "#c8ccd0",
+        "source": "src/app/globals.css"
+      },
+      "--text-success": {
+        "light": "#146b45",
+        "dark": "#4ade80",
+        "source": "src/app/globals.css"
+      },
+      "--text-tertiary": {
+        "light": "#5c646f",
+        "dark": "#98a0ac",
+        "source": "src/app/globals.css"
+      },
+      "--text-warning": {
+        "light": "#8a5a00",
+        "dark": "#f0a91e",
+        "source": "src/app/globals.css"
+      }
+    },
+    "componentScoped": {
+      "--admin-touch-target": {
+        "value": "44px",
+        "selector": [
+          ".shell"
+        ],
+        "source": "src/app/admin/(dashboard)/dashboard.module.css"
+      },
+      "--callout-accent": {
+        "value": "var(--text-accent)",
+        "selector": [
+          ".content:global(.ProseMirror) :global(aside[data-callout])"
+        ],
+        "source": "src/components/admin/RichTextEditor/RichTextEditor.module.css"
+      },
+      "--collaboration-half-work-gap": {
+        "value": "var(--space-400)",
+        "selector": [
+          ".collaborationDelivery .deliverables"
+        ],
+        "source": "src/app/services/[slug]/service-detail.module.css"
+      },
+      "--collaboration-work-gap": {
+        "value": "var(--space-800)",
+        "selector": [
+          ".collaborationDelivery .deliverables"
+        ],
+        "source": "src/app/services/[slug]/service-detail.module.css"
+      },
+      "--editor-sticky-header-offset": {
+        "value": "250px",
+        "selector": [
+          ".editorForm"
+        ],
+        "source": "src/components/admin/CaseStudyEditor/CaseStudyEditor.module.css"
+      },
+      "--impact-divider": {
+        "value": "var(--border-default)",
+        "selector": [
+          ".root"
+        ],
+        "source": "src/components/ImpactMetrics/ImpactMetrics.module.css"
+      },
+      "--rotation": {
+        "value": "-7deg",
+        "selector": [
+          ".tile1"
+        ],
+        "source": "src/components/home/Hero/HeroCollage.module.css"
+      },
+      "--safe-area-bottom": {
+        "value": "env(safe-area-inset-bottom, 0px)",
+        "selector": [
+          ":root"
+        ],
+        "source": "src/app/globals.css"
+      },
+      "--safe-area-left": {
+        "value": "env(safe-area-inset-left, 0px)",
+        "selector": [
+          ":root"
+        ],
+        "source": "src/app/globals.css"
+      },
+      "--safe-area-right": {
+        "value": "env(safe-area-inset-right, 0px)",
+        "selector": [
+          ":root"
+        ],
+        "source": "src/app/globals.css"
+      },
+      "--safe-area-top": {
+        "value": "env(safe-area-inset-top, 0px)",
+        "selector": [
+          ":root"
+        ],
+        "source": "src/app/globals.css"
+      },
+      "--timeline-column-gap": {
+        "value": "clamp(var(--space-300), 4vw, var(--space-800))",
+        "selector": [
+          ".timeline"
+        ],
+        "source": "src/components/about/AboutBeforeConScept/AboutBeforeConScept.module.css"
+      },
+      "--timeline-rail-width": {
+        "value": "22%",
+        "selector": [
+          ".timeline"
+        ],
+        "source": "src/components/about/AboutBeforeConScept/AboutBeforeConScept.module.css"
+      }
+    },
+    "modes": [
+      "light",
+      "dark"
+    ],
+    "source": "src/app/globals.css"
+  },
+  "foundations": {
+    "spacing": {
+      "--space-100": {
+        "value": "8px",
+        "source": "src/app/globals.css"
+      },
+      "--space-1200": {
+        "value": "96px",
+        "source": "src/app/globals.css"
+      },
+      "--space-150": {
+        "value": "12px",
+        "source": "src/app/globals.css"
+      },
+      "--space-1600": {
+        "value": "128px",
+        "source": "src/app/globals.css"
+      },
+      "--space-200": {
+        "value": "16px",
+        "source": "src/app/globals.css"
+      },
+      "--space-300": {
+        "value": "24px",
+        "source": "src/app/globals.css"
+      },
+      "--space-400": {
+        "value": "32px",
+        "source": "src/app/globals.css"
+      },
+      "--space-50": {
+        "value": "4px",
+        "source": "src/app/globals.css"
+      },
+      "--space-600": {
+        "value": "48px",
+        "source": "src/app/globals.css"
+      },
+      "--space-800": {
+        "value": "64px",
+        "source": "src/app/globals.css"
+      }
+    },
+    "radius": {
+      "--radius-lg": {
+        "value": "8px",
+        "source": "src/app/globals.css"
+      },
+      "--radius-md": {
+        "value": "4px",
+        "source": "src/app/globals.css"
+      },
+      "--radius-sm": {
+        "value": "2px",
+        "source": "src/app/globals.css"
+      }
+    },
+    "typography": {
+      "tokens": {
+        "--font-family-body": {
+          "value": "\"Inter\", sans-serif",
+          "source": "src/app/globals.css"
+        },
+        "--font-family-heading": {
+          "value": "\"IBM Plex Sans\", sans-serif",
+          "source": "src/app/globals.css"
+        },
+        "--font-family-mono": {
+          "value": "\"IBM Plex Mono\", monospace",
+          "source": "src/app/globals.css"
+        }
+      },
+      "classes": {
+        ".display-large": [
+          {
+            "context": [],
+            "declarations": {
+              "font-family": "var(--font-family-heading)",
+              "font-weight": "600",
+              "font-size": "52px",
+              "line-height": "1.1",
+              "letter-spacing": "-1.5px"
+            }
+          },
+          {
+            "context": [
+              "@media (max-width: 640px)"
+            ],
+            "declarations": {
+              "font-size": "var(--type-mobile-h1)",
+              "line-height": "1.04",
+              "letter-spacing": "-1.2px"
+            }
+          }
+        ],
+        ".display-small": [
+          {
+            "context": [],
+            "declarations": {
+              "font-family": "var(--font-family-heading)",
+              "font-weight": "600",
+              "font-size": "40px",
+              "line-height": "1.15",
+              "letter-spacing": "-1.2px"
+            }
+          },
+          {
+            "context": [
+              "@media (max-width: 640px)"
+            ],
+            "declarations": {
+              "font-size": "var(--type-mobile-h1)",
+              "line-height": "1.06",
+              "letter-spacing": "-1px"
+            }
+          }
+        ],
+        ".heading-01": [
+          {
+            "context": [],
+            "declarations": {
+              "font-family": "var(--font-family-heading)",
+              "font-weight": "600",
+              "font-size": "32px",
+              "line-height": "1.22",
+              "letter-spacing": "-1px"
+            }
+          },
+          {
+            "context": [
+              "@media (max-width: 640px)"
+            ],
+            "declarations": {
+              "font-size": "var(--type-mobile-h2-prominent)",
+              "line-height": "1.14",
+              "letter-spacing": "-0.8px"
+            }
+          }
+        ],
+        ".heading-02": [
+          {
+            "context": [],
+            "declarations": {
+              "font-family": "var(--font-family-heading)",
+              "font-weight": "500",
+              "font-size": "24px",
+              "line-height": "1.3",
+              "letter-spacing": "-0.6px"
+            }
+          },
+          {
+            "context": [
+              "@media (max-width: 640px)"
+            ],
+            "declarations": {
+              "font-size": "var(--type-mobile-h2)",
+              "line-height": "1.18",
+              "letter-spacing": "-0.55px"
+            }
+          }
+        ],
+        ".heading-03": [
+          {
+            "context": [],
+            "declarations": {
+              "font-family": "var(--font-family-heading)",
+              "font-weight": "500",
+              "font-size": "18px",
+              "line-height": "1.4",
+              "letter-spacing": "-0.3px"
+            }
+          },
+          {
+            "context": [
+              "@media (max-width: 640px)"
+            ],
+            "declarations": {
+              "font-size": "var(--type-mobile-h3)",
+              "line-height": "1.25",
+              "letter-spacing": "-0.3px"
+            }
+          }
+        ],
+        ".body-large": [
+          {
+            "context": [],
+            "declarations": {
+              "font-family": "var(--font-family-body)",
+              "font-weight": "400",
+              "font-size": "18px",
+              "line-height": "1.7"
+            }
+          },
+          {
+            "context": [
+              "@media (max-width: 640px)"
+            ],
+            "declarations": {
+              "font-size": "var(--type-mobile-body)"
+            }
+          }
+        ],
+        ".body-default": [
+          {
+            "context": [],
+            "declarations": {
+              "font-family": "var(--font-family-body)",
+              "font-weight": "400",
+              "font-size": "16px",
+              "line-height": "1.7"
+            }
+          },
+          {
+            "context": [
+              "@media (max-width: 640px)"
+            ],
+            "declarations": {
+              "font-size": "16px"
+            }
+          }
+        ],
+        ".body-small": [
+          {
+            "context": [],
+            "declarations": {
+              "font-family": "var(--font-family-body)",
+              "font-weight": "400",
+              "font-size": "14px",
+              "line-height": "1.6"
+            }
+          }
+        ],
+        ".label-eyebrow": [
+          {
+            "context": [],
+            "declarations": {
+              "font-family": "var(--font-family-body)",
+              "font-weight": "500",
+              "font-size": "12px",
+              "line-height": "1.4",
+              "letter-spacing": "0.8px",
+              "text-transform": "uppercase"
+            }
+          }
+        ],
+        ".label-tag": [
+          {
+            "context": [],
+            "declarations": {
+              "font-family": "var(--font-family-body)",
+              "font-weight": "500",
+              "font-size": "12px",
+              "line-height": "1.4",
+              "letter-spacing": "0.2px"
+            }
+          }
+        ],
+        ".label-button": [
+          {
+            "context": [],
+            "declarations": {
+              "font-family": "var(--font-family-body)",
+              "font-weight": "500",
+              "font-size": "14px",
+              "line-height": "1.2"
+            }
+          }
+        ],
+        ".label-small": [
+          {
+            "context": [],
+            "declarations": {
+              "font-family": "var(--font-family-body)",
+              "font-weight": "500",
+              "font-size": "12px",
+              "line-height": "1.4"
+            }
+          }
+        ],
+        ".mono-token": [
+          {
+            "context": [],
+            "declarations": {
+              "font-family": "var(--font-family-mono)",
+              "font-weight": "500",
+              "font-size": "12px",
+              "line-height": "1.4"
+            }
+          }
+        ]
+      }
+    },
+    "layout": {
+      "--hero-space-after": {
+        "value": "var(--space-800)",
+        "source": "src/app/globals.css"
+      },
+      "--hero-space-copy-actions": {
+        "value": "var(--space-400)",
+        "source": "src/app/globals.css"
+      },
+      "--hero-space-eyebrow-title": {
+        "value": "var(--space-200)",
+        "source": "src/app/globals.css"
+      },
+      "--hero-space-title-copy": {
+        "value": "var(--space-200)",
+        "source": "src/app/globals.css"
+      },
+      "--layout-content-width": {
+        "value": "2560px",
+        "source": "src/app/globals.css"
+      },
+      "--layout-gutter-narrative": {
+        "value": "var(--space-800)",
+        "source": "src/app/globals.css"
+      },
+      "--layout-gutter-visual": {
+        "value": "var(--space-800)",
+        "source": "src/app/globals.css"
+      },
+      "--layout-section-space": {
+        "value": "var(--space-1200)",
+        "source": "src/app/globals.css"
+      },
+      "--nav-height": {
+        "value": "97px",
+        "source": "src/app/globals.css"
+      }
+    },
+    "brandAndIcons": {
+      "logoComponents": [
+        "src/components/Logo/FaviconTheme.tsx",
+        "src/components/Logo/Logo.tsx",
+        "src/components/Logo/LogoIcon.tsx",
+        "src/components/Logo/PersonalLogoMark.tsx",
+        "src/components/Logo/ThemedLogoImage.tsx"
+      ],
+      "iconComponents": [
+        "src/components/admin/AdminIcon/AdminIcon.tsx",
+        "src/components/Icon/ArrowIcon.tsx",
+        "src/components/services/LatticeBenefitIcon/LatticeBenefitIcon.tsx"
+      ],
+      "assets": [
+        "public/assets/lattice/action-check.svg",
+        "public/assets/lattice/action-close.svg",
+        "public/assets/lattice/action-copy.svg",
+        "public/assets/lattice/action-delete.svg",
+        "public/assets/lattice/action-download.svg",
+        "public/assets/lattice/action-edit.svg",
+        "public/assets/lattice/action-filter.svg",
+        "public/assets/lattice/action-menu.svg",
+        "public/assets/lattice/action-minus.svg",
+        "public/assets/lattice/action-more.svg",
+        "public/assets/lattice/action-play.svg",
+        "public/assets/lattice/action-plus.svg",
+        "public/assets/lattice/action-refresh.svg",
+        "public/assets/lattice/action-search.svg",
+        "public/assets/lattice/action-settings.svg",
+        "public/assets/lattice/action-upload.svg",
+        "public/assets/lattice/admin-about-page.svg",
+        "public/assets/lattice/admin-approach-steps.svg",
+        "public/assets/lattice/admin-case-studies.svg",
+        "public/assets/lattice/admin-content-transfer.svg",
+        "public/assets/lattice/admin-dashboard.svg",
+        "public/assets/lattice/admin-homepage.svg",
+        "public/assets/lattice/admin-insights.svg",
+        "public/assets/lattice/admin-navigation.svg",
+        "public/assets/lattice/admin-privacy-policy.svg",
+        "public/assets/lattice/admin-services.svg",
+        "public/assets/lattice/admin-sign-out.svg",
+        "public/assets/lattice/admin-site-identity.svg",
+        "public/assets/lattice/admin-submissions.svg",
+        "public/assets/lattice/admin-terms-of-service.svg",
+        "public/assets/lattice/direction-arrow-down.svg",
+        "public/assets/lattice/direction-arrow-left.svg",
+        "public/assets/lattice/direction-arrow-right.svg",
+        "public/assets/lattice/direction-arrow-up-right.svg",
+        "public/assets/lattice/direction-arrow-up.svg",
+        "public/assets/lattice/direction-chevron-down.svg",
+        "public/assets/lattice/direction-chevron-left.svg",
+        "public/assets/lattice/direction-chevron-right.svg",
+        "public/assets/lattice/direction-chevron-up.svg",
+        "public/assets/lattice/direction-collapse.svg",
+        "public/assets/lattice/direction-expand.svg",
+        "public/assets/lattice/direction-external.svg",
+        "public/assets/lattice/icon-cv.svg",
+        "public/assets/lattice/network-calendar.svg",
+        "public/assets/lattice/network-globe.svg",
+        "public/assets/lattice/network-link.svg",
+        "public/assets/lattice/network-mail.svg",
+        "public/assets/lattice/network-message.svg",
+        "public/assets/lattice/network-share.svg",
+        "public/assets/lattice/network-signal.svg",
+        "public/assets/lattice/network-users.svg"
+      ]
+    }
+  },
+  "components": {
+    "publicAndShared": [
+      {
+        "name": "AboutBeforeConScept",
+        "source": "src/components/about/AboutBeforeConScept/AboutBeforeConScept.tsx",
+        "area": "public-or-shared",
+        "clientComponent": false,
+        "exports": [
+          "AboutBeforeConScept"
+        ],
+        "stylesheets": [
+          "src/components/about/AboutBeforeConScept/AboutBeforeConScept.module.css"
+        ],
+        "usedBy": [
+          "src/app/about/page.tsx",
+          "src/app/admin/(dashboard)/about/page.tsx",
+          "src/app/admin/layout-preview/[page]/page.tsx"
+        ],
+        "tokensReferenced": [
+          "--accent-foundation",
+          "--bg-canvas",
+          "--border-default",
+          "--space-100",
+          "--space-200",
+          "--space-300",
+          "--space-400",
+          "--space-800",
+          "--text-primary",
+          "--text-secondary",
+          "--timeline-column-gap",
+          "--timeline-rail-width"
+        ]
+      },
+      {
+        "name": "AboutDrivesMe",
+        "source": "src/components/about/AboutDrivesMe/AboutDrivesMe.tsx",
+        "area": "public-or-shared",
+        "clientComponent": false,
+        "exports": [
+          "AboutDrivesMe"
+        ],
+        "stylesheets": [],
+        "usedBy": [
+          "src/app/about/page.tsx",
+          "src/app/admin/(dashboard)/about/page.tsx",
+          "src/app/admin/layout-preview/[page]/page.tsx"
+        ],
+        "tokensReferenced": []
+      },
+      {
+        "name": "AboutHero",
+        "source": "src/components/about/AboutHero/AboutHero.tsx",
+        "area": "public-or-shared",
+        "clientComponent": false,
+        "exports": [
+          "AboutHero"
+        ],
+        "stylesheets": [
+          "src/components/about/AboutHero/AboutHero.module.css"
+        ],
+        "usedBy": [
+          "src/app/about/page.tsx",
+          "src/app/admin/(dashboard)/about/page.tsx",
+          "src/app/admin/layout-preview/[page]/page.tsx"
+        ],
+        "tokensReferenced": [
+          "--bg-canvas",
+          "--bg-deep",
+          "--hero-space-after",
+          "--hero-space-copy-actions",
+          "--hero-space-eyebrow-title",
+          "--hero-space-title-copy",
+          "--layout-gutter-narrative",
+          "--layout-gutter-visual",
+          "--layout-section-space",
+          "--radius-lg",
+          "--space-1200",
+          "--space-300",
+          "--space-600",
+          "--space-800",
+          "--text-accent",
+          "--text-on-deep-primary",
+          "--text-primary",
+          "--text-secondary"
+        ]
+      },
+      {
+        "name": "AboutHighlights",
+        "source": "src/components/about/AboutHighlights/AboutHighlights.tsx",
+        "area": "public-or-shared",
+        "clientComponent": false,
+        "exports": [
+          "AboutHighlights"
+        ],
+        "stylesheets": [],
+        "usedBy": [
+          "src/app/about/page.tsx",
+          "src/app/admin/(dashboard)/about/page.tsx",
+          "src/app/admin/layout-preview/[page]/page.tsx"
+        ],
+        "tokensReferenced": []
+      },
+      {
+        "name": "AboutHowIWork",
+        "source": "src/components/about/AboutHowIWork/AboutHowIWork.tsx",
+        "area": "public-or-shared",
+        "clientComponent": false,
+        "exports": [
+          "AboutHowIWork"
+        ],
+        "stylesheets": [],
+        "usedBy": [
+          "src/app/about/page.tsx",
+          "src/app/admin/layout-preview/[page]/page.tsx"
+        ],
+        "tokensReferenced": [
+          "--text-tertiary"
+        ]
+      },
+      {
+        "name": "AboutLatestInsights",
+        "source": "src/components/about/AboutLatestInsights/AboutLatestInsights.tsx",
+        "area": "public-or-shared",
+        "clientComponent": false,
+        "exports": [
+          "AboutLatestInsights"
+        ],
+        "stylesheets": [
+          "src/components/about/AboutLatestInsights/AboutLatestInsights.module.css"
+        ],
+        "usedBy": [
+          "src/app/about/page.tsx",
+          "src/app/admin/(dashboard)/about/page.tsx",
+          "src/app/admin/layout-preview/[page]/page.tsx"
+        ],
+        "tokensReferenced": []
+      },
+      {
+        "name": "AboutPhilosophy",
+        "source": "src/components/about/AboutPhilosophy/AboutPhilosophy.tsx",
+        "area": "public-or-shared",
+        "clientComponent": false,
+        "exports": [
+          "AboutPhilosophy"
+        ],
+        "stylesheets": [],
+        "usedBy": [
+          "src/app/about/page.tsx",
+          "src/app/admin/(dashboard)/about/page.tsx",
+          "src/app/admin/layout-preview/[page]/page.tsx"
+        ],
+        "tokensReferenced": []
+      },
+      {
+        "name": "AboutSectionShell",
+        "source": "src/components/about/AboutSectionShell/AboutSectionShell.tsx",
+        "area": "public-or-shared",
+        "clientComponent": false,
+        "exports": [
+          "AboutSectionShell"
+        ],
+        "stylesheets": [
+          "src/components/about/AboutSectionShell/AboutSectionShell.module.css"
+        ],
+        "usedBy": [
+          "src/components/about/AboutBeforeConScept/AboutBeforeConScept.tsx",
+          "src/components/about/AboutDrivesMe/AboutDrivesMe.tsx",
+          "src/components/about/AboutHighlights/AboutHighlights.tsx",
+          "src/components/about/AboutHowIWork/AboutHowIWork.tsx",
+          "src/components/about/AboutLatestInsights/AboutLatestInsights.tsx",
+          "src/components/about/AboutPhilosophy/AboutPhilosophy.tsx"
+        ],
+        "tokensReferenced": [
+          "--bg-canvas",
+          "--bg-surface",
+          "--border-default",
+          "--layout-section-space",
+          "--space-200",
+          "--space-800",
+          "--text-accent",
+          "--text-primary",
+          "--text-secondary"
+        ]
+      },
+      {
+        "name": "AccentText",
+        "source": "src/components/AccentText/AccentText.tsx",
+        "area": "public-or-shared",
+        "clientComponent": false,
+        "exports": [
+          "AccentText"
+        ],
+        "stylesheets": [],
+        "usedBy": [
+          "src/components/about/AboutHero/AboutHero.tsx",
+          "src/components/about/AboutSectionShell/AboutSectionShell.tsx",
+          "src/components/home/Hero/Hero.tsx",
+          "src/components/home/SectionHeader/HomepageSectionHeader.tsx"
+        ],
+        "tokensReferenced": [
+          "--accent-foundation",
+          "--text-accent"
+        ]
+      },
+      {
+        "name": "ArticleCard",
+        "source": "src/components/ArticleCard/ArticleCard.tsx",
+        "area": "public-or-shared",
+        "clientComponent": false,
+        "exports": [
+          "ArticleCard"
+        ],
+        "stylesheets": [
+          "src/components/ArticleCard/ArticleCard.module.css"
+        ],
+        "usedBy": [
+          "src/app/work/[slug]/page.tsx",
+          "src/components/admin/DesignSystem/DesignSystem.tsx"
+        ],
+        "tokensReferenced": [
+          "--accent-foundation",
+          "--bg-deep",
+          "--bg-subtle",
+          "--bg-surface",
+          "--border-default",
+          "--border-on-deep",
+          "--border-strong",
+          "--font-family-body",
+          "--radius-lg",
+          "--space-100",
+          "--space-150",
+          "--space-400",
+          "--text-accent",
+          "--text-on-deep-primary",
+          "--text-on-deep-secondary",
+          "--text-primary",
+          "--text-secondary",
+          "--text-tertiary"
+        ]
+      },
+      {
+        "name": "AuthorAvatar",
+        "source": "src/components/AuthorAvatar/AuthorAvatar.tsx",
+        "area": "public-or-shared",
+        "clientComponent": false,
+        "exports": [
+          "AuthorAvatar"
+        ],
+        "stylesheets": [
+          "src/components/AuthorAvatar/AuthorAvatar.module.css"
+        ],
+        "usedBy": [
+          "src/components/insights/ArticleHero/ArticleHero.tsx",
+          "src/components/work/CaseStudyHero/CaseStudyHero.tsx"
+        ],
+        "tokensReferenced": []
+      },
+      {
+        "name": "BackButton",
+        "source": "src/components/BackButton/BackButton.tsx",
+        "area": "public-or-shared",
+        "clientComponent": true,
+        "exports": [
+          "BackButton"
+        ],
+        "stylesheets": [
+          "src/components/BackButton/BackButton.module.css"
+        ],
+        "usedBy": [
+          "src/app/services/[slug]/page.tsx",
+          "src/components/work/CaseStudyHero/CaseStudyHero.tsx"
+        ],
+        "tokensReferenced": [
+          "--space-100",
+          "--text-accent",
+          "--text-secondary"
+        ]
+      },
+      {
+        "name": "BeforeAfterComparison",
+        "source": "src/components/BeforeAfterComparison/BeforeAfterComparison.tsx",
+        "area": "public-or-shared",
+        "clientComponent": true,
+        "exports": [
+          "BeforeAfterComparison"
+        ],
+        "stylesheets": [
+          "src/components/BeforeAfterComparison/BeforeAfterComparison.module.css"
+        ],
+        "usedBy": [
+          "src/components/RichContent/RichContent.tsx",
+          "src/components/admin/DesignSystem/DesignSystem.tsx"
+        ],
+        "tokensReferenced": [
+          "--bg-canvas",
+          "--bg-subtle",
+          "--border-default",
+          "--font-family-body",
+          "--radius-full",
+          "--radius-md",
+          "--space-100",
+          "--space-150",
+          "--space-200",
+          "--space-400",
+          "--space-600",
+          "--text-accent",
+          "--text-primary"
+        ]
+      },
+      {
+        "name": "Button",
+        "source": "src/components/Button/Button.tsx",
+        "area": "public-or-shared",
+        "clientComponent": false,
+        "exports": [
+          "Button"
+        ],
+        "stylesheets": [
+          "src/components/Button/Button.module.css"
+        ],
+        "usedBy": [
+          "src/app/not-found.tsx",
+          "src/components/ContactForm/ContactForm.tsx",
+          "src/components/Footer/Footer.tsx",
+          "src/components/Nav/NavClient.tsx",
+          "src/components/about/AboutHero/AboutHero.tsx",
+          "src/components/admin/DesignSystem/DesignSystem.tsx",
+          "src/components/home/CtaBand/CtaBand.tsx",
+          "src/components/home/Hero/Hero.tsx"
+        ],
+        "tokensReferenced": [
+          "--accent-foundation",
+          "--action-ghost-hover",
+          "--action-ghost-pressed",
+          "--action-link-hover",
+          "--action-link-pressed",
+          "--action-link-text",
+          "--action-primary-bg",
+          "--action-primary-hover",
+          "--action-primary-hover-text",
+          "--action-primary-pressed",
+          "--action-primary-text",
+          "--action-secondary-bg",
+          "--action-secondary-border",
+          "--action-secondary-hover",
+          "--action-secondary-pressed",
+          "--action-secondary-text",
+          "--action-tertiary-bg",
+          "--action-tertiary-border",
+          "--action-tertiary-hover",
+          "--action-tertiary-pressed",
+          "--action-tertiary-text",
+          "--radius-md",
+          "--space-100",
+          "--space-150",
+          "--space-200",
+          "--space-300",
+          "--space-50",
+          "--space-600",
+          "--text-primary"
+        ]
+      },
+      {
+        "name": "Callout",
+        "source": "src/components/Callout/Callout.tsx",
+        "area": "public-or-shared",
+        "clientComponent": false,
+        "exports": [
+          "CalloutVariant",
+          "Callout"
+        ],
+        "stylesheets": [
+          "src/components/Callout/Callout.module.css"
+        ],
+        "usedBy": [
+          "src/components/admin/DesignSystem/DesignSystem.tsx"
+        ],
+        "tokensReferenced": [
+          "--bg-subtle",
+          "--border-default",
+          "--callout-accent",
+          "--font-family-body",
+          "--radius-md",
+          "--space-150",
+          "--space-200",
+          "--space-400",
+          "--text-accent",
+          "--text-info",
+          "--text-secondary",
+          "--text-success",
+          "--text-warning"
+        ]
+      },
+      {
+        "name": "CaseStudyLockedContent",
+        "source": "src/components/CaseStudyPasswordGate/CaseStudyLockedContent.tsx",
+        "area": "public-or-shared",
+        "clientComponent": true,
+        "exports": [
+          "CaseStudyLockedContent"
+        ],
+        "stylesheets": [
+          "src/components/CaseStudyPasswordGate/CaseStudyPasswordGate.module.css"
+        ],
+        "usedBy": [],
+        "tokensReferenced": [
+          "--accent-foundation",
+          "--action-primary-hover-text",
+          "--bg-surface",
+          "--border-default",
+          "--border-error",
+          "--border-field",
+          "--font-family-body",
+          "--layout-section-space",
+          "--nav-height",
+          "--radius-lg",
+          "--radius-md",
+          "--safe-area-bottom",
+          "--safe-area-left",
+          "--safe-area-right",
+          "--safe-area-top",
+          "--space-100",
+          "--space-200",
+          "--space-300",
+          "--space-400",
+          "--space-600",
+          "--space-800",
+          "--text-accent",
+          "--text-primary",
+          "--text-secondary"
+        ]
+      },
+      {
+        "name": "CaseStudyPasswordGate",
+        "source": "src/components/CaseStudyPasswordGate/CaseStudyPasswordGate.tsx",
+        "area": "public-or-shared",
+        "clientComponent": true,
+        "exports": [
+          "CaseStudyPasswordGate"
+        ],
+        "stylesheets": [
+          "src/components/CaseStudyPasswordGate/CaseStudyPasswordGate.module.css"
+        ],
+        "usedBy": [
+          "src/app/work/[slug]/page.tsx",
+          "src/components/CaseStudyPasswordGate/CaseStudyLockedContent.tsx"
+        ],
+        "tokensReferenced": [
+          "--accent-foundation",
+          "--action-primary-hover-text",
+          "--bg-surface",
+          "--border-default",
+          "--border-error",
+          "--border-field",
+          "--font-family-body",
+          "--layout-section-space",
+          "--nav-height",
+          "--radius-lg",
+          "--radius-md",
+          "--safe-area-bottom",
+          "--safe-area-left",
+          "--safe-area-right",
+          "--safe-area-top",
+          "--space-100",
+          "--space-200",
+          "--space-300",
+          "--space-400",
+          "--space-600",
+          "--space-800",
+          "--text-accent",
+          "--text-primary",
+          "--text-secondary"
+        ]
+      },
+      {
+        "name": "CodeBlockContent",
+        "source": "src/components/CodeBlock/CodeBlockContent.tsx",
+        "area": "public-or-shared",
+        "clientComponent": true,
+        "exports": [
+          "CodeBlockContent"
+        ],
+        "stylesheets": [
+          "src/components/CodeBlock/CodeBlockContent.module.css"
+        ],
+        "usedBy": [
+          "src/components/RichContent/RichContent.tsx",
+          "src/components/admin/DesignSystem/DesignSystem.tsx"
+        ],
+        "tokensReferenced": [
+          "--bg-canvas",
+          "--border-default",
+          "--focus-ring",
+          "--font-family-body",
+          "--font-family-mono",
+          "--radius-md",
+          "--radius-sm",
+          "--space-200",
+          "--space-300",
+          "--space-400",
+          "--text-primary"
+        ]
+      },
+      {
+        "name": "ContactForm",
+        "source": "src/components/ContactForm/ContactForm.tsx",
+        "area": "public-or-shared",
+        "clientComponent": true,
+        "exports": [
+          "ContactForm"
+        ],
+        "stylesheets": [
+          "src/components/ContactForm/ContactForm.module.css"
+        ],
+        "usedBy": [
+          "src/app/contact/page.tsx",
+          "src/components/admin/DesignSystem/DesignSystem.tsx"
+        ],
+        "tokensReferenced": [
+          "--accent-foundation",
+          "--bg-field",
+          "--border-error",
+          "--border-field",
+          "--font-family-body",
+          "--radius-md",
+          "--space-100",
+          "--space-150",
+          "--space-200",
+          "--space-300",
+          "--text-placeholder",
+          "--text-primary",
+          "--text-secondary",
+          "--text-tertiary"
+        ]
+      },
+      {
+        "name": "ContentViewTracker",
+        "source": "src/components/ContentViewTracker/ContentViewTracker.tsx",
+        "area": "public-or-shared",
+        "clientComponent": true,
+        "exports": [
+          "ContentViewTracker"
+        ],
+        "stylesheets": [],
+        "usedBy": [
+          "src/app/insights/[slug]/page.tsx",
+          "src/app/work/[slug]/page.tsx",
+          "src/components/CaseStudyPasswordGate/CaseStudyLockedContent.tsx"
+        ],
+        "tokensReferenced": []
+      },
+      {
+        "name": "EmbedWrapper",
+        "source": "src/components/EmbedWrapper/EmbedWrapper.tsx",
+        "area": "public-or-shared",
+        "clientComponent": false,
+        "exports": [
+          "EmbedWrapper"
+        ],
+        "stylesheets": [
+          "src/components/EmbedWrapper/EmbedWrapper.module.css"
+        ],
+        "usedBy": [
+          "src/components/RichContent/RichContent.tsx"
+        ],
+        "tokensReferenced": [
+          "--font-family-body",
+          "--radius-md",
+          "--space-150",
+          "--space-400",
+          "--space-600",
+          "--text-accent",
+          "--text-tertiary"
+        ]
+      },
+      {
+        "name": "EmptyState",
+        "source": "src/components/EmptyState/EmptyState.tsx",
+        "area": "public-or-shared",
+        "clientComponent": false,
+        "exports": [
+          "EmptyState"
+        ],
+        "stylesheets": [
+          "src/components/EmptyState/EmptyState.module.css"
+        ],
+        "usedBy": [
+          "src/app/insights/page.tsx",
+          "src/app/work/page.tsx",
+          "src/components/admin/DesignSystem/DesignSystem.tsx",
+          "src/components/insights/InsightsListing/InsightsListing.tsx"
+        ],
+        "tokensReferenced": [
+          "--accent-foundation",
+          "--bg-subtle",
+          "--bg-surface",
+          "--border-default",
+          "--font-family-body",
+          "--font-family-heading",
+          "--radius-lg",
+          "--radius-md",
+          "--space-150",
+          "--space-600",
+          "--text-accent",
+          "--text-primary",
+          "--text-secondary"
+        ]
+      },
+      {
+        "name": "EngagementTracker",
+        "source": "src/components/EngagementTracker/EngagementTracker.tsx",
+        "area": "public-or-shared",
+        "clientComponent": true,
+        "exports": [
+          "EngagementTracker"
+        ],
+        "stylesheets": [],
+        "usedBy": [
+          "src/app/layout.tsx"
+        ],
+        "tokensReferenced": []
+      },
+      {
+        "name": "Footer",
+        "source": "src/components/Footer/Footer.tsx",
+        "area": "public-or-shared",
+        "clientComponent": false,
+        "exports": [
+          "Footer"
+        ],
+        "stylesheets": [
+          "src/components/Footer/Footer.module.css"
+        ],
+        "usedBy": [
+          "src/app/about/page.tsx",
+          "src/app/admin/layout-preview/[page]/page.tsx",
+          "src/app/approach/page.tsx",
+          "src/app/contact/page.tsx",
+          "src/app/insights/[slug]/page.tsx",
+          "src/app/insights/page.tsx",
+          "src/app/not-found.tsx",
+          "src/app/page.tsx",
+          "src/app/privacy/page.tsx",
+          "src/app/services/[slug]/page.tsx",
+          "src/app/services/page.tsx",
+          "src/app/terms/page.tsx",
+          "src/app/work/[slug]/page.tsx",
+          "src/app/work/page.tsx",
+          "src/components/StubPage/StubPage.tsx"
+        ],
+        "tokensReferenced": [
+          "--bg-canvas",
+          "--border-default",
+          "--font-family-body",
+          "--safe-area-bottom",
+          "--space-100",
+          "--space-150",
+          "--space-200",
+          "--space-300",
+          "--space-400",
+          "--space-600",
+          "--space-800",
+          "--text-accent",
+          "--text-primary",
+          "--text-secondary",
+          "--text-tertiary"
+        ]
+      },
+      {
+        "name": "FooterLink",
+        "source": "src/components/Footer/FooterLink.tsx",
+        "area": "public-or-shared",
+        "clientComponent": true,
+        "exports": [
+          "FooterLink"
+        ],
+        "stylesheets": [
+          "src/components/Footer/Footer.module.css"
+        ],
+        "usedBy": [
+          "src/components/Footer/Footer.tsx"
+        ],
+        "tokensReferenced": [
+          "--bg-canvas",
+          "--border-default",
+          "--font-family-body",
+          "--safe-area-bottom",
+          "--space-100",
+          "--space-150",
+          "--space-200",
+          "--space-300",
+          "--space-400",
+          "--space-600",
+          "--space-800",
+          "--text-accent",
+          "--text-primary",
+          "--text-secondary",
+          "--text-tertiary"
+        ]
+      },
+      {
+        "name": "FourItemPrinciplesLayout",
+        "source": "src/components/FourItemPrinciplesLayout/FourItemPrinciplesLayout.tsx",
+        "area": "public-or-shared",
+        "clientComponent": false,
+        "exports": [
+          "FourItemPrinciplesLayout"
+        ],
+        "stylesheets": [
+          "src/components/FourItemPrinciplesLayout/FourItemPrinciplesLayout.module.css"
+        ],
+        "usedBy": [
+          "src/components/about/AboutDrivesMe/AboutDrivesMe.tsx",
+          "src/components/about/AboutPhilosophy/AboutPhilosophy.tsx"
+        ],
+        "tokensReferenced": [
+          "--space-150",
+          "--space-200",
+          "--space-600",
+          "--text-accent",
+          "--text-secondary"
+        ]
+      },
+      {
+        "name": "Approach",
+        "source": "src/components/home/Approach/Approach.tsx",
+        "area": "public-or-shared",
+        "clientComponent": false,
+        "exports": [
+          "Approach"
+        ],
+        "stylesheets": [
+          "src/components/home/Approach/Approach.module.css"
+        ],
+        "usedBy": [
+          "src/app/admin/(dashboard)/homepage/page.tsx",
+          "src/app/admin/layout-preview/[page]/page.tsx",
+          "src/app/page.tsx"
+        ],
+        "tokensReferenced": [
+          "--bg-canvas",
+          "--layout-section-space",
+          "--space-150",
+          "--space-200",
+          "--space-400",
+          "--space-600",
+          "--space-800"
+        ]
+      },
+      {
+        "name": "CtaBand",
+        "source": "src/components/home/CtaBand/CtaBand.tsx",
+        "area": "public-or-shared",
+        "clientComponent": false,
+        "exports": [
+          "CtaBand"
+        ],
+        "stylesheets": [
+          "src/components/home/CtaBand/CtaBand.module.css"
+        ],
+        "usedBy": [],
+        "tokensReferenced": [
+          "--bg-canvas",
+          "--layout-section-space",
+          "--radius-lg",
+          "--space-1200",
+          "--space-200",
+          "--space-300",
+          "--space-400",
+          "--space-600",
+          "--space-800",
+          "--text-accent",
+          "--text-primary",
+          "--text-secondary"
+        ]
+      },
+      {
+        "name": "DiagramLayout",
+        "source": "src/components/home/Hero/DiagramLayout.tsx",
+        "area": "public-or-shared",
+        "clientComponent": true,
+        "exports": [
+          "DiagramLayout"
+        ],
+        "stylesheets": [
+          "src/components/home/Hero/Hero.module.css",
+          "src/components/home/Hero/HeroCollage.module.css",
+          "src/components/home/Hero/LatticeDiagram.module.css"
+        ],
+        "usedBy": [
+          "src/components/home/Hero/Hero.tsx"
+        ],
+        "tokensReferenced": [
+          "--accent-foundation",
+          "--bg-canvas",
+          "--bg-surface",
+          "--hero-space-after",
+          "--hero-space-copy-actions",
+          "--hero-space-eyebrow-title",
+          "--hero-space-title-copy",
+          "--nav-height",
+          "--radius-lg",
+          "--rotation",
+          "--space-100",
+          "--space-150",
+          "--space-300",
+          "--space-400",
+          "--space-600",
+          "--space-800",
+          "--text-accent",
+          "--text-primary",
+          "--text-tertiary"
+        ]
+      },
+      {
+        "name": "Hero",
+        "source": "src/components/home/Hero/Hero.tsx",
+        "area": "public-or-shared",
+        "clientComponent": false,
+        "exports": [
+          "Hero"
+        ],
+        "stylesheets": [
+          "src/components/home/Hero/Hero.module.css",
+          "src/components/home/Hero/HeroCollage.module.css",
+          "src/components/home/Hero/LatticeDiagram.module.css"
+        ],
+        "usedBy": [
+          "src/app/admin/(dashboard)/homepage/page.tsx",
+          "src/app/admin/layout-preview/[page]/page.tsx",
+          "src/app/page.tsx"
+        ],
+        "tokensReferenced": [
+          "--accent-foundation",
+          "--bg-canvas",
+          "--bg-surface",
+          "--hero-space-after",
+          "--hero-space-copy-actions",
+          "--hero-space-eyebrow-title",
+          "--hero-space-title-copy",
+          "--nav-height",
+          "--radius-lg",
+          "--rotation",
+          "--space-100",
+          "--space-150",
+          "--space-300",
+          "--space-400",
+          "--space-600",
+          "--space-800",
+          "--text-accent",
+          "--text-primary",
+          "--text-secondary",
+          "--text-tertiary"
+        ]
+      },
+      {
+        "name": "HeroCollage",
+        "source": "src/components/home/Hero/HeroCollage.tsx",
+        "area": "public-or-shared",
+        "clientComponent": false,
+        "exports": [
+          "HeroCollage"
+        ],
+        "stylesheets": [
+          "src/components/home/Hero/Hero.module.css",
+          "src/components/home/Hero/HeroCollage.module.css",
+          "src/components/home/Hero/LatticeDiagram.module.css"
+        ],
+        "usedBy": [
+          "src/components/home/Hero/Hero.tsx"
+        ],
+        "tokensReferenced": [
+          "--accent-foundation",
+          "--bg-canvas",
+          "--bg-surface",
+          "--hero-space-after",
+          "--hero-space-copy-actions",
+          "--hero-space-eyebrow-title",
+          "--hero-space-title-copy",
+          "--nav-height",
+          "--radius-lg",
+          "--rotation",
+          "--space-100",
+          "--space-150",
+          "--space-300",
+          "--space-400",
+          "--space-600",
+          "--space-800",
+          "--text-accent",
+          "--text-primary",
+          "--text-tertiary"
+        ]
+      },
+      {
+        "name": "LatticeDiagram",
+        "source": "src/components/home/Hero/LatticeDiagram.tsx",
+        "area": "public-or-shared",
+        "clientComponent": false,
+        "exports": [
+          "LatticeDiagram"
+        ],
+        "stylesheets": [
+          "src/components/home/Hero/Hero.module.css",
+          "src/components/home/Hero/HeroCollage.module.css",
+          "src/components/home/Hero/LatticeDiagram.module.css"
+        ],
+        "usedBy": [
+          "src/app/approach/page.tsx",
+          "src/app/not-found.tsx",
+          "src/components/about/AboutHero/AboutHero.tsx",
+          "src/components/home/Hero/Hero.tsx"
+        ],
+        "tokensReferenced": [
+          "--accent-foundation",
+          "--bg-canvas",
+          "--bg-surface",
+          "--hero-space-after",
+          "--hero-space-copy-actions",
+          "--hero-space-eyebrow-title",
+          "--hero-space-title-copy",
+          "--nav-height",
+          "--radius-lg",
+          "--rotation",
+          "--space-100",
+          "--space-150",
+          "--space-300",
+          "--space-400",
+          "--space-600",
+          "--space-800",
+          "--text-accent",
+          "--text-primary",
+          "--text-tertiary"
+        ]
+      },
+      {
+        "name": "LatticeFormations",
+        "source": "src/components/home/Hero/LatticeFormations.tsx",
+        "area": "public-or-shared",
+        "clientComponent": true,
+        "exports": [
+          "LatticeFormations"
+        ],
+        "stylesheets": [
+          "src/components/home/Hero/Hero.module.css",
+          "src/components/home/Hero/HeroCollage.module.css",
+          "src/components/home/Hero/LatticeDiagram.module.css"
+        ],
+        "usedBy": [
+          "src/components/home/Hero/Hero.tsx"
+        ],
+        "tokensReferenced": [
+          "--accent-foundation",
+          "--bg-canvas",
+          "--bg-surface",
+          "--hero-space-after",
+          "--hero-space-copy-actions",
+          "--hero-space-eyebrow-title",
+          "--hero-space-title-copy",
+          "--nav-height",
+          "--radius-lg",
+          "--rotation",
+          "--space-100",
+          "--space-150",
+          "--space-300",
+          "--space-400",
+          "--space-600",
+          "--space-800",
+          "--text-accent",
+          "--text-primary",
+          "--text-tertiary"
+        ]
+      },
+      {
+        "name": "LatticeInteractive",
+        "source": "src/components/home/Hero/LatticeInteractive.tsx",
+        "area": "public-or-shared",
+        "clientComponent": true,
+        "exports": [
+          "LatticeInteractive"
+        ],
+        "stylesheets": [
+          "src/components/home/Hero/Hero.module.css",
+          "src/components/home/Hero/HeroCollage.module.css",
+          "src/components/home/Hero/LatticeDiagram.module.css"
+        ],
+        "usedBy": [
+          "src/app/approach/page.tsx",
+          "src/app/not-found.tsx",
+          "src/components/about/AboutHero/AboutHero.tsx"
+        ],
+        "tokensReferenced": [
+          "--accent-foundation",
+          "--bg-canvas",
+          "--bg-surface",
+          "--hero-space-after",
+          "--hero-space-copy-actions",
+          "--hero-space-eyebrow-title",
+          "--hero-space-title-copy",
+          "--nav-height",
+          "--radius-lg",
+          "--rotation",
+          "--space-100",
+          "--space-150",
+          "--space-300",
+          "--space-400",
+          "--space-600",
+          "--space-800",
+          "--text-accent",
+          "--text-primary",
+          "--text-tertiary"
+        ]
+      },
+      {
+        "name": "LatestInsights",
+        "source": "src/components/home/LatestInsights/LatestInsights.tsx",
+        "area": "public-or-shared",
+        "clientComponent": false,
+        "exports": [
+          "LatestInsights"
+        ],
+        "stylesheets": [
+          "src/components/home/LatestInsights/LatestInsights.module.css"
+        ],
+        "usedBy": [
+          "src/app/admin/(dashboard)/homepage/page.tsx",
+          "src/app/admin/layout-preview/[page]/page.tsx",
+          "src/app/approach/page.tsx",
+          "src/app/page.tsx",
+          "src/app/services/page.tsx",
+          "src/app/work/page.tsx"
+        ],
+        "tokensReferenced": [
+          "--accent-foundation",
+          "--bg-canvas",
+          "--bg-surface",
+          "--border-default",
+          "--border-focus",
+          "--font-family-body",
+          "--layout-section-space",
+          "--radius-lg",
+          "--space-100",
+          "--space-300",
+          "--space-400",
+          "--space-600",
+          "--text-primary"
+        ]
+      },
+      {
+        "name": "HomepageSectionHeader",
+        "source": "src/components/home/SectionHeader/HomepageSectionHeader.tsx",
+        "area": "public-or-shared",
+        "clientComponent": false,
+        "exports": [
+          "HomepageSectionHeader"
+        ],
+        "stylesheets": [
+          "src/components/home/SectionHeader/HomepageSectionHeader.module.css"
+        ],
+        "usedBy": [
+          "src/components/Testimonials/Testimonials.tsx",
+          "src/components/home/Approach/Approach.tsx",
+          "src/components/home/LatestInsights/LatestInsights.tsx",
+          "src/components/home/SelectedImpact/SelectedImpact.tsx",
+          "src/components/home/Services/Services.tsx",
+          "src/components/home/Value/Value.tsx"
+        ],
+        "tokensReferenced": [
+          "--hero-space-eyebrow-title",
+          "--space-200",
+          "--space-300",
+          "--text-accent",
+          "--text-secondary"
+        ]
+      },
+      {
+        "name": "SelectedImpact",
+        "source": "src/components/home/SelectedImpact/SelectedImpact.tsx",
+        "area": "public-or-shared",
+        "clientComponent": false,
+        "exports": [
+          "SelectedImpact"
+        ],
+        "stylesheets": [
+          "src/components/home/SelectedImpact/SelectedImpact.module.css"
+        ],
+        "usedBy": [
+          "src/app/admin/(dashboard)/homepage/page.tsx",
+          "src/app/admin/layout-preview/[page]/page.tsx",
+          "src/app/approach/page.tsx",
+          "src/app/page.tsx",
+          "src/app/services/page.tsx"
+        ],
+        "tokensReferenced": [
+          "--accent-foundation",
+          "--bg-canvas",
+          "--bg-subtle",
+          "--border-default",
+          "--border-focus",
+          "--font-family-body",
+          "--layout-section-space",
+          "--radius-lg",
+          "--space-100",
+          "--space-150",
+          "--space-200",
+          "--space-300",
+          "--space-400",
+          "--space-600",
+          "--space-800",
+          "--text-accent",
+          "--text-primary"
+        ]
+      },
+      {
+        "name": "Services",
+        "source": "src/components/home/Services/Services.tsx",
+        "area": "public-or-shared",
+        "clientComponent": false,
+        "exports": [
+          "Services"
+        ],
+        "stylesheets": [
+          "src/components/home/Services/Services.module.css"
+        ],
+        "usedBy": [
+          "src/app/admin/(dashboard)/homepage/page.tsx",
+          "src/app/admin/layout-preview/[page]/page.tsx",
+          "src/app/page.tsx"
+        ],
+        "tokensReferenced": [
+          "--bg-canvas",
+          "--border-default",
+          "--layout-section-space",
+          "--space-150",
+          "--space-200",
+          "--space-300",
+          "--space-400",
+          "--space-600",
+          "--space-800",
+          "--text-primary",
+          "--text-secondary"
+        ]
+      },
+      {
+        "name": "Value",
+        "source": "src/components/home/Value/Value.tsx",
+        "area": "public-or-shared",
+        "clientComponent": false,
+        "exports": [
+          "Value"
+        ],
+        "stylesheets": [
+          "src/components/home/Value/Value.module.css"
+        ],
+        "usedBy": [
+          "src/app/admin/(dashboard)/homepage/page.tsx",
+          "src/app/page.tsx"
+        ],
+        "tokensReferenced": [
+          "--accent-foundation",
+          "--bg-canvas",
+          "--border-default",
+          "--focus-ring",
+          "--font-family-body",
+          "--font-family-heading",
+          "--layout-section-space",
+          "--space-100",
+          "--space-150",
+          "--space-200",
+          "--space-300",
+          "--space-400",
+          "--space-600",
+          "--text-accent",
+          "--text-primary",
+          "--text-secondary",
+          "--text-tertiary"
+        ]
+      },
+      {
+        "name": "ArrowIcon",
+        "source": "src/components/Icon/ArrowIcon.tsx",
+        "area": "public-or-shared",
+        "clientComponent": false,
+        "exports": [
+          "ArrowIcon"
+        ],
+        "stylesheets": [],
+        "usedBy": [
+          "src/app/not-found.tsx",
+          "src/components/ArticleCard/ArticleCard.tsx",
+          "src/components/BackButton/BackButton.tsx",
+          "src/components/ContactForm/ContactForm.tsx",
+          "src/components/Footer/Footer.tsx",
+          "src/components/Nav/NavClient.tsx",
+          "src/components/RelatedInsightCard/RelatedInsightCard.tsx",
+          "src/components/about/AboutLatestInsights/AboutLatestInsights.tsx",
+          "src/components/admin/DesignSystem/DesignSystem.tsx",
+          "src/components/home/CtaBand/CtaBand.tsx",
+          "src/components/home/Hero/Hero.tsx",
+          "src/components/home/LatestInsights/LatestInsights.tsx",
+          "src/components/work/FeaturedCaseStudyCard/FeaturedCaseStudyCard.tsx",
+          "src/components/work/MoreWorkGrid/MoreWorkGrid.tsx",
+          "src/components/work/ProjectCard/ProjectCard.tsx"
+        ],
+        "tokensReferenced": []
+      },
+      {
+        "name": "ImageGallery",
+        "source": "src/components/ImageGallery/ImageGallery.tsx",
+        "area": "public-or-shared",
+        "clientComponent": true,
+        "exports": [
+          "GalleryImage",
+          "ImageGallery"
+        ],
+        "stylesheets": [
+          "src/components/ImageGallery/ImageGallery.module.css"
+        ],
+        "usedBy": [
+          "src/components/RichContent/RichContent.tsx",
+          "src/components/admin/DesignSystem/DesignSystem.tsx"
+        ],
+        "tokensReferenced": [
+          "--accent-foundation",
+          "--bg-deep",
+          "--bg-subtle",
+          "--bg-surface",
+          "--border-default",
+          "--border-on-deep",
+          "--border-strong",
+          "--focus-ring",
+          "--font-family-body",
+          "--font-family-mono",
+          "--layout-gutter-visual",
+          "--radius-md",
+          "--radius-sm",
+          "--safe-area-bottom",
+          "--safe-area-left",
+          "--safe-area-right",
+          "--safe-area-top",
+          "--space-100",
+          "--space-150",
+          "--space-200",
+          "--space-300",
+          "--space-400",
+          "--space-600",
+          "--text-on-deep-primary",
+          "--text-on-deep-secondary",
+          "--text-on-deep-tertiary",
+          "--text-primary",
+          "--text-secondary",
+          "--text-tertiary"
+        ]
+      },
+      {
+        "name": "ImpactMetrics",
+        "source": "src/components/ImpactMetrics/ImpactMetrics.tsx",
+        "area": "public-or-shared",
+        "clientComponent": false,
+        "exports": [
+          "ImpactMetric",
+          "ImpactMetrics"
+        ],
+        "stylesheets": [
+          "src/components/ImpactMetrics/ImpactMetrics.module.css"
+        ],
+        "usedBy": [
+          "src/components/admin/DesignSystem/DesignSystem.tsx",
+          "src/components/home/SelectedImpact/SelectedImpact.tsx",
+          "src/components/work/CaseStudyHero/CaseStudyHero.tsx"
+        ],
+        "tokensReferenced": [
+          "--border-default",
+          "--border-on-deep",
+          "--font-family-body",
+          "--font-family-heading",
+          "--impact-divider",
+          "--space-100",
+          "--space-300",
+          "--space-400",
+          "--space-600",
+          "--text-accent",
+          "--text-on-deep-primary",
+          "--text-on-deep-secondary",
+          "--text-primary",
+          "--text-secondary"
+        ]
+      },
+      {
+        "name": "ArticleHero",
+        "source": "src/components/insights/ArticleHero/ArticleHero.tsx",
+        "area": "public-or-shared",
+        "clientComponent": false,
+        "exports": [
+          "ArticleHero"
+        ],
+        "stylesheets": [
+          "src/components/insights/ArticleHero/ArticleHero.module.css"
+        ],
+        "usedBy": [
+          "src/app/insights/[slug]/page.tsx",
+          "src/components/admin/DesignSystem/DesignSystemPage.tsx"
+        ],
+        "tokensReferenced": [
+          "--font-family-body",
+          "--hero-space-eyebrow-title",
+          "--hero-space-title-copy",
+          "--layout-content-width",
+          "--layout-gutter-narrative",
+          "--radius-lg",
+          "--safe-area-left",
+          "--safe-area-right",
+          "--space-100",
+          "--space-1200",
+          "--space-150",
+          "--space-200",
+          "--space-300",
+          "--space-400",
+          "--space-600",
+          "--space-800",
+          "--text-accent",
+          "--text-primary",
+          "--text-secondary",
+          "--text-tertiary"
+        ]
+      },
+      {
+        "name": "ArticlePreview",
+        "source": "src/components/insights/ArticlePreview/ArticlePreview.tsx",
+        "area": "public-or-shared",
+        "clientComponent": false,
+        "exports": [
+          "ArticlePreview"
+        ],
+        "stylesheets": [
+          "src/components/insights/ArticlePreview/ArticlePreview.module.css"
+        ],
+        "usedBy": [
+          "src/app/insights/[slug]/page.tsx",
+          "src/components/about/AboutLatestInsights/AboutLatestInsights.tsx",
+          "src/components/admin/DesignSystem/DesignSystem.tsx",
+          "src/components/home/LatestInsights/LatestInsights.tsx",
+          "src/components/insights/InsightsListing/InsightsListing.tsx"
+        ],
+        "tokensReferenced": [
+          "--accent-foundation",
+          "--bg-deep",
+          "--bg-surface",
+          "--border-default",
+          "--border-focus",
+          "--font-family-body",
+          "--radius-lg",
+          "--radius-sm",
+          "--space-100",
+          "--space-150",
+          "--space-300",
+          "--space-400",
+          "--space-600",
+          "--space-800",
+          "--text-accent",
+          "--text-primary",
+          "--text-secondary"
+        ]
+      },
+      {
+        "name": "ArticleTagFilters",
+        "source": "src/components/insights/InsightsListing/ArticleTagFilters.tsx",
+        "area": "public-or-shared",
+        "clientComponent": true,
+        "exports": [
+          "ArticleTagFilters"
+        ],
+        "stylesheets": [
+          "src/components/insights/InsightsListing/InsightsListing.module.css"
+        ],
+        "usedBy": [
+          "src/components/insights/InsightsListing/InsightsListing.tsx"
+        ],
+        "tokensReferenced": [
+          "--accent-foundation",
+          "--bg-canvas",
+          "--bg-deep",
+          "--bg-subtle",
+          "--bg-surface",
+          "--border-default",
+          "--border-focus",
+          "--border-on-deep",
+          "--border-strong",
+          "--font-family-body",
+          "--font-family-mono",
+          "--radius-lg",
+          "--radius-md",
+          "--radius-sm",
+          "--space-100",
+          "--space-150",
+          "--space-200",
+          "--space-300",
+          "--space-400",
+          "--space-50",
+          "--space-600",
+          "--space-800",
+          "--text-accent",
+          "--text-on-deep-primary",
+          "--text-on-deep-secondary",
+          "--text-primary",
+          "--text-secondary"
+        ]
+      },
+      {
+        "name": "InsightsListing",
+        "source": "src/components/insights/InsightsListing/InsightsListing.tsx",
+        "area": "public-or-shared",
+        "clientComponent": true,
+        "exports": [
+          "InsightsListing"
+        ],
+        "stylesheets": [
+          "src/components/insights/InsightsListing/InsightsListing.module.css"
+        ],
+        "usedBy": [
+          "src/app/insights/page.tsx"
+        ],
+        "tokensReferenced": [
+          "--accent-foundation",
+          "--bg-canvas",
+          "--bg-deep",
+          "--bg-subtle",
+          "--bg-surface",
+          "--border-default",
+          "--border-focus",
+          "--border-on-deep",
+          "--border-strong",
+          "--font-family-body",
+          "--font-family-mono",
+          "--radius-lg",
+          "--radius-md",
+          "--radius-sm",
+          "--space-100",
+          "--space-150",
+          "--space-200",
+          "--space-300",
+          "--space-400",
+          "--space-50",
+          "--space-600",
+          "--space-800",
+          "--text-accent",
+          "--text-on-deep-primary",
+          "--text-on-deep-secondary",
+          "--text-primary",
+          "--text-secondary"
+        ]
+      },
+      {
+        "name": "LiveComponentBlock",
+        "source": "src/components/LiveComponentBlock/LiveComponentBlock.tsx",
+        "area": "public-or-shared",
+        "clientComponent": true,
+        "exports": [
+          "LiveComponentBlock"
+        ],
+        "stylesheets": [
+          "src/components/LiveComponentBlock/LiveComponentBlock.module.css"
+        ],
+        "usedBy": [
+          "src/app/services/[slug]/page.tsx",
+          "src/components/RichContent/RichContent.tsx",
+          "src/components/admin/CaseStudyEditor/CaseStudyEditor.tsx",
+          "src/components/admin/CategoryServiceEditor/CategoryServiceEditor.tsx",
+          "src/components/admin/RichTextEditor/RichTextEditor.tsx",
+          "src/components/work/CaseStudyHero/HeroInteractiveVisual.tsx"
+        ],
+        "tokensReferenced": [
+          "--accent-foundation",
+          "--bg-canvas",
+          "--bg-deep",
+          "--bg-field",
+          "--bg-subtle",
+          "--bg-surface",
+          "--border-default",
+          "--border-error",
+          "--border-field",
+          "--focus-ring",
+          "--font-family-body",
+          "--font-family-heading",
+          "--font-family-mono",
+          "--radius-md",
+          "--radius-sm",
+          "--space-100",
+          "--space-150",
+          "--space-200",
+          "--space-300",
+          "--text-accent",
+          "--text-error",
+          "--text-on-deep-primary",
+          "--text-primary",
+          "--text-secondary",
+          "--text-tertiary"
+        ]
+      },
+      {
+        "name": "FaviconTheme",
+        "source": "src/components/Logo/FaviconTheme.tsx",
+        "area": "public-or-shared",
+        "clientComponent": true,
+        "exports": [
+          "FaviconTheme"
+        ],
+        "stylesheets": [
+          "src/components/Logo/Logo.module.css",
+          "src/components/Logo/ThemedLogoImage.module.css"
+        ],
+        "usedBy": [
+          "src/app/layout.tsx"
+        ],
+        "tokensReferenced": [
+          "--font-family-heading",
+          "--space-150",
+          "--text-accent",
+          "--text-primary"
+        ]
+      },
+      {
+        "name": "Logo",
+        "source": "src/components/Logo/Logo.tsx",
+        "area": "public-or-shared",
+        "clientComponent": false,
+        "exports": [
+          "Logo"
+        ],
+        "stylesheets": [
+          "src/components/Logo/Logo.module.css",
+          "src/components/Logo/ThemedLogoImage.module.css"
+        ],
+        "usedBy": [
+          "src/app/admin/login/AdminLoginForm.tsx",
+          "src/components/Footer/Footer.tsx",
+          "src/components/Nav/NavClient.tsx",
+          "src/components/admin/AdminSidebar/AdminSidebar.tsx",
+          "src/components/admin/DesignSystem/DesignSystem.tsx",
+          "src/components/admin/FooterEditor/FooterEditor.tsx",
+          "src/components/admin/NavigationPreview/NavigationPreview.tsx",
+          "src/components/admin/SiteIdentityEditor/LogoColorEditor.tsx"
+        ],
+        "tokensReferenced": [
+          "--font-family-heading",
+          "--space-150",
+          "--text-accent",
+          "--text-primary"
+        ]
+      },
+      {
+        "name": "LogoIcon",
+        "source": "src/components/Logo/LogoIcon.tsx",
+        "area": "public-or-shared",
+        "clientComponent": false,
+        "exports": [
+          "LogoIcon"
+        ],
+        "stylesheets": [
+          "src/components/Logo/Logo.module.css",
+          "src/components/Logo/ThemedLogoImage.module.css"
+        ],
+        "usedBy": [
+          "src/components/Nav/NavClient.tsx",
+          "src/components/admin/AdminSidebar/AdminSidebar.tsx",
+          "src/components/admin/DesignSystem/DesignSystem.tsx",
+          "src/components/admin/NavigationPreview/NavigationPreview.tsx"
+        ],
+        "tokensReferenced": [
+          "--font-family-heading",
+          "--space-150",
+          "--text-accent",
+          "--text-primary"
+        ]
+      },
+      {
+        "name": "PersonalLogoMark",
+        "source": "src/components/Logo/PersonalLogoMark.tsx",
+        "area": "public-or-shared",
+        "clientComponent": false,
+        "exports": [
+          "PersonalLogoMark"
+        ],
+        "stylesheets": [
+          "src/components/Logo/Logo.module.css",
+          "src/components/Logo/ThemedLogoImage.module.css"
+        ],
+        "usedBy": [
+          "src/components/AuthorAvatar/AuthorAvatar.tsx",
+          "src/components/Logo/Logo.tsx",
+          "src/components/about/AboutHero/AboutHero.tsx",
+          "src/components/admin/DesignSystem/DesignSystem.tsx"
+        ],
+        "tokensReferenced": [
+          "--font-family-heading",
+          "--space-150",
+          "--text-accent",
+          "--text-primary"
+        ]
+      },
+      {
+        "name": "ThemedLogoImage",
+        "source": "src/components/Logo/ThemedLogoImage.tsx",
+        "area": "public-or-shared",
+        "clientComponent": false,
+        "exports": [
+          "ThemedLogoImage"
+        ],
+        "stylesheets": [
+          "src/components/Logo/Logo.module.css",
+          "src/components/Logo/ThemedLogoImage.module.css"
+        ],
+        "usedBy": [
+          "src/components/Logo/Logo.tsx",
+          "src/components/Logo/LogoIcon.tsx"
+        ],
+        "tokensReferenced": [
+          "--font-family-heading",
+          "--space-150",
+          "--text-accent",
+          "--text-primary"
+        ]
+      },
+      {
+        "name": "MediaContainer",
+        "source": "src/components/MediaContainer/MediaContainer.tsx",
+        "area": "public-or-shared",
+        "clientComponent": false,
+        "exports": [
+          "MediaVariant",
+          "MediaContainer"
+        ],
+        "stylesheets": [
+          "src/components/MediaContainer/MediaContainer.module.css"
+        ],
+        "usedBy": [
+          "src/components/MediaFigure/MediaFigure.tsx",
+          "src/components/RichContent/RichContent.tsx",
+          "src/components/insights/ArticleHero/ArticleHero.tsx"
+        ],
+        "tokensReferenced": [
+          "--layout-gutter-narrative",
+          "--layout-gutter-visual",
+          "--space-600"
+        ]
+      },
+      {
+        "name": "MediaFigure",
+        "source": "src/components/MediaFigure/MediaFigure.tsx",
+        "area": "public-or-shared",
+        "clientComponent": false,
+        "exports": [
+          "MediaFigure"
+        ],
+        "stylesheets": [
+          "src/components/MediaFigure/MediaFigure.module.css"
+        ],
+        "usedBy": [],
+        "tokensReferenced": [
+          "--font-family-body",
+          "--space-150",
+          "--space-400",
+          "--space-50",
+          "--space-600",
+          "--text-secondary",
+          "--text-tertiary"
+        ]
+      },
+      {
+        "name": "Nav",
+        "source": "src/components/Nav/Nav.tsx",
+        "area": "public-or-shared",
+        "clientComponent": false,
+        "exports": [
+          "Nav"
+        ],
+        "stylesheets": [
+          "src/components/Nav/Nav.module.css",
+          "src/components/Nav/NavigationIcon.module.css"
+        ],
+        "usedBy": [
+          "src/app/about/page.tsx",
+          "src/app/admin/layout-preview/[page]/page.tsx",
+          "src/app/approach/page.tsx",
+          "src/app/contact/page.tsx",
+          "src/app/insights/[slug]/page.tsx",
+          "src/app/insights/page.tsx",
+          "src/app/not-found.tsx",
+          "src/app/page.tsx",
+          "src/app/privacy/page.tsx",
+          "src/app/services/[slug]/page.tsx",
+          "src/app/services/page.tsx",
+          "src/app/terms/page.tsx",
+          "src/app/work/[slug]/page.tsx",
+          "src/app/work/page.tsx",
+          "src/components/StubPage/StubPage.tsx"
+        ],
+        "tokensReferenced": [
+          "--accent-foundation",
+          "--bg-canvas",
+          "--bg-subtle",
+          "--bg-surface",
+          "--border-default",
+          "--border-field",
+          "--border-focus",
+          "--focus-ring",
+          "--font-family-body",
+          "--font-family-heading",
+          "--layout-content-width",
+          "--layout-gutter-narrative",
+          "--nav-height",
+          "--radius-lg",
+          "--radius-md",
+          "--safe-area-bottom",
+          "--safe-area-left",
+          "--safe-area-right",
+          "--safe-area-top",
+          "--space-100",
+          "--space-150",
+          "--space-200",
+          "--space-300",
+          "--space-400",
+          "--space-50",
+          "--space-600",
+          "--space-800",
+          "--text-accent",
+          "--text-primary",
+          "--text-secondary",
+          "--text-tertiary"
+        ]
+      },
+      {
+        "name": "NavClient",
+        "source": "src/components/Nav/NavClient.tsx",
+        "area": "public-or-shared",
+        "clientComponent": true,
+        "exports": [
+          "NavClient"
+        ],
+        "stylesheets": [
+          "src/components/Nav/Nav.module.css",
+          "src/components/Nav/NavigationIcon.module.css"
+        ],
+        "usedBy": [
+          "src/components/Nav/Nav.tsx"
+        ],
+        "tokensReferenced": [
+          "--accent-foundation",
+          "--bg-canvas",
+          "--bg-subtle",
+          "--bg-surface",
+          "--border-default",
+          "--border-field",
+          "--border-focus",
+          "--focus-ring",
+          "--font-family-body",
+          "--font-family-heading",
+          "--layout-content-width",
+          "--layout-gutter-narrative",
+          "--nav-height",
+          "--radius-lg",
+          "--radius-md",
+          "--safe-area-bottom",
+          "--safe-area-left",
+          "--safe-area-right",
+          "--safe-area-top",
+          "--space-100",
+          "--space-150",
+          "--space-200",
+          "--space-300",
+          "--space-400",
+          "--space-50",
+          "--space-600",
+          "--space-800",
+          "--text-accent",
+          "--text-primary",
+          "--text-secondary",
+          "--text-tertiary"
+        ]
+      },
+      {
+        "name": "NavigationIcon",
+        "source": "src/components/Nav/NavigationIcon.tsx",
+        "area": "public-or-shared",
+        "clientComponent": false,
+        "exports": [
+          "NavigationIcon"
+        ],
+        "stylesheets": [
+          "src/components/Nav/Nav.module.css",
+          "src/components/Nav/NavigationIcon.module.css"
+        ],
+        "usedBy": [
+          "src/components/Nav/NavClient.tsx",
+          "src/components/admin/NavigationPreview/NavigationPreview.tsx"
+        ],
+        "tokensReferenced": [
+          "--accent-foundation",
+          "--bg-canvas",
+          "--bg-subtle",
+          "--bg-surface",
+          "--border-default",
+          "--border-field",
+          "--border-focus",
+          "--focus-ring",
+          "--font-family-body",
+          "--font-family-heading",
+          "--layout-content-width",
+          "--layout-gutter-narrative",
+          "--nav-height",
+          "--radius-lg",
+          "--radius-md",
+          "--safe-area-bottom",
+          "--safe-area-left",
+          "--safe-area-right",
+          "--safe-area-top",
+          "--space-100",
+          "--space-150",
+          "--space-200",
+          "--space-300",
+          "--space-400",
+          "--space-50",
+          "--space-600",
+          "--space-800",
+          "--text-accent",
+          "--text-primary",
+          "--text-secondary",
+          "--text-tertiary"
+        ]
+      },
+      {
+        "name": "PageLoading",
+        "source": "src/components/PageLoading/PageLoading.tsx",
+        "area": "public-or-shared",
+        "clientComponent": false,
+        "exports": [
+          "PageLoading"
+        ],
+        "stylesheets": [
+          "src/components/PageLoading/PageLoading.module.css"
+        ],
+        "usedBy": [
+          "src/app/admin/loading.tsx",
+          "src/app/insights/[slug]/loading.tsx",
+          "src/app/insights/loading.tsx",
+          "src/app/loading.tsx",
+          "src/app/work/[slug]/loading.tsx",
+          "src/app/work/loading.tsx",
+          "src/components/admin/DesignSystem/DesignSystem.tsx"
+        ],
+        "tokensReferenced": [
+          "--bg-canvas",
+          "--bg-subtle",
+          "--bg-surface",
+          "--border-default",
+          "--layout-gutter-narrative",
+          "--nav-height",
+          "--radius-lg",
+          "--radius-sm",
+          "--space-150",
+          "--space-200",
+          "--space-300",
+          "--space-400",
+          "--space-600",
+          "--space-800",
+          "--text-primary"
+        ]
+      },
+      {
+        "name": "PageTransition",
+        "source": "src/components/PageTransition/PageTransition.tsx",
+        "area": "public-or-shared",
+        "clientComponent": true,
+        "exports": [
+          "PageTransition"
+        ],
+        "stylesheets": [
+          "src/components/PageTransition/PageTransition.module.css"
+        ],
+        "usedBy": [
+          "src/app/layout.tsx"
+        ],
+        "tokensReferenced": []
+      },
+      {
+        "name": "ProcessStepper",
+        "source": "src/components/ProcessStepper/ProcessStepper.tsx",
+        "area": "public-or-shared",
+        "clientComponent": false,
+        "exports": [
+          "ProcessStep",
+          "ProcessStepper"
+        ],
+        "stylesheets": [
+          "src/components/ProcessStepper/ProcessStepper.module.css"
+        ],
+        "usedBy": [
+          "src/components/about/AboutHowIWork/AboutHowIWork.tsx",
+          "src/components/admin/DesignSystem/DesignSystem.tsx",
+          "src/components/home/Approach/Approach.tsx"
+        ],
+        "tokensReferenced": [
+          "--accent-foundation",
+          "--bg-canvas",
+          "--border-default",
+          "--space-150",
+          "--space-200",
+          "--space-300",
+          "--space-600",
+          "--text-accent",
+          "--text-secondary"
+        ]
+      },
+      {
+        "name": "RelatedInsightCard",
+        "source": "src/components/RelatedInsightCard/RelatedInsightCard.tsx",
+        "area": "public-or-shared",
+        "clientComponent": false,
+        "exports": [
+          "RelatedInsightCard"
+        ],
+        "stylesheets": [
+          "src/components/RelatedInsightCard/RelatedInsightCard.module.css"
+        ],
+        "usedBy": [
+          "src/components/RichContent/RichContent.tsx"
+        ],
+        "tokensReferenced": [
+          "--accent-foundation",
+          "--bg-deep",
+          "--bg-surface",
+          "--border-default",
+          "--font-family-body",
+          "--font-family-heading",
+          "--radius-lg",
+          "--space-100",
+          "--space-200",
+          "--space-300",
+          "--space-400",
+          "--text-accent",
+          "--text-primary",
+          "--text-secondary"
+        ]
+      },
+      {
+        "name": "RelatedReadingList",
+        "source": "src/components/RelatedReadingList/RelatedReadingList.tsx",
+        "area": "public-or-shared",
+        "clientComponent": true,
+        "exports": [
+          "RelatedReadingList"
+        ],
+        "stylesheets": [
+          "src/components/RelatedReadingList/RelatedReadingList.module.css"
+        ],
+        "usedBy": [
+          "src/app/insights/[slug]/page.tsx",
+          "src/app/work/[slug]/page.tsx",
+          "src/components/TableOfContents/TableOfContents.tsx"
+        ],
+        "tokensReferenced": [
+          "--border-default",
+          "--font-family-body",
+          "--font-family-mono",
+          "--space-100",
+          "--space-200",
+          "--space-300",
+          "--text-accent",
+          "--text-primary",
+          "--text-secondary",
+          "--text-tertiary"
+        ]
+      },
+      {
+        "name": "RichContent",
+        "source": "src/components/RichContent/RichContent.tsx",
+        "area": "public-or-shared",
+        "clientComponent": false,
+        "exports": [
+          "RichContent"
+        ],
+        "stylesheets": [
+          "src/components/RichContent/RichContent.module.css"
+        ],
+        "usedBy": [
+          "src/app/approach/page.tsx",
+          "src/app/contact/page.tsx",
+          "src/app/insights/[slug]/page.tsx",
+          "src/app/insights/page.tsx",
+          "src/app/privacy/page.tsx",
+          "src/app/services/[slug]/page.tsx",
+          "src/app/services/page.tsx",
+          "src/app/terms/page.tsx",
+          "src/app/work/[slug]/page.tsx",
+          "src/app/work/page.tsx",
+          "src/components/about/AboutBeforeConScept/AboutBeforeConScept.tsx"
+        ],
+        "tokensReferenced": [
+          "--accent-foundation",
+          "--bg-canvas",
+          "--bg-subtle",
+          "--border-default",
+          "--callout-accent",
+          "--font-family-body",
+          "--font-family-heading",
+          "--font-family-mono",
+          "--layout-gutter-narrative",
+          "--layout-gutter-visual",
+          "--radius-lg",
+          "--radius-md",
+          "--space-150",
+          "--space-200",
+          "--space-300",
+          "--space-400",
+          "--space-50",
+          "--space-600",
+          "--text-accent",
+          "--text-error",
+          "--text-info",
+          "--text-primary",
+          "--text-secondary",
+          "--text-success",
+          "--text-tertiary",
+          "--text-warning",
+          "--type-mobile-body",
+          "--type-mobile-h1",
+          "--type-mobile-h2",
+          "--type-mobile-h3"
+        ]
+      },
+      {
+        "name": "ScrollParallax",
+        "source": "src/components/ScrollParallax/ScrollParallax.tsx",
+        "area": "public-or-shared",
+        "clientComponent": true,
+        "exports": [
+          "ScrollParallax"
+        ],
+        "stylesheets": [],
+        "usedBy": [
+          "src/app/layout.tsx"
+        ],
+        "tokensReferenced": []
+      },
+      {
+        "name": "ScrollToTop",
+        "source": "src/components/ScrollToTop/ScrollToTop.tsx",
+        "area": "public-or-shared",
+        "clientComponent": true,
+        "exports": [
+          "ScrollToTop"
+        ],
+        "stylesheets": [],
+        "usedBy": [
+          "src/app/layout.tsx"
+        ],
+        "tokensReferenced": []
+      },
+      {
+        "name": "AiOperationsApproach",
+        "source": "src/components/services/AiOperationsApproach/AiOperationsApproach.tsx",
+        "area": "public-or-shared",
+        "clientComponent": false,
+        "exports": [
+          "AiOperationsApproach"
+        ],
+        "stylesheets": [
+          "src/components/services/AiOperationsApproach/AiOperationsApproach.module.css"
+        ],
+        "usedBy": [
+          "src/app/services/[slug]/page.tsx"
+        ],
+        "tokensReferenced": [
+          "--border-default",
+          "--font-family-body",
+          "--font-family-heading",
+          "--layout-section-space",
+          "--space-100",
+          "--space-150",
+          "--space-200",
+          "--space-300",
+          "--space-400",
+          "--space-50",
+          "--space-600",
+          "--space-800",
+          "--text-accent",
+          "--text-primary",
+          "--text-secondary",
+          "--text-tertiary"
+        ]
+      },
+      {
+        "name": "AiOperationsGraphic",
+        "source": "src/components/services/AiOperationsGraphic/AiOperationsGraphic.tsx",
+        "area": "public-or-shared",
+        "clientComponent": false,
+        "exports": [
+          "AiOperationsGraphic",
+          "AiOperationalLoop"
+        ],
+        "stylesheets": [],
+        "usedBy": [
+          "src/app/services/[slug]/page.tsx"
+        ],
+        "tokensReferenced": []
+      },
+      {
+        "name": "DesignSystemGraphic",
+        "source": "src/components/services/DesignSystemGraphic/DesignSystemGraphic.tsx",
+        "area": "public-or-shared",
+        "clientComponent": false,
+        "exports": [
+          "DesignSystemGraphic"
+        ],
+        "stylesheets": [],
+        "usedBy": [
+          "src/app/services/[slug]/page.tsx"
+        ],
+        "tokensReferenced": []
+      },
+      {
+        "name": "GovernanceApproach",
+        "source": "src/components/services/GovernanceApproach/GovernanceApproach.tsx",
+        "area": "public-or-shared",
+        "clientComponent": false,
+        "exports": [
+          "GovernanceApproach"
+        ],
+        "stylesheets": [
+          "src/components/services/GovernanceApproach/GovernanceApproach.module.css"
+        ],
+        "usedBy": [
+          "src/app/services/[slug]/page.tsx"
+        ],
+        "tokensReferenced": [
+          "--border-default",
+          "--font-family-body",
+          "--font-family-heading",
+          "--font-family-mono",
+          "--layout-section-space",
+          "--space-100",
+          "--space-150",
+          "--space-200",
+          "--space-300",
+          "--space-400",
+          "--space-50",
+          "--space-600",
+          "--space-800",
+          "--text-accent",
+          "--text-primary",
+          "--text-secondary"
+        ]
+      },
+      {
+        "name": "GovernanceChangeModel",
+        "source": "src/components/services/GovernanceChangeModel/GovernanceChangeModel.tsx",
+        "area": "public-or-shared",
+        "clientComponent": false,
+        "exports": [
+          "GovernanceChangeModel"
+        ],
+        "stylesheets": [
+          "src/components/services/GovernanceChangeModel/GovernanceChangeModel.module.css"
+        ],
+        "usedBy": [
+          "src/app/services/[slug]/page.tsx"
+        ],
+        "tokensReferenced": [
+          "--accent-foundation",
+          "--border-default",
+          "--font-family-body",
+          "--font-family-heading",
+          "--layout-section-space",
+          "--space-100",
+          "--space-150",
+          "--space-200",
+          "--space-300",
+          "--space-400",
+          "--space-600",
+          "--space-800",
+          "--text-accent",
+          "--text-primary",
+          "--text-secondary",
+          "--text-tertiary"
+        ]
+      },
+      {
+        "name": "GovernanceRecognition",
+        "source": "src/components/services/GovernanceRecognition/GovernanceRecognition.tsx",
+        "area": "public-or-shared",
+        "clientComponent": false,
+        "exports": [
+          "GovernanceRecognition"
+        ],
+        "stylesheets": [
+          "src/components/services/GovernanceRecognition/GovernanceRecognition.module.css"
+        ],
+        "usedBy": [
+          "src/components/services/ServiceRecognition/ServiceRecognition.tsx"
+        ],
+        "tokensReferenced": [
+          "--border-default",
+          "--font-family-body",
+          "--font-family-heading",
+          "--font-family-mono",
+          "--layout-section-space",
+          "--space-1200",
+          "--space-150",
+          "--space-200",
+          "--space-300",
+          "--space-400",
+          "--space-600",
+          "--space-800",
+          "--text-accent",
+          "--text-primary",
+          "--text-tertiary"
+        ]
+      },
+      {
+        "name": "GovernanceScaleGraphic",
+        "source": "src/components/services/GovernanceScaleGraphic/GovernanceScaleGraphic.tsx",
+        "area": "public-or-shared",
+        "clientComponent": false,
+        "exports": [
+          "GovernanceScaleGraphic"
+        ],
+        "stylesheets": [],
+        "usedBy": [],
+        "tokensReferenced": []
+      },
+      {
+        "name": "GovernanceTension",
+        "source": "src/components/services/GovernanceTension/GovernanceTension.tsx",
+        "area": "public-or-shared",
+        "clientComponent": false,
+        "exports": [
+          "GovernanceTension"
+        ],
+        "stylesheets": [
+          "src/components/services/GovernanceTension/GovernanceTension.module.css"
+        ],
+        "usedBy": [
+          "src/app/services/[slug]/page.tsx"
+        ],
+        "tokensReferenced": [
+          "--bg-deep",
+          "--border-on-deep",
+          "--font-family-body",
+          "--font-family-heading",
+          "--layout-content-width",
+          "--layout-gutter-visual",
+          "--safe-area-left",
+          "--safe-area-right",
+          "--space-100",
+          "--space-150",
+          "--space-200",
+          "--space-300",
+          "--space-400",
+          "--space-600",
+          "--space-800",
+          "--text-on-deep-accent",
+          "--text-on-deep-primary",
+          "--text-on-deep-secondary",
+          "--text-on-deep-tertiary"
+        ]
+      },
+      {
+        "name": "LatticeBenefitIcon",
+        "source": "src/components/services/LatticeBenefitIcon/LatticeBenefitIcon.tsx",
+        "area": "public-or-shared",
+        "clientComponent": false,
+        "exports": [
+          "LatticeBenefitIcon"
+        ],
+        "stylesheets": [],
+        "usedBy": [
+          "src/app/services/[slug]/page.tsx",
+          "src/components/admin/CategoryServiceEditor/CategoryServiceEditor.tsx",
+          "src/components/admin/DesignSystem/DesignSystem.tsx"
+        ],
+        "tokensReferenced": [
+          "--border-on-deep",
+          "--text-on-deep-accent",
+          "--text-on-deep-primary"
+        ]
+      },
+      {
+        "name": "ServiceEvidenceGrid",
+        "source": "src/components/services/ServiceEvidenceGrid.tsx",
+        "area": "public-or-shared",
+        "clientComponent": true,
+        "exports": [
+          "EvidenceItem",
+          "ServiceEvidenceGrid"
+        ],
+        "stylesheets": [],
+        "usedBy": [
+          "src/app/services/[slug]/page.tsx"
+        ],
+        "tokensReferenced": []
+      },
+      {
+        "name": "ServiceIndexItem",
+        "source": "src/components/services/ServiceIndexItem/ServiceIndexItem.tsx",
+        "area": "public-or-shared",
+        "clientComponent": false,
+        "exports": [
+          "ServiceIndexItem"
+        ],
+        "stylesheets": [
+          "src/components/services/ServiceIndexItem/ServiceIndexItem.module.css"
+        ],
+        "usedBy": [
+          "src/app/services/page.tsx",
+          "src/components/admin/DesignSystem/DesignSystem.tsx"
+        ],
+        "tokensReferenced": [
+          "--accent-foundation",
+          "--bg-subtle",
+          "--border-default",
+          "--focus-ring",
+          "--font-family-body",
+          "--font-family-mono",
+          "--radius-sm",
+          "--space-100",
+          "--space-200",
+          "--space-300",
+          "--space-400",
+          "--space-50",
+          "--space-600",
+          "--space-800",
+          "--text-accent",
+          "--text-primary",
+          "--text-secondary",
+          "--text-tertiary"
+        ]
+      },
+      {
+        "name": "ServiceRecognition",
+        "source": "src/components/services/ServiceRecognition/ServiceRecognition.tsx",
+        "area": "public-or-shared",
+        "clientComponent": false,
+        "exports": [
+          "ServiceRecognition"
+        ],
+        "stylesheets": [],
+        "usedBy": [
+          "src/app/services/[slug]/page.tsx",
+          "src/components/admin/CategoryServiceEditor/CategoryServiceEditor.tsx"
+        ],
+        "tokensReferenced": []
+      },
+      {
+        "name": "ServiceSection",
+        "source": "src/components/services/ServiceSection/ServiceSection.tsx",
+        "area": "public-or-shared",
+        "clientComponent": false,
+        "exports": [
+          "ServiceSectionWidth",
+          "ServiceSection",
+          "ServiceSectionHeader"
+        ],
+        "stylesheets": [
+          "src/components/services/ServiceSection/ServiceSection.module.css"
+        ],
+        "usedBy": [
+          "src/app/services/[slug]/page.tsx",
+          "src/components/admin/DesignSystem/DesignSystem.tsx",
+          "src/components/services/AiOperationsApproach/AiOperationsApproach.tsx",
+          "src/components/services/AiOperationsGraphic/AiOperationsGraphic.tsx",
+          "src/components/services/GovernanceApproach/GovernanceApproach.tsx",
+          "src/components/services/GovernanceChangeModel/GovernanceChangeModel.tsx",
+          "src/components/services/GovernanceRecognition/GovernanceRecognition.tsx",
+          "src/components/services/GovernanceTension/GovernanceTension.tsx",
+          "src/components/services/ServiceRecognition/ServiceRecognition.tsx"
+        ],
+        "tokensReferenced": [
+          "--layout-content-width",
+          "--layout-gutter-visual",
+          "--safe-area-left",
+          "--safe-area-right",
+          "--space-200",
+          "--space-300",
+          "--text-accent",
+          "--text-secondary"
+        ]
+      },
+      {
+        "name": "ShareArticle",
+        "source": "src/components/ShareArticle/ShareArticle.tsx",
+        "area": "public-or-shared",
+        "clientComponent": true,
+        "exports": [
+          "ShareArticle"
+        ],
+        "stylesheets": [
+          "src/components/ShareArticle/ShareArticle.module.css"
+        ],
+        "usedBy": [
+          "src/components/insights/ArticleHero/ArticleHero.tsx",
+          "src/components/work/CaseStudyHero/CaseStudyHero.tsx"
+        ],
+        "tokensReferenced": [
+          "--bg-surface",
+          "--border-default",
+          "--font-family-body",
+          "--radius-md",
+          "--space-100",
+          "--space-150",
+          "--space-200",
+          "--text-accent",
+          "--text-primary",
+          "--text-secondary"
+        ]
+      },
+      {
+        "name": "StubPage",
+        "source": "src/components/StubPage/StubPage.tsx",
+        "area": "public-or-shared",
+        "clientComponent": false,
+        "exports": [
+          "StubPage"
+        ],
+        "stylesheets": [
+          "src/components/StubPage/StubPage.module.css"
+        ],
+        "usedBy": [],
+        "tokensReferenced": [
+          "--space-1200",
+          "--space-200",
+          "--space-400",
+          "--space-800",
+          "--text-accent",
+          "--text-secondary"
+        ]
+      },
+      {
+        "name": "TableOfContents",
+        "source": "src/components/TableOfContents/TableOfContents.tsx",
+        "area": "public-or-shared",
+        "clientComponent": true,
+        "exports": [
+          "TableOfContents"
+        ],
+        "stylesheets": [
+          "src/components/TableOfContents/TableOfContents.module.css"
+        ],
+        "usedBy": [
+          "src/app/insights/[slug]/page.tsx",
+          "src/app/work/[slug]/page.tsx"
+        ],
+        "tokensReferenced": [
+          "--bg-subtle",
+          "--bg-surface",
+          "--border-default",
+          "--focus-ring",
+          "--font-family-body",
+          "--font-family-mono",
+          "--layout-gutter-narrative",
+          "--radius-md",
+          "--radius-sm",
+          "--safe-area-bottom",
+          "--safe-area-left",
+          "--safe-area-right",
+          "--safe-area-top",
+          "--space-100",
+          "--space-150",
+          "--space-200",
+          "--space-300",
+          "--space-400",
+          "--text-accent",
+          "--text-primary",
+          "--text-secondary",
+          "--text-tertiary"
+        ]
+      },
+      {
+        "name": "TestimonialCard",
+        "source": "src/components/Testimonials/TestimonialCard.tsx",
+        "area": "public-or-shared",
+        "clientComponent": false,
+        "exports": [
+          "TestimonialCard"
+        ],
+        "stylesheets": [
+          "src/components/Testimonials/Testimonials.module.css"
+        ],
+        "usedBy": [
+          "src/components/Testimonials/Testimonials.tsx",
+          "src/components/admin/TestimonialEditor/TestimonialEditor.tsx"
+        ],
+        "tokensReferenced": [
+          "--bg-canvas",
+          "--font-family-body",
+          "--font-family-heading",
+          "--layout-section-space",
+          "--space-200",
+          "--space-300",
+          "--space-400",
+          "--space-50",
+          "--space-600",
+          "--text-primary",
+          "--text-secondary",
+          "--text-tertiary"
+        ]
+      },
+      {
+        "name": "Testimonials",
+        "source": "src/components/Testimonials/Testimonials.tsx",
+        "area": "public-or-shared",
+        "clientComponent": false,
+        "exports": [
+          "Testimonials"
+        ],
+        "stylesheets": [
+          "src/components/Testimonials/Testimonials.module.css"
+        ],
+        "usedBy": [
+          "src/app/about/page.tsx",
+          "src/app/admin/(dashboard)/about/page.tsx",
+          "src/app/admin/(dashboard)/homepage/page.tsx",
+          "src/app/page.tsx"
+        ],
+        "tokensReferenced": [
+          "--bg-canvas",
+          "--font-family-body",
+          "--font-family-heading",
+          "--layout-section-space",
+          "--space-200",
+          "--space-300",
+          "--space-400",
+          "--space-50",
+          "--space-600",
+          "--text-primary",
+          "--text-secondary",
+          "--text-tertiary"
+        ]
+      },
+      {
+        "name": "ThemeSwitch",
+        "source": "src/components/ThemeSwitch/ThemeSwitch.tsx",
+        "area": "public-or-shared",
+        "clientComponent": true,
+        "exports": [
+          "ThemeSwitch"
+        ],
+        "stylesheets": [
+          "src/components/ThemeSwitch/ThemeSwitch.module.css"
+        ],
+        "usedBy": [
+          "src/components/Nav/NavClient.tsx",
+          "src/components/admin/DesignSystem/DesignSystem.tsx"
+        ],
+        "tokensReferenced": [
+          "--bg-subtle",
+          "--border-field",
+          "--border-focus",
+          "--font-family-body",
+          "--text-primary",
+          "--text-tertiary"
+        ]
+      },
+      {
+        "name": "ThreeItemFeatureLayout",
+        "source": "src/components/ThreeItemFeatureLayout/ThreeItemFeatureLayout.tsx",
+        "area": "public-or-shared",
+        "clientComponent": false,
+        "exports": [
+          "ThreeItemFeatureLayout"
+        ],
+        "stylesheets": [
+          "src/components/ThreeItemFeatureLayout/ThreeItemFeatureLayout.module.css"
+        ],
+        "usedBy": [
+          "src/components/about/AboutHighlights/AboutHighlights.tsx"
+        ],
+        "tokensReferenced": [
+          "--space-150",
+          "--space-200",
+          "--space-400",
+          "--space-600",
+          "--space-800",
+          "--text-secondary"
+        ]
+      },
+      {
+        "name": "CaseStudyHero",
+        "source": "src/components/work/CaseStudyHero/CaseStudyHero.tsx",
+        "area": "public-or-shared",
+        "clientComponent": false,
+        "exports": [
+          "CaseStudyHero"
+        ],
+        "stylesheets": [
+          "src/components/work/CaseStudyHero/CaseStudyHero.module.css"
+        ],
+        "usedBy": [
+          "src/app/work/[slug]/page.tsx"
+        ],
+        "tokensReferenced": [
+          "--bg-canvas",
+          "--bg-deep",
+          "--border-default",
+          "--font-family-body",
+          "--hero-space-after",
+          "--hero-space-copy-actions",
+          "--hero-space-eyebrow-title",
+          "--hero-space-title-copy",
+          "--layout-content-width",
+          "--layout-gutter-narrative",
+          "--radius-lg",
+          "--space-100",
+          "--space-200",
+          "--space-300",
+          "--space-400",
+          "--space-50",
+          "--space-600",
+          "--space-800",
+          "--text-accent",
+          "--text-on-deep-primary",
+          "--text-primary",
+          "--text-secondary",
+          "--text-tertiary"
+        ]
+      },
+      {
+        "name": "HeroInteractiveVisual",
+        "source": "src/components/work/CaseStudyHero/HeroInteractiveVisual.tsx",
+        "area": "public-or-shared",
+        "clientComponent": true,
+        "exports": [
+          "HeroInteractiveVisual"
+        ],
+        "stylesheets": [
+          "src/components/work/CaseStudyHero/CaseStudyHero.module.css"
+        ],
+        "usedBy": [
+          "src/components/work/CaseStudyHero/CaseStudyHero.tsx",
+          "src/components/work/ThumbnailMotion/ThumbnailMotion.tsx"
+        ],
+        "tokensReferenced": [
+          "--bg-canvas",
+          "--bg-deep",
+          "--border-default",
+          "--font-family-body",
+          "--hero-space-after",
+          "--hero-space-copy-actions",
+          "--hero-space-eyebrow-title",
+          "--hero-space-title-copy",
+          "--layout-content-width",
+          "--layout-gutter-narrative",
+          "--radius-lg",
+          "--space-100",
+          "--space-200",
+          "--space-300",
+          "--space-400",
+          "--space-50",
+          "--space-600",
+          "--space-800",
+          "--text-accent",
+          "--text-on-deep-primary",
+          "--text-primary",
+          "--text-secondary",
+          "--text-tertiary"
+        ]
+      },
+      {
+        "name": "CaseStudyOverview",
+        "source": "src/components/work/CaseStudyOverview/CaseStudyOverview.tsx",
+        "area": "public-or-shared",
+        "clientComponent": false,
+        "exports": [
+          "CaseStudyOverview"
+        ],
+        "stylesheets": [
+          "src/components/work/CaseStudyOverview/CaseStudyOverview.module.css"
+        ],
+        "usedBy": [
+          "src/app/work/[slug]/page.tsx"
+        ],
+        "tokensReferenced": [
+          "--bg-deep",
+          "--border-default",
+          "--focus-ring",
+          "--font-family-body",
+          "--space-100",
+          "--space-200",
+          "--space-300",
+          "--space-400",
+          "--text-accent",
+          "--text-on-deep-accent",
+          "--text-on-deep-primary",
+          "--text-on-deep-secondary",
+          "--text-on-deep-tertiary"
+        ]
+      },
+      {
+        "name": "DescriptionBalance",
+        "source": "src/components/work/DescriptionBalance/DescriptionBalance.tsx",
+        "area": "public-or-shared",
+        "clientComponent": true,
+        "exports": [
+          "DescriptionBalance"
+        ],
+        "stylesheets": [],
+        "usedBy": [
+          "src/components/work/ProjectCollection/ProjectCollection.tsx"
+        ],
+        "tokensReferenced": []
+      },
+      {
+        "name": "FeaturedCaseStudyCard",
+        "source": "src/components/work/FeaturedCaseStudyCard/FeaturedCaseStudyCard.tsx",
+        "area": "public-or-shared",
+        "clientComponent": false,
+        "exports": [
+          "FeaturedCaseStudyCard"
+        ],
+        "stylesheets": [],
+        "usedBy": [],
+        "tokensReferenced": [
+          "--text-on-deep-accent",
+          "--text-on-deep-secondary"
+        ]
+      },
+      {
+        "name": "MoreWorkGrid",
+        "source": "src/components/work/MoreWorkGrid/MoreWorkGrid.tsx",
+        "area": "public-or-shared",
+        "clientComponent": true,
+        "exports": [
+          "MoreWorkGrid"
+        ],
+        "stylesheets": [
+          "src/components/work/MoreWorkGrid/MoreWorkGrid.module.css"
+        ],
+        "usedBy": [],
+        "tokensReferenced": [
+          "--accent-foundation",
+          "--bg-deep",
+          "--bg-surface",
+          "--font-family-body",
+          "--layout-section-space",
+          "--radius-lg",
+          "--space-100",
+          "--space-150",
+          "--space-200",
+          "--space-400",
+          "--space-600",
+          "--space-800",
+          "--text-accent",
+          "--text-primary",
+          "--text-secondary"
+        ]
+      },
+      {
+        "name": "ProjectCard",
+        "source": "src/components/work/ProjectCard/ProjectCard.tsx",
+        "area": "public-or-shared",
+        "clientComponent": false,
+        "exports": [
+          "ProjectCard"
+        ],
+        "stylesheets": [
+          "src/components/work/ProjectCard/ProjectCard.module.css"
+        ],
+        "usedBy": [
+          "src/components/admin/DesignSystem/DesignSystem.tsx",
+          "src/components/work/MoreWorkGrid/MoreWorkGrid.tsx",
+          "src/components/work/ProjectCollection/ProjectCollection.tsx"
+        ],
+        "tokensReferenced": [
+          "--accent-foundation",
+          "--bg-deep",
+          "--bg-surface",
+          "--border-default",
+          "--border-focus",
+          "--font-family-body",
+          "--font-family-mono",
+          "--radius-lg",
+          "--radius-md",
+          "--radius-sm",
+          "--space-100",
+          "--space-150",
+          "--space-200",
+          "--space-300",
+          "--space-400",
+          "--space-600",
+          "--text-accent",
+          "--text-primary",
+          "--text-secondary",
+          "--text-tertiary"
+        ]
+      },
+      {
+        "name": "ProjectCollection",
+        "source": "src/components/work/ProjectCollection/ProjectCollection.tsx",
+        "area": "public-or-shared",
+        "clientComponent": false,
+        "exports": [
+          "ProjectSummary",
+          "ProjectCollection"
+        ],
+        "stylesheets": [
+          "src/components/work/ProjectCollection/ProjectCollection.module.css"
+        ],
+        "usedBy": [
+          "src/components/home/SelectedImpact/SelectedImpact.tsx",
+          "src/components/work/WorkListing/WorkListing.tsx"
+        ],
+        "tokensReferenced": [
+          "--space-400",
+          "--space-800"
+        ]
+      },
+      {
+        "name": "ProjectMetadata",
+        "source": "src/components/work/ProjectMetadata/ProjectMetadata.tsx",
+        "area": "public-or-shared",
+        "clientComponent": false,
+        "exports": [
+          "ProjectMetadataItem",
+          "ProjectMetadata"
+        ],
+        "stylesheets": [
+          "src/components/work/ProjectMetadata/ProjectMetadata.module.css"
+        ],
+        "usedBy": [
+          "src/components/work/CaseStudyHero/CaseStudyHero.tsx"
+        ],
+        "tokensReferenced": [
+          "--font-family-body",
+          "--space-100",
+          "--space-300",
+          "--text-accent",
+          "--text-primary"
+        ]
+      },
+      {
+        "name": "ThumbnailMotion",
+        "source": "src/components/work/ThumbnailMotion/ThumbnailMotion.tsx",
+        "area": "public-or-shared",
+        "clientComponent": true,
+        "exports": [
+          "ThumbnailMotion"
+        ],
+        "stylesheets": [
+          "src/components/work/ThumbnailMotion/ThumbnailMotion.module.css"
+        ],
+        "usedBy": [
+          "src/components/ArticleCard/ArticleCard.tsx",
+          "src/components/work/ProjectCard/ProjectCard.tsx"
+        ],
+        "tokensReferenced": []
+      },
+      {
+        "name": "WorkListing",
+        "source": "src/components/work/WorkListing/WorkListing.tsx",
+        "area": "public-or-shared",
+        "clientComponent": true,
+        "exports": [
+          "WorkListing"
+        ],
+        "stylesheets": [
+          "src/components/work/WorkListing/WorkListing.module.css"
+        ],
+        "usedBy": [
+          "src/app/work/page.tsx"
+        ],
+        "tokensReferenced": [
+          "--border-default",
+          "--border-focus",
+          "--font-family-body",
+          "--space-100",
+          "--space-200",
+          "--space-600",
+          "--text-accent",
+          "--text-primary",
+          "--text-secondary"
+        ]
+      }
+    ],
+    "admin": [
+      {
+        "name": "AboutAdminHeader",
+        "source": "src/components/admin/AboutAdminHeader/AboutAdminHeader.tsx",
+        "area": "admin",
+        "clientComponent": false,
+        "exports": [
+          "AboutAdminHeader"
+        ],
+        "stylesheets": [],
+        "usedBy": [
+          "src/app/admin/(dashboard)/about-experiences/page.tsx",
+          "src/app/admin/(dashboard)/about-highlights/page.tsx",
+          "src/app/admin/(dashboard)/about-philosophy/page.tsx",
+          "src/app/admin/(dashboard)/about/cv/page.tsx",
+          "src/app/admin/(dashboard)/about/page.tsx",
+          "src/app/admin/(dashboard)/about/settings/page.tsx",
+          "src/app/admin/(dashboard)/about/skills/page.tsx"
+        ],
+        "tokensReferenced": []
+      },
+      {
+        "name": "AdminContentTabs",
+        "source": "src/components/admin/AdminContentTabs/AdminContentTabs.tsx",
+        "area": "admin",
+        "clientComponent": true,
+        "exports": [
+          "AdminContentTab",
+          "AdminContentTabs"
+        ],
+        "stylesheets": [
+          "src/components/admin/AdminContentTabs/AdminContentTabs.module.css"
+        ],
+        "usedBy": [
+          "src/app/admin/(dashboard)/about/page.tsx",
+          "src/app/admin/(dashboard)/homepage/page.tsx",
+          "src/app/admin/(dashboard)/pages/[slug]/page.tsx",
+          "src/components/admin/DesignSystem/DesignSystem.tsx",
+          "src/components/admin/PageSettingsForm/PageSettingsForm.tsx",
+          "src/components/admin/SiteIdentityEditor/SiteIdentityEditor.tsx"
+        ],
+        "tokensReferenced": [
+          "--accent-foundation",
+          "--bg-canvas",
+          "--border-default",
+          "--font-family-body",
+          "--space-100",
+          "--space-150",
+          "--space-200",
+          "--space-300",
+          "--space-400",
+          "--text-primary",
+          "--text-secondary"
+        ]
+      },
+      {
+        "name": "AdminIcon",
+        "source": "src/components/admin/AdminIcon/AdminIcon.tsx",
+        "area": "admin",
+        "clientComponent": false,
+        "exports": [
+          "AdminIcon"
+        ],
+        "stylesheets": [
+          "src/components/admin/AdminIcon/AdminIcon.module.css"
+        ],
+        "usedBy": [
+          "src/app/admin/(dashboard)/about-experiences/page.tsx",
+          "src/app/admin/(dashboard)/about-highlights/page.tsx",
+          "src/app/admin/(dashboard)/about-philosophy/page.tsx",
+          "src/app/admin/(dashboard)/about/page.tsx",
+          "src/app/admin/(dashboard)/approach-steps/page.tsx",
+          "src/app/admin/(dashboard)/case-studies/page.tsx",
+          "src/app/admin/(dashboard)/categories/page.tsx",
+          "src/app/admin/(dashboard)/homepage/page.tsx",
+          "src/app/admin/(dashboard)/insights/page.tsx",
+          "src/app/admin/(dashboard)/pages/page.tsx",
+          "src/components/Nav/NavigationIcon.tsx",
+          "src/components/admin/AdminNav/AdminNav.tsx",
+          "src/components/admin/AdminSidebar/AdminSidebar.tsx",
+          "src/components/admin/CaseStudyEditor/CaseStudyEditor.tsx",
+          "src/components/admin/CaseStudyEditor/CvHighlightsEditor.tsx",
+          "src/components/admin/CategoryDeleteActions/CategoryDeleteActions.tsx",
+          "src/components/admin/CategoryServiceEditor/CategoryServiceEditor.tsx",
+          "src/components/admin/ContentPerformance/ContentPerformance.tsx",
+          "src/components/admin/CvSkillsEditor/CvSkillsEditor.tsx",
+          "src/components/admin/CvUpload/CvUpload.tsx",
+          "src/components/admin/DesignSystem/DesignSystem.tsx",
+          "src/components/admin/InlineSectionCard/InlineSectionCard.tsx",
+          "src/components/admin/InlineSectionCard/SectionLivePreview.tsx",
+          "src/components/admin/InsightEditor/InsightEditor.tsx",
+          "src/components/admin/LayoutEditor/LayoutEditor.tsx",
+          "src/components/admin/RichTextEditor/RichTextEditor.tsx",
+          "src/components/admin/SiteIdentityEditor/LogoColorEditor.tsx",
+          "src/components/admin/TestimonialActions/TestimonialActions.tsx",
+          "src/components/admin/TestimonialEditor/TestimonialRow.tsx",
+          "src/components/admin/ViewSiteLink/ViewSiteLink.tsx",
+          "src/components/admin/VisitorJourneys/VisitorJourneys.tsx"
+        ],
+        "tokensReferenced": []
+      },
+      {
+        "name": "AdminNav",
+        "source": "src/components/admin/AdminNav/AdminNav.tsx",
+        "area": "admin",
+        "clientComponent": true,
+        "exports": [
+          "adminLocation",
+          "MobileAdminNav",
+          "AdminNav"
+        ],
+        "stylesheets": [
+          "src/components/admin/AdminNav/AdminNav.module.css"
+        ],
+        "usedBy": [
+          "src/components/admin/AdminSidebar/AdminSidebar.tsx"
+        ],
+        "tokensReferenced": [
+          "--accent-foundation",
+          "--bg-subtle",
+          "--bg-surface",
+          "--border-default",
+          "--focus-ring",
+          "--font-family-body",
+          "--radius-md",
+          "--space-100",
+          "--space-150",
+          "--space-200",
+          "--space-300",
+          "--space-50",
+          "--space-600",
+          "--text-primary",
+          "--text-secondary",
+          "--text-tertiary"
+        ]
+      },
+      {
+        "name": "AdminSidebar",
+        "source": "src/components/admin/AdminSidebar/AdminSidebar.tsx",
+        "area": "admin",
+        "clientComponent": true,
+        "exports": [
+          "AdminSidebar"
+        ],
+        "stylesheets": [],
+        "usedBy": [
+          "src/app/admin/(dashboard)/layout.tsx"
+        ],
+        "tokensReferenced": [
+          "--text-accent"
+        ]
+      },
+      {
+        "name": "AdminTabs",
+        "source": "src/components/admin/AdminTabs/AdminTabs.tsx",
+        "area": "admin",
+        "clientComponent": false,
+        "exports": [
+          "AdminTabs"
+        ],
+        "stylesheets": [
+          "src/components/admin/AdminTabs/AdminTabs.module.css"
+        ],
+        "usedBy": [
+          "src/app/admin/(dashboard)/approach-steps/page.tsx",
+          "src/app/admin/(dashboard)/approach-steps/settings/page.tsx",
+          "src/app/admin/(dashboard)/case-studies/page.tsx",
+          "src/app/admin/(dashboard)/case-studies/settings/page.tsx",
+          "src/app/admin/(dashboard)/categories/page.tsx",
+          "src/app/admin/(dashboard)/insights/page.tsx",
+          "src/app/admin/(dashboard)/insights/settings/page.tsx",
+          "src/app/admin/(dashboard)/services/settings/page.tsx",
+          "src/components/admin/AboutAdminHeader/AboutAdminHeader.tsx"
+        ],
+        "tokensReferenced": [
+          "--accent-foundation",
+          "--bg-canvas",
+          "--border-default",
+          "--font-family-body",
+          "--space-150",
+          "--space-300",
+          "--text-primary",
+          "--text-tertiary"
+        ]
+      },
+      {
+        "name": "CaseStudyEditor",
+        "source": "src/components/admin/CaseStudyEditor/CaseStudyEditor.tsx",
+        "area": "admin",
+        "clientComponent": true,
+        "exports": [
+          "CaseStudyEditor"
+        ],
+        "stylesheets": [
+          "src/components/admin/CaseStudyEditor/CaseStudyEditor.module.css"
+        ],
+        "usedBy": [
+          "src/app/admin/(dashboard)/case-studies/[id]/page.tsx",
+          "src/app/admin/(dashboard)/case-studies/new/page.tsx"
+        ],
+        "tokensReferenced": [
+          "--accent-foundation",
+          "--action-on-deep-bg",
+          "--action-primary-bg",
+          "--action-primary-hover-text",
+          "--action-primary-text",
+          "--admin-touch-target",
+          "--bg-canvas",
+          "--bg-info",
+          "--bg-subtle",
+          "--bg-success",
+          "--bg-surface",
+          "--bg-warning",
+          "--border-default",
+          "--border-error",
+          "--border-field",
+          "--border-info",
+          "--border-success",
+          "--border-warning",
+          "--editor-sticky-header-offset",
+          "--focus-ring",
+          "--font-family-body",
+          "--font-family-heading",
+          "--font-family-mono",
+          "--radius-full",
+          "--radius-lg",
+          "--radius-md",
+          "--radius-sm",
+          "--safe-area-bottom",
+          "--safe-area-top",
+          "--space-100",
+          "--space-150",
+          "--space-200",
+          "--space-300",
+          "--space-400",
+          "--space-50",
+          "--space-600",
+          "--space-800",
+          "--text-accent",
+          "--text-error",
+          "--text-info",
+          "--text-primary",
+          "--text-secondary",
+          "--text-success",
+          "--text-tertiary",
+          "--text-warning"
+        ]
+      },
+      {
+        "name": "CvHighlightsEditor",
+        "source": "src/components/admin/CaseStudyEditor/CvHighlightsEditor.tsx",
+        "area": "admin",
+        "clientComponent": true,
+        "exports": [
+          "CvHighlightsEditor"
+        ],
+        "stylesheets": [
+          "src/components/admin/CaseStudyEditor/CaseStudyEditor.module.css"
+        ],
+        "usedBy": [
+          "src/components/admin/CaseStudyEditor/CaseStudyEditor.tsx"
+        ],
+        "tokensReferenced": [
+          "--accent-foundation",
+          "--action-on-deep-bg",
+          "--action-primary-bg",
+          "--action-primary-hover-text",
+          "--action-primary-text",
+          "--admin-touch-target",
+          "--bg-canvas",
+          "--bg-info",
+          "--bg-subtle",
+          "--bg-success",
+          "--bg-surface",
+          "--bg-warning",
+          "--border-default",
+          "--border-error",
+          "--border-field",
+          "--border-info",
+          "--border-success",
+          "--border-warning",
+          "--editor-sticky-header-offset",
+          "--focus-ring",
+          "--font-family-body",
+          "--font-family-heading",
+          "--font-family-mono",
+          "--radius-full",
+          "--radius-lg",
+          "--radius-md",
+          "--radius-sm",
+          "--safe-area-bottom",
+          "--safe-area-top",
+          "--space-100",
+          "--space-150",
+          "--space-200",
+          "--space-300",
+          "--space-400",
+          "--space-50",
+          "--space-600",
+          "--space-800",
+          "--text-accent",
+          "--text-error",
+          "--text-info",
+          "--text-primary",
+          "--text-secondary",
+          "--text-success",
+          "--text-tertiary",
+          "--text-warning"
+        ]
+      },
+      {
+        "name": "CategoryDeleteActions",
+        "source": "src/components/admin/CategoryDeleteActions/CategoryDeleteActions.tsx",
+        "area": "admin",
+        "clientComponent": true,
+        "exports": [
+          "CategoryDeleteActions"
+        ],
+        "stylesheets": [],
+        "usedBy": [
+          "src/app/admin/(dashboard)/categories/[id]/page.tsx",
+          "src/app/admin/(dashboard)/categories/page.tsx"
+        ],
+        "tokensReferenced": []
+      },
+      {
+        "name": "CategoryServiceEditor",
+        "source": "src/components/admin/CategoryServiceEditor/CategoryServiceEditor.tsx",
+        "area": "admin",
+        "clientComponent": true,
+        "exports": [
+          "CategoryServiceEditor"
+        ],
+        "stylesheets": [],
+        "usedBy": [
+          "src/app/admin/(dashboard)/categories/[id]/page.tsx"
+        ],
+        "tokensReferenced": [
+          "--space-300",
+          "--text-accent"
+        ]
+      },
+      {
+        "name": "ContentPerformance",
+        "source": "src/components/admin/ContentPerformance/ContentPerformance.tsx",
+        "area": "admin",
+        "clientComponent": false,
+        "exports": [
+          "ContentPerformance"
+        ],
+        "stylesheets": [
+          "src/components/admin/ContentPerformance/ContentPerformance.module.css"
+        ],
+        "usedBy": [
+          "src/app/admin/(dashboard)/page.tsx",
+          "src/components/admin/DesignSystem/DesignSystem.tsx"
+        ],
+        "tokensReferenced": [
+          "--accent-foundation",
+          "--bg-subtle",
+          "--bg-surface",
+          "--border-default",
+          "--focus-ring",
+          "--font-family-body",
+          "--radius-full",
+          "--radius-lg",
+          "--radius-sm",
+          "--space-100",
+          "--space-150",
+          "--space-200",
+          "--space-300",
+          "--space-50",
+          "--text-accent",
+          "--text-primary",
+          "--text-secondary",
+          "--text-tertiary"
+        ]
+      },
+      {
+        "name": "ContentStatusFilter",
+        "source": "src/components/admin/ContentStatusFilter/ContentStatusFilter.tsx",
+        "area": "admin",
+        "clientComponent": false,
+        "exports": [
+          "ContentStatusFilter"
+        ],
+        "stylesheets": [
+          "src/components/admin/ContentStatusFilter/ContentStatusFilter.module.css"
+        ],
+        "usedBy": [
+          "src/app/admin/(dashboard)/case-studies/page.tsx",
+          "src/app/admin/(dashboard)/insights/page.tsx"
+        ],
+        "tokensReferenced": [
+          "--accent-foundation",
+          "--border-default",
+          "--font-family-body",
+          "--space-100",
+          "--space-300",
+          "--space-400",
+          "--text-primary",
+          "--text-tertiary"
+        ]
+      },
+      {
+        "name": "CvPurposeManager",
+        "source": "src/components/admin/CvPurposeManager/CvPurposeManager.tsx",
+        "area": "admin",
+        "clientComponent": true,
+        "exports": [
+          "CvPurposeManager"
+        ],
+        "stylesheets": [],
+        "usedBy": [
+          "src/app/admin/(dashboard)/about/cv/page.tsx"
+        ],
+        "tokensReferenced": []
+      },
+      {
+        "name": "CvSkillsEditor",
+        "source": "src/components/admin/CvSkillsEditor/CvSkillsEditor.tsx",
+        "area": "admin",
+        "clientComponent": true,
+        "exports": [
+          "CvSkillsEditor"
+        ],
+        "stylesheets": [
+          "src/components/admin/CvSkillsEditor/CvSkillsEditor.module.css"
+        ],
+        "usedBy": [
+          "src/app/admin/(dashboard)/about/skills/page.tsx"
+        ],
+        "tokensReferenced": [
+          "--accent-foundation",
+          "--bg-surface",
+          "--border-default",
+          "--font-family-body",
+          "--radius-md",
+          "--space-100",
+          "--space-150",
+          "--space-200",
+          "--space-300",
+          "--space-400",
+          "--text-error",
+          "--text-primary"
+        ]
+      },
+      {
+        "name": "CvUpload",
+        "source": "src/components/admin/CvUpload/CvUpload.tsx",
+        "area": "admin",
+        "clientComponent": true,
+        "exports": [
+          "CvUpload"
+        ],
+        "stylesheets": [
+          "src/components/admin/CvUpload/CvUpload.module.css"
+        ],
+        "usedBy": [
+          "src/components/admin/DesignSystem/DesignSystem.tsx",
+          "src/components/admin/InlineSectionCard/InlineSectionCard.tsx"
+        ],
+        "tokensReferenced": [
+          "--accent-foundation",
+          "--action-secondary-border",
+          "--action-secondary-text",
+          "--action-tertiary-bg",
+          "--action-tertiary-border",
+          "--action-tertiary-text",
+          "--bg-subtle",
+          "--bg-surface",
+          "--border-default",
+          "--focus-ring",
+          "--font-family-body",
+          "--font-family-mono",
+          "--radius-md",
+          "--space-100",
+          "--space-150",
+          "--space-200",
+          "--space-300",
+          "--space-50",
+          "--text-error",
+          "--text-primary",
+          "--text-tertiary"
+        ]
+      },
+      {
+        "name": "DashboardGreeting",
+        "source": "src/components/admin/DashboardGreeting/DashboardGreeting.tsx",
+        "area": "admin",
+        "clientComponent": true,
+        "exports": [
+          "DashboardGreeting"
+        ],
+        "stylesheets": [],
+        "usedBy": [
+          "src/app/admin/(dashboard)/page.tsx"
+        ],
+        "tokensReferenced": []
+      },
+      {
+        "name": "DesignSystem",
+        "source": "src/components/admin/DesignSystem/DesignSystem.tsx",
+        "area": "admin",
+        "clientComponent": true,
+        "exports": [
+          "DesignSystem"
+        ],
+        "stylesheets": [
+          "src/components/admin/DesignSystem/DesignSystem.module.css"
+        ],
+        "usedBy": [
+          "src/components/admin/DesignSystem/DesignSystemPage.tsx"
+        ],
+        "tokensReferenced": [
+          "--accent-foundation",
+          "--action-link-hover",
+          "--action-link-text",
+          "--action-primary-bg",
+          "--action-primary-hover",
+          "--action-primary-pressed",
+          "--action-secondary-bg",
+          "--action-secondary-hover",
+          "--action-secondary-pressed",
+          "--bg-canvas",
+          "--bg-deep",
+          "--bg-subtle",
+          "--bg-surface",
+          "--border-default",
+          "--border-error",
+          "--border-field",
+          "--border-focus",
+          "--border-strong",
+          "--focus-ring",
+          "--font-family-mono",
+          "--radius-lg",
+          "--radius-md",
+          "--radius-sm",
+          "--space-100",
+          "--space-1200",
+          "--space-150",
+          "--space-200",
+          "--space-300",
+          "--space-400",
+          "--space-50",
+          "--space-600",
+          "--space-800",
+          "--text-accent",
+          "--text-error",
+          "--text-primary",
+          "--text-secondary",
+          "--text-tertiary"
+        ]
+      },
+      {
+        "name": "DesignSystemPage",
+        "source": "src/components/admin/DesignSystem/DesignSystemPage.tsx",
+        "area": "admin",
+        "clientComponent": false,
+        "exports": [
+          "DesignSystemPage"
+        ],
+        "stylesheets": [
+          "src/components/admin/DesignSystem/DesignSystem.module.css"
+        ],
+        "usedBy": [
+          "src/app/admin/(dashboard)/design-system/[section]/page.tsx",
+          "src/app/admin/(dashboard)/design-system/page.tsx"
+        ],
+        "tokensReferenced": [
+          "--accent-foundation",
+          "--bg-deep",
+          "--bg-subtle",
+          "--bg-surface",
+          "--border-default",
+          "--border-field",
+          "--focus-ring",
+          "--font-family-mono",
+          "--radius-lg",
+          "--radius-md",
+          "--radius-sm",
+          "--space-100",
+          "--space-1200",
+          "--space-150",
+          "--space-200",
+          "--space-300",
+          "--space-400",
+          "--space-50",
+          "--space-600",
+          "--space-800",
+          "--text-primary",
+          "--text-secondary",
+          "--text-tertiary"
+        ]
+      },
+      {
+        "name": "EngagementOverview",
+        "source": "src/components/admin/EngagementOverview/EngagementOverview.tsx",
+        "area": "admin",
+        "clientComponent": false,
+        "exports": [
+          "EngagementOverview"
+        ],
+        "stylesheets": [
+          "src/components/admin/EngagementOverview/EngagementOverview.module.css"
+        ],
+        "usedBy": [
+          "src/app/admin/(dashboard)/page.tsx",
+          "src/components/admin/DesignSystem/DesignSystem.tsx"
+        ],
+        "tokensReferenced": [
+          "--bg-subtle",
+          "--bg-surface",
+          "--border-default",
+          "--font-family-body",
+          "--radius-full",
+          "--radius-lg",
+          "--radius-sm",
+          "--space-100",
+          "--space-150",
+          "--space-200",
+          "--space-300",
+          "--space-50",
+          "--text-error",
+          "--text-primary",
+          "--text-secondary",
+          "--text-success",
+          "--text-tertiary"
+        ]
+      },
+      {
+        "name": "ExperienceForm",
+        "source": "src/components/admin/ExperienceForm/ExperienceForm.tsx",
+        "area": "admin",
+        "clientComponent": false,
+        "exports": [
+          "ExperienceForm"
+        ],
+        "stylesheets": [],
+        "usedBy": [
+          "src/app/admin/(dashboard)/about-experiences/[id]/page.tsx",
+          "src/app/admin/(dashboard)/about-experiences/new/page.tsx"
+        ],
+        "tokensReferenced": [
+          "--text-secondary"
+        ]
+      },
+      {
+        "name": "FooterEditor",
+        "source": "src/components/admin/FooterEditor/FooterEditor.tsx",
+        "area": "admin",
+        "clientComponent": true,
+        "exports": [
+          "FooterEditor"
+        ],
+        "stylesheets": [
+          "src/components/admin/FooterEditor/FooterEditor.module.css"
+        ],
+        "usedBy": [
+          "src/app/admin/(dashboard)/pages/page.tsx"
+        ],
+        "tokensReferenced": [
+          "--accent-foundation",
+          "--action-primary-bg",
+          "--action-primary-text",
+          "--bg-canvas",
+          "--bg-field",
+          "--border-default",
+          "--border-focus",
+          "--radius-md",
+          "--radius-sm",
+          "--space-100",
+          "--space-150",
+          "--space-200",
+          "--space-300",
+          "--space-400",
+          "--text-accent",
+          "--text-primary",
+          "--text-secondary"
+        ]
+      },
+      {
+        "name": "ImageField",
+        "source": "src/components/admin/ImageField/ImageField.tsx",
+        "area": "admin",
+        "clientComponent": true,
+        "exports": [
+          "ImageField"
+        ],
+        "stylesheets": [
+          "src/components/admin/ImageField/ImageField.module.css"
+        ],
+        "usedBy": [
+          "src/app/admin/(dashboard)/about-highlights/[id]/page.tsx",
+          "src/app/admin/(dashboard)/about-highlights/new/page.tsx",
+          "src/app/admin/(dashboard)/about-philosophy/[id]/page.tsx",
+          "src/app/admin/(dashboard)/about-philosophy/new/page.tsx",
+          "src/app/admin/(dashboard)/about/[key]/page.tsx",
+          "src/app/admin/(dashboard)/approach-steps/[id]/page.tsx",
+          "src/app/admin/(dashboard)/approach-steps/new/page.tsx",
+          "src/components/admin/CaseStudyEditor/CaseStudyEditor.tsx",
+          "src/components/admin/CategoryServiceEditor/CategoryServiceEditor.tsx",
+          "src/components/admin/DesignSystem/DesignSystem.tsx",
+          "src/components/admin/InlineSectionCard/InlineSectionCard.tsx",
+          "src/components/admin/InsightEditor/InsightEditor.tsx"
+        ],
+        "tokensReferenced": [
+          "--accent-foundation",
+          "--bg-inset",
+          "--bg-subtle",
+          "--border-default",
+          "--border-field",
+          "--font-family-body",
+          "--radius-md",
+          "--radius-sm",
+          "--space-100",
+          "--space-150",
+          "--space-200",
+          "--text-primary",
+          "--text-secondary"
+        ]
+      },
+      {
+        "name": "InlineSectionCard",
+        "source": "src/components/admin/InlineSectionCard/InlineSectionCard.tsx",
+        "area": "admin",
+        "clientComponent": false,
+        "exports": [
+          "InlineSectionCard"
+        ],
+        "stylesheets": [
+          "src/components/admin/InlineSectionCard/InlineSectionCard.module.css"
+        ],
+        "usedBy": [
+          "src/app/admin/(dashboard)/about/page.tsx",
+          "src/app/admin/(dashboard)/homepage/page.tsx"
+        ],
+        "tokensReferenced": [
+          "--accent-foundation",
+          "--bg-canvas",
+          "--bg-surface",
+          "--border-default",
+          "--border-focus",
+          "--font-family-body",
+          "--radius-lg",
+          "--radius-md",
+          "--radius-sm",
+          "--space-100",
+          "--space-150",
+          "--space-200",
+          "--space-300",
+          "--space-400",
+          "--space-600",
+          "--text-error",
+          "--text-primary",
+          "--text-secondary",
+          "--text-tertiary"
+        ]
+      },
+      {
+        "name": "SectionLivePreview",
+        "source": "src/components/admin/InlineSectionCard/SectionLivePreview.tsx",
+        "area": "admin",
+        "clientComponent": true,
+        "exports": [
+          "SectionLivePreview"
+        ],
+        "stylesheets": [
+          "src/components/admin/InlineSectionCard/InlineSectionCard.module.css"
+        ],
+        "usedBy": [
+          "src/components/admin/InlineSectionCard/InlineSectionCard.tsx"
+        ],
+        "tokensReferenced": [
+          "--accent-foundation",
+          "--bg-canvas",
+          "--bg-surface",
+          "--border-default",
+          "--border-focus",
+          "--font-family-body",
+          "--radius-lg",
+          "--radius-md",
+          "--radius-sm",
+          "--space-100",
+          "--space-150",
+          "--space-200",
+          "--space-300",
+          "--space-400",
+          "--space-600",
+          "--text-accent",
+          "--text-error",
+          "--text-primary",
+          "--text-secondary",
+          "--text-tertiary"
+        ]
+      },
+      {
+        "name": "InsightEditor",
+        "source": "src/components/admin/InsightEditor/InsightEditor.tsx",
+        "area": "admin",
+        "clientComponent": true,
+        "exports": [
+          "InsightEditor"
+        ],
+        "stylesheets": [],
+        "usedBy": [
+          "src/app/admin/(dashboard)/insights/[id]/page.tsx",
+          "src/app/admin/(dashboard)/insights/new/page.tsx"
+        ],
+        "tokensReferenced": [
+          "--text-tertiary"
+        ]
+      },
+      {
+        "name": "LayoutEditor",
+        "source": "src/components/admin/LayoutEditor/LayoutEditor.tsx",
+        "area": "admin",
+        "clientComponent": true,
+        "exports": [
+          "LayoutEditor"
+        ],
+        "stylesheets": [
+          "src/components/admin/LayoutEditor/LayoutEditor.module.css"
+        ],
+        "usedBy": [
+          "src/app/admin/(dashboard)/about/page.tsx",
+          "src/app/admin/(dashboard)/homepage/page.tsx"
+        ],
+        "tokensReferenced": [
+          "--accent-foundation",
+          "--action-primary-bg",
+          "--action-primary-text",
+          "--bg-canvas",
+          "--bg-subtle",
+          "--bg-surface",
+          "--border-default",
+          "--border-field",
+          "--radius-md",
+          "--space-100",
+          "--space-150",
+          "--space-200",
+          "--space-300",
+          "--text-secondary",
+          "--text-tertiary"
+        ]
+      },
+      {
+        "name": "PreviewCanvas",
+        "source": "src/components/admin/LayoutEditor/PreviewCanvas.tsx",
+        "area": "admin",
+        "clientComponent": true,
+        "exports": [
+          "PreviewCanvas"
+        ],
+        "stylesheets": [
+          "src/components/admin/LayoutEditor/LayoutEditor.module.css"
+        ],
+        "usedBy": [
+          "src/app/admin/layout-preview/[page]/page.tsx"
+        ],
+        "tokensReferenced": [
+          "--accent-foundation",
+          "--action-primary-bg",
+          "--action-primary-text",
+          "--bg-canvas",
+          "--bg-subtle",
+          "--bg-surface",
+          "--border-default",
+          "--border-field",
+          "--radius-md",
+          "--space-100",
+          "--space-150",
+          "--space-200",
+          "--space-300",
+          "--text-secondary",
+          "--text-tertiary"
+        ]
+      },
+      {
+        "name": "MetadataFields",
+        "source": "src/components/admin/MetadataFields/MetadataFields.tsx",
+        "area": "admin",
+        "clientComponent": false,
+        "exports": [
+          "MetadataFields"
+        ],
+        "stylesheets": [],
+        "usedBy": [
+          "src/app/admin/(dashboard)/homepage/page.tsx",
+          "src/app/admin/(dashboard)/pages/[slug]/page.tsx",
+          "src/components/admin/CaseStudyEditor/CaseStudyEditor.tsx",
+          "src/components/admin/DesignSystem/DesignSystem.tsx",
+          "src/components/admin/InsightEditor/InsightEditor.tsx",
+          "src/components/admin/PageSettingsForm/PageSettingsForm.tsx"
+        ],
+        "tokensReferenced": []
+      },
+      {
+        "name": "NavigationPreview",
+        "source": "src/components/admin/NavigationPreview/NavigationPreview.tsx",
+        "area": "admin",
+        "clientComponent": true,
+        "exports": [
+          "NavigationPreview"
+        ],
+        "stylesheets": [
+          "src/components/admin/NavigationPreview/NavigationPreview.module.css"
+        ],
+        "usedBy": [
+          "src/app/admin/(dashboard)/pages/page.tsx",
+          "src/components/admin/DesignSystem/DesignSystem.tsx"
+        ],
+        "tokensReferenced": [
+          "--accent-foundation",
+          "--action-primary-bg",
+          "--action-primary-text",
+          "--bg-canvas",
+          "--bg-field",
+          "--bg-subtle",
+          "--bg-surface",
+          "--border-default",
+          "--border-field",
+          "--border-focus",
+          "--font-family-body",
+          "--font-family-heading",
+          "--radius-lg",
+          "--radius-md",
+          "--radius-sm",
+          "--space-100",
+          "--space-150",
+          "--space-200",
+          "--space-300",
+          "--space-400",
+          "--space-50",
+          "--space-600",
+          "--text-accent",
+          "--text-primary",
+          "--text-secondary",
+          "--text-tertiary"
+        ]
+      },
+      {
+        "name": "PageSettingsForm",
+        "source": "src/components/admin/PageSettingsForm/PageSettingsForm.tsx",
+        "area": "admin",
+        "clientComponent": false,
+        "exports": [
+          "PageSettingsForm"
+        ],
+        "stylesheets": [],
+        "usedBy": [
+          "src/app/admin/(dashboard)/about/settings/page.tsx",
+          "src/app/admin/(dashboard)/approach-steps/settings/page.tsx",
+          "src/app/admin/(dashboard)/case-studies/settings/page.tsx",
+          "src/app/admin/(dashboard)/insights/settings/page.tsx",
+          "src/app/admin/(dashboard)/services/settings/page.tsx"
+        ],
+        "tokensReferenced": [
+          "--border-error",
+          "--text-secondary"
+        ]
+      },
+      {
+        "name": "ReorderableList",
+        "source": "src/components/admin/ReorderableList/ReorderableList.tsx",
+        "area": "admin",
+        "clientComponent": true,
+        "exports": [
+          "ReorderableList"
+        ],
+        "stylesheets": [
+          "src/components/admin/ReorderableList/ReorderableList.module.css"
+        ],
+        "usedBy": [
+          "src/app/admin/(dashboard)/about-highlights/page.tsx",
+          "src/app/admin/(dashboard)/about-philosophy/page.tsx",
+          "src/app/admin/(dashboard)/about/page.tsx",
+          "src/app/admin/(dashboard)/approach-steps/page.tsx",
+          "src/app/admin/(dashboard)/case-studies/page.tsx",
+          "src/app/admin/(dashboard)/categories/page.tsx",
+          "src/app/admin/(dashboard)/homepage/page.tsx",
+          "src/app/admin/(dashboard)/insights/page.tsx",
+          "src/app/admin/(dashboard)/testimonials/page.tsx",
+          "src/components/admin/DesignSystem/DesignSystem.tsx"
+        ],
+        "tokensReferenced": [
+          "--bg-subtle",
+          "--text-primary",
+          "--text-tertiary"
+        ]
+      },
+      {
+        "name": "RichTextEditor",
+        "source": "src/components/admin/RichTextEditor/RichTextEditor.tsx",
+        "area": "admin",
+        "clientComponent": true,
+        "exports": [
+          "RichTextEditor"
+        ],
+        "stylesheets": [
+          "src/components/admin/RichTextEditor/RichTextEditor.module.css"
+        ],
+        "usedBy": [
+          "src/app/admin/(dashboard)/pages/[slug]/page.tsx",
+          "src/components/admin/CaseStudyEditor/CaseStudyEditor.tsx",
+          "src/components/admin/DesignSystem/DesignSystem.tsx",
+          "src/components/admin/InsightEditor/InsightEditor.tsx",
+          "src/components/admin/PageSettingsForm/PageSettingsForm.tsx"
+        ],
+        "tokensReferenced": [
+          "--accent-foundation",
+          "--bg-canvas",
+          "--bg-deep",
+          "--bg-field",
+          "--bg-subtle",
+          "--bg-surface",
+          "--border-default",
+          "--border-field",
+          "--border-strong",
+          "--callout-accent",
+          "--font-family-body",
+          "--font-family-heading",
+          "--font-family-mono",
+          "--radius-full",
+          "--radius-md",
+          "--radius-sm",
+          "--safe-area-top",
+          "--space-100",
+          "--space-150",
+          "--space-200",
+          "--space-300",
+          "--space-400",
+          "--space-50",
+          "--space-800",
+          "--text-accent",
+          "--text-error",
+          "--text-info",
+          "--text-placeholder",
+          "--text-primary",
+          "--text-secondary",
+          "--text-success",
+          "--text-tertiary",
+          "--text-warning",
+          "--toolbar-mobile-top"
+        ]
+      },
+      {
+        "name": "ServiceTemplatePicker",
+        "source": "src/components/admin/ServiceTemplatePicker/ServiceTemplatePicker.tsx",
+        "area": "admin",
+        "clientComponent": true,
+        "exports": [
+          "ServiceTemplatePicker"
+        ],
+        "stylesheets": [],
+        "usedBy": [
+          "src/components/admin/DesignSystem/DesignSystem.tsx"
+        ],
+        "tokensReferenced": []
+      },
+      {
+        "name": "ServiceToggle",
+        "source": "src/components/admin/ServiceToggle/ServiceToggle.tsx",
+        "area": "admin",
+        "clientComponent": true,
+        "exports": [
+          "ServiceToggle"
+        ],
+        "stylesheets": [],
+        "usedBy": [
+          "src/app/admin/(dashboard)/categories/page.tsx"
+        ],
+        "tokensReferenced": []
+      },
+      {
+        "name": "LogoColorEditor",
+        "source": "src/components/admin/SiteIdentityEditor/LogoColorEditor.tsx",
+        "area": "admin",
+        "clientComponent": true,
+        "exports": [
+          "LogoColorEditor"
+        ],
+        "stylesheets": [
+          "src/components/admin/SiteIdentityEditor/SiteIdentityEditor.module.css"
+        ],
+        "usedBy": [
+          "src/components/admin/SiteIdentityEditor/SiteIdentityEditor.tsx"
+        ],
+        "tokensReferenced": [
+          "--accent-foundation",
+          "--bg-canvas",
+          "--bg-error",
+          "--bg-field",
+          "--bg-success",
+          "--bg-surface",
+          "--border-default",
+          "--border-error",
+          "--border-field",
+          "--border-focus",
+          "--border-strong",
+          "--border-success",
+          "--font-family-body",
+          "--font-family-heading",
+          "--font-family-mono",
+          "--radius-md",
+          "--radius-sm",
+          "--space-100",
+          "--space-150",
+          "--space-200",
+          "--space-300",
+          "--space-400",
+          "--space-50",
+          "--space-600",
+          "--text-accent",
+          "--text-error",
+          "--text-primary",
+          "--text-secondary",
+          "--text-tertiary"
+        ]
+      },
+      {
+        "name": "SiteIdentityEditor",
+        "source": "src/components/admin/SiteIdentityEditor/SiteIdentityEditor.tsx",
+        "area": "admin",
+        "clientComponent": true,
+        "exports": [
+          "SiteIdentityEditor"
+        ],
+        "stylesheets": [
+          "src/components/admin/SiteIdentityEditor/SiteIdentityEditor.module.css"
+        ],
+        "usedBy": [
+          "src/app/admin/(dashboard)/site-identity/page.tsx"
+        ],
+        "tokensReferenced": [
+          "--accent-foundation",
+          "--action-link-text",
+          "--action-primary-bg",
+          "--action-primary-hover",
+          "--action-primary-hover-text",
+          "--action-primary-pressed",
+          "--action-primary-text",
+          "--action-secondary-bg",
+          "--action-secondary-border",
+          "--action-secondary-hover",
+          "--action-secondary-pressed",
+          "--action-secondary-text",
+          "--bg-canvas",
+          "--bg-error",
+          "--bg-field",
+          "--bg-success",
+          "--bg-surface",
+          "--border-default",
+          "--border-error",
+          "--border-field",
+          "--border-focus",
+          "--border-strong",
+          "--border-success",
+          "--font-family-body",
+          "--font-family-heading",
+          "--font-family-mono",
+          "--radius-md",
+          "--radius-sm",
+          "--space-100",
+          "--space-150",
+          "--space-200",
+          "--space-300",
+          "--space-400",
+          "--space-50",
+          "--space-600",
+          "--text-accent",
+          "--text-error",
+          "--text-primary",
+          "--text-secondary",
+          "--text-tertiary"
+        ]
+      },
+      {
+        "name": "SubmissionActions",
+        "source": "src/components/admin/SubmissionActions/SubmissionActions.tsx",
+        "area": "admin",
+        "clientComponent": true,
+        "exports": [
+          "SubmissionActions"
+        ],
+        "stylesheets": [],
+        "usedBy": [
+          "src/app/admin/(dashboard)/submissions/page.tsx"
+        ],
+        "tokensReferenced": []
+      },
+      {
+        "name": "TagSuggestions",
+        "source": "src/components/admin/TagSuggestions/TagSuggestions.tsx",
+        "area": "admin",
+        "clientComponent": false,
+        "exports": [
+          "TagSuggestions"
+        ],
+        "stylesheets": [],
+        "usedBy": [
+          "src/components/admin/CaseStudyEditor/CaseStudyEditor.tsx",
+          "src/components/admin/CvSkillsEditor/CvSkillsEditor.tsx",
+          "src/components/admin/DesignSystem/DesignSystem.tsx",
+          "src/components/admin/InsightEditor/InsightEditor.tsx"
+        ],
+        "tokensReferenced": []
+      },
+      {
+        "name": "TestimonialActions",
+        "source": "src/components/admin/TestimonialActions/TestimonialActions.tsx",
+        "area": "admin",
+        "clientComponent": true,
+        "exports": [
+          "TestimonialActions"
+        ],
+        "stylesheets": [],
+        "usedBy": [
+          "src/components/admin/TestimonialEditor/TestimonialRow.tsx"
+        ],
+        "tokensReferenced": []
+      },
+      {
+        "name": "TestimonialEditor",
+        "source": "src/components/admin/TestimonialEditor/TestimonialEditor.tsx",
+        "area": "admin",
+        "clientComponent": true,
+        "exports": [
+          "TestimonialEditor"
+        ],
+        "stylesheets": [
+          "src/components/admin/TestimonialEditor/TestimonialEditor.module.css"
+        ],
+        "usedBy": [
+          "src/app/admin/(dashboard)/testimonials/page.tsx",
+          "src/components/admin/TestimonialEditor/TestimonialRow.tsx"
+        ],
+        "tokensReferenced": [
+          "--bg-canvas",
+          "--border-default",
+          "--focus-ring",
+          "--space-300",
+          "--space-400",
+          "--text-tertiary"
+        ]
+      },
+      {
+        "name": "TestimonialRow",
+        "source": "src/components/admin/TestimonialEditor/TestimonialRow.tsx",
+        "area": "admin",
+        "clientComponent": true,
+        "exports": [
+          "TestimonialRow"
+        ],
+        "stylesheets": [
+          "src/components/admin/TestimonialEditor/TestimonialEditor.module.css"
+        ],
+        "usedBy": [
+          "src/app/admin/(dashboard)/testimonials/page.tsx"
+        ],
+        "tokensReferenced": [
+          "--bg-canvas",
+          "--border-default",
+          "--focus-ring",
+          "--space-300",
+          "--space-400",
+          "--text-tertiary"
+        ]
+      },
+      {
+        "name": "ViewSiteLink",
+        "source": "src/components/admin/ViewSiteLink/ViewSiteLink.tsx",
+        "area": "admin",
+        "clientComponent": true,
+        "exports": [
+          "ViewSiteLink"
+        ],
+        "stylesheets": [],
+        "usedBy": [
+          "src/components/admin/AdminSidebar/AdminSidebar.tsx"
+        ],
+        "tokensReferenced": []
+      },
+      {
+        "name": "VisitorJourneys",
+        "source": "src/components/admin/VisitorJourneys/VisitorJourneys.tsx",
+        "area": "admin",
+        "clientComponent": false,
+        "exports": [
+          "VisitorJourneys"
+        ],
+        "stylesheets": [
+          "src/components/admin/VisitorJourneys/VisitorJourneys.module.css"
+        ],
+        "usedBy": [
+          "src/app/admin/(dashboard)/page.tsx",
+          "src/components/admin/DesignSystem/DesignSystem.tsx"
+        ],
+        "tokensReferenced": [
+          "--accent-foundation",
+          "--bg-subtle",
+          "--bg-surface",
+          "--border-default",
+          "--focus-ring",
+          "--font-family-body",
+          "--radius-full",
+          "--radius-lg",
+          "--space-100",
+          "--space-150",
+          "--space-200",
+          "--space-300",
+          "--space-400",
+          "--space-50",
+          "--space-600",
+          "--text-accent",
+          "--text-primary",
+          "--text-secondary",
+          "--text-tertiary"
+        ]
+      },
+      {
+        "name": "AdminBar",
+        "source": "src/components/AdminBar/AdminBar.tsx",
+        "area": "admin",
+        "clientComponent": false,
+        "exports": [
+          "AdminBar"
+        ],
+        "stylesheets": [
+          "src/components/AdminBar/AdminBar.module.css"
+        ],
+        "usedBy": [],
+        "tokensReferenced": [
+          "--bg-deep",
+          "--font-family-body",
+          "--nav-height",
+          "--radius-lg",
+          "--safe-area-bottom",
+          "--safe-area-right",
+          "--space-150",
+          "--space-300",
+          "--text-on-deep-primary"
+        ]
+      }
+    ]
+  },
+  "patterns": {
+    "categories": [
+      {
+        "name": "Foundations",
+        "sections": [
+          "colours",
+          "typography",
+          "spacing",
+          "elevation",
+          "icons",
+          "brand"
+        ]
+      },
+      {
+        "name": "Site components",
+        "sections": [
+          "buttons",
+          "navigation",
+          "cards",
+          "media",
+          "feedback",
+          "patterns",
+          "layouts"
+        ]
+      },
+      {
+        "name": "Admin components",
+        "sections": [
+          "forms",
+          "filters",
+          "dashboard",
+          "upload",
+          "image-upload",
+          "metadata",
+          "rich-text",
+          "reorder",
+          "admin-editors"
+        ]
+      }
+    ],
+    "examples": "src/components/admin/DesignSystem/DesignSystem.tsx",
+    "manifest": "src/lib/designSystemManifest.ts",
+    "public": [
+      "homepage sections",
+      "service page sections",
+      "article and case study heroes",
+      "content cards and filters",
+      "comparison and gallery",
+      "testimonials",
+      "navigation and footer"
+    ],
+    "admin": [
+      "sidebar and mobile drawer",
+      "section editing and live previews",
+      "content editors and toolbar",
+      "dashboard analytics panels",
+      "form controls and uploads",
+      "reorderable lists"
+    ]
+  },
+  "layouts": {
+    "public": [
+      {
+        "source": "src/app/about/page.tsx",
+        "area": "public",
+        "kind": "page",
+        "componentImports": [
+          "src/components/Testimonials/Testimonials.tsx",
+          "src/components/Nav/Nav.tsx",
+          "src/components/Footer/Footer.tsx",
+          "src/components/about/AboutHero/AboutHero.tsx",
+          "src/components/about/AboutDrivesMe/AboutDrivesMe.tsx",
+          "src/components/about/AboutPhilosophy/AboutPhilosophy.tsx",
+          "src/components/about/AboutHighlights/AboutHighlights.tsx",
+          "src/components/about/AboutLatestInsights/AboutLatestInsights.tsx",
+          "src/components/about/AboutHowIWork/AboutHowIWork.tsx",
+          "src/components/about/AboutBeforeConScept/AboutBeforeConScept.tsx"
+        ]
+      },
+      {
+        "source": "src/app/approach/page.tsx",
+        "area": "public",
+        "kind": "page",
+        "componentImports": [
+          "src/components/Nav/Nav.tsx",
+          "src/components/Footer/Footer.tsx",
+          "src/components/RichContent/RichContent.tsx",
+          "src/components/home/Hero/LatticeDiagram.tsx",
+          "src/components/home/Hero/LatticeInteractive.tsx",
+          "src/components/home/SelectedImpact/SelectedImpact.tsx",
+          "src/components/home/LatestInsights/LatestInsights.tsx"
+        ]
+      },
+      {
+        "source": "src/app/contact/page.tsx",
+        "area": "public",
+        "kind": "page",
+        "componentImports": [
+          "src/components/Nav/Nav.tsx",
+          "src/components/Footer/Footer.tsx",
+          "src/components/RichContent/RichContent.tsx",
+          "src/components/ContactForm/ContactForm.tsx"
+        ]
+      },
+      {
+        "source": "src/app/insights/page.tsx",
+        "area": "public",
+        "kind": "page",
+        "componentImports": [
+          "src/components/Nav/Nav.tsx",
+          "src/components/Footer/Footer.tsx",
+          "src/components/RichContent/RichContent.tsx",
+          "src/components/insights/InsightsListing/InsightsListing.tsx",
+          "src/components/EmptyState/EmptyState.tsx"
+        ]
+      },
+      {
+        "source": "src/app/insights/[slug]/page.tsx",
+        "area": "public",
+        "kind": "page",
+        "componentImports": [
+          "src/components/Nav/Nav.tsx",
+          "src/components/Footer/Footer.tsx",
+          "src/components/RichContent/RichContent.tsx",
+          "src/components/insights/ArticlePreview/ArticlePreview.tsx",
+          "src/components/TableOfContents/TableOfContents.tsx",
+          "src/components/ContentViewTracker/ContentViewTracker.tsx",
+          "src/components/RelatedReadingList/RelatedReadingList.tsx",
+          "src/components/insights/ArticleHero/ArticleHero.tsx"
+        ]
+      },
+      {
+        "source": "src/app/layout.tsx",
+        "area": "public",
+        "kind": "layout",
+        "componentImports": [
+          "src/components/ScrollToTop/ScrollToTop.tsx",
+          "src/components/PageTransition/PageTransition.tsx",
+          "src/components/EngagementTracker/EngagementTracker.tsx",
+          "src/components/ScrollParallax/ScrollParallax.tsx",
+          "src/components/Logo/FaviconTheme.tsx"
+        ]
+      },
+      {
+        "source": "src/app/page.tsx",
+        "area": "public",
+        "kind": "page",
+        "componentImports": [
+          "src/components/Testimonials/Testimonials.tsx",
+          "src/components/Nav/Nav.tsx",
+          "src/components/home/Hero/Hero.tsx",
+          "src/components/home/Services/Services.tsx",
+          "src/components/home/Approach/Approach.tsx",
+          "src/components/home/SelectedImpact/SelectedImpact.tsx",
+          "src/components/home/LatestInsights/LatestInsights.tsx",
+          "src/components/home/Value/Value.tsx",
+          "src/components/Footer/Footer.tsx"
+        ]
+      },
+      {
+        "source": "src/app/privacy/page.tsx",
+        "area": "public",
+        "kind": "page",
+        "componentImports": [
+          "src/components/Nav/Nav.tsx",
+          "src/components/Footer/Footer.tsx",
+          "src/components/RichContent/RichContent.tsx",
+          "src/components/StubPage/StubPage.module.css"
+        ]
+      },
+      {
+        "source": "src/app/services/page.tsx",
+        "area": "public",
+        "kind": "page",
+        "componentImports": [
+          "src/components/Nav/Nav.tsx",
+          "src/components/Footer/Footer.tsx",
+          "src/components/RichContent/RichContent.tsx",
+          "src/components/home/SelectedImpact/SelectedImpact.tsx",
+          "src/components/home/LatestInsights/LatestInsights.tsx",
+          "src/components/services/ServiceIndexItem/ServiceIndexItem.tsx"
+        ]
+      },
+      {
+        "source": "src/app/services/[slug]/page.tsx",
+        "area": "public",
+        "kind": "page",
+        "componentImports": [
+          "src/components/Nav/Nav.tsx",
+          "src/components/Footer/Footer.tsx",
+          "src/components/BackButton/BackButton.tsx",
+          "src/components/services/LatticeBenefitIcon/LatticeBenefitIcon.tsx",
+          "src/components/services/DesignSystemGraphic/DesignSystemGraphic.tsx",
+          "src/components/services/AiOperationsGraphic/AiOperationsGraphic.tsx",
+          "src/components/services/AiOperationsApproach/AiOperationsApproach.tsx",
+          "src/components/services/GovernanceChangeModel/GovernanceChangeModel.tsx",
+          "src/components/services/GovernanceTension/GovernanceTension.tsx",
+          "src/components/services/GovernanceApproach/GovernanceApproach.tsx",
+          "src/components/services/ServiceRecognition/ServiceRecognition.tsx",
+          "src/components/services/ServiceSection/ServiceSection.tsx",
+          "src/components/services/ServiceEvidenceGrid.tsx",
+          "src/components/LiveComponentBlock/LiveComponentBlock.tsx",
+          "src/components/RichContent/RichContent.tsx"
+        ]
+      },
+      {
+        "source": "src/app/terms/page.tsx",
+        "area": "public",
+        "kind": "page",
+        "componentImports": [
+          "src/components/Nav/Nav.tsx",
+          "src/components/Footer/Footer.tsx",
+          "src/components/RichContent/RichContent.tsx",
+          "src/components/StubPage/StubPage.module.css"
+        ]
+      },
+      {
+        "source": "src/app/work/page.tsx",
+        "area": "public",
+        "kind": "page",
+        "componentImports": [
+          "src/components/Nav/Nav.tsx",
+          "src/components/Footer/Footer.tsx",
+          "src/components/RichContent/RichContent.tsx",
+          "src/components/home/LatestInsights/LatestInsights.tsx",
+          "src/components/work/WorkListing/WorkListing.tsx",
+          "src/components/EmptyState/EmptyState.tsx"
+        ]
+      },
+      {
+        "source": "src/app/work/[slug]/page.tsx",
+        "area": "public",
+        "kind": "page",
+        "componentImports": [
+          "src/components/Nav/Nav.tsx",
+          "src/components/Footer/Footer.tsx",
+          "src/components/RichContent/RichContent.tsx",
+          "src/components/ArticleCard/ArticleCard.tsx",
+          "src/components/TableOfContents/TableOfContents.tsx",
+          "src/components/CaseStudyPasswordGate/CaseStudyPasswordGate.tsx",
+          "src/components/ContentViewTracker/ContentViewTracker.tsx",
+          "src/components/RelatedReadingList/RelatedReadingList.tsx",
+          "src/components/work/CaseStudyHero/CaseStudyHero.tsx",
+          "src/components/work/CaseStudyOverview/CaseStudyOverview.tsx"
+        ]
+      }
+    ],
+    "admin": [
+      {
+        "source": "src/app/admin/(dashboard)/about/cv/page.tsx",
+        "area": "admin",
+        "kind": "page",
+        "componentImports": [
+          "src/components/admin/AboutAdminHeader/AboutAdminHeader.tsx",
+          "src/components/admin/CvPurposeManager/CvPurposeManager.tsx"
+        ]
+      },
+      {
+        "source": "src/app/admin/(dashboard)/about/page.tsx",
+        "area": "admin",
+        "kind": "page",
+        "componentImports": [
+          "src/components/Testimonials/Testimonials.tsx",
+          "src/components/admin/AdminIcon/AdminIcon.tsx",
+          "src/components/admin/LayoutEditor/LayoutEditor.tsx",
+          "src/components/admin/AdminContentTabs/AdminContentTabs.tsx",
+          "src/components/admin/ReorderableList/ReorderableList.tsx",
+          "src/components/admin/AboutAdminHeader/AboutAdminHeader.tsx",
+          "src/components/admin/InlineSectionCard/InlineSectionCard.tsx",
+          "src/components/about/AboutHero/AboutHero.tsx",
+          "src/components/about/AboutDrivesMe/AboutDrivesMe.tsx",
+          "src/components/about/AboutPhilosophy/AboutPhilosophy.tsx",
+          "src/components/about/AboutHighlights/AboutHighlights.tsx",
+          "src/components/about/AboutLatestInsights/AboutLatestInsights.tsx",
+          "src/components/about/AboutBeforeConScept/AboutBeforeConScept.tsx"
+        ]
+      },
+      {
+        "source": "src/app/admin/(dashboard)/about/settings/page.tsx",
+        "area": "admin",
+        "kind": "page",
+        "componentImports": [
+          "src/components/admin/AboutAdminHeader/AboutAdminHeader.tsx",
+          "src/components/admin/PageSettingsForm/PageSettingsForm.tsx"
+        ]
+      },
+      {
+        "source": "src/app/admin/(dashboard)/about/skills/page.tsx",
+        "area": "admin",
+        "kind": "page",
+        "componentImports": [
+          "src/components/admin/AboutAdminHeader/AboutAdminHeader.tsx",
+          "src/components/admin/CvSkillsEditor/CvSkillsEditor.tsx"
+        ]
+      },
+      {
+        "source": "src/app/admin/(dashboard)/about/[key]/page.tsx",
+        "area": "admin",
+        "kind": "page",
+        "componentImports": [
+          "src/components/admin/ImageField/ImageField.tsx"
+        ]
+      },
+      {
+        "source": "src/app/admin/(dashboard)/about-experiences/new/page.tsx",
+        "area": "admin",
+        "kind": "page",
+        "componentImports": [
+          "src/components/admin/ExperienceForm/ExperienceForm.tsx"
+        ]
+      },
+      {
+        "source": "src/app/admin/(dashboard)/about-experiences/page.tsx",
+        "area": "admin",
+        "kind": "page",
+        "componentImports": [
+          "src/components/admin/AdminIcon/AdminIcon.tsx",
+          "src/components/admin/AboutAdminHeader/AboutAdminHeader.tsx"
+        ]
+      },
+      {
+        "source": "src/app/admin/(dashboard)/about-experiences/[id]/page.tsx",
+        "area": "admin",
+        "kind": "page",
+        "componentImports": [
+          "src/components/admin/ExperienceForm/ExperienceForm.tsx"
+        ]
+      },
+      {
+        "source": "src/app/admin/(dashboard)/about-highlights/new/page.tsx",
+        "area": "admin",
+        "kind": "page",
+        "componentImports": [
+          "src/components/admin/ImageField/ImageField.tsx"
+        ]
+      },
+      {
+        "source": "src/app/admin/(dashboard)/about-highlights/page.tsx",
+        "area": "admin",
+        "kind": "page",
+        "componentImports": [
+          "src/components/admin/AdminIcon/AdminIcon.tsx",
+          "src/components/admin/ReorderableList/ReorderableList.tsx",
+          "src/components/admin/AboutAdminHeader/AboutAdminHeader.tsx"
+        ]
+      },
+      {
+        "source": "src/app/admin/(dashboard)/about-highlights/[id]/page.tsx",
+        "area": "admin",
+        "kind": "page",
+        "componentImports": [
+          "src/components/admin/ImageField/ImageField.tsx"
+        ]
+      },
+      {
+        "source": "src/app/admin/(dashboard)/about-philosophy/new/page.tsx",
+        "area": "admin",
+        "kind": "page",
+        "componentImports": [
+          "src/components/admin/ImageField/ImageField.tsx"
+        ]
+      },
+      {
+        "source": "src/app/admin/(dashboard)/about-philosophy/page.tsx",
+        "area": "admin",
+        "kind": "page",
+        "componentImports": [
+          "src/components/admin/AdminIcon/AdminIcon.tsx",
+          "src/components/admin/ReorderableList/ReorderableList.tsx",
+          "src/components/admin/AboutAdminHeader/AboutAdminHeader.tsx"
+        ]
+      },
+      {
+        "source": "src/app/admin/(dashboard)/about-philosophy/[id]/page.tsx",
+        "area": "admin",
+        "kind": "page",
+        "componentImports": [
+          "src/components/admin/ImageField/ImageField.tsx"
+        ]
+      },
+      {
+        "source": "src/app/admin/(dashboard)/approach-steps/new/page.tsx",
+        "area": "admin",
+        "kind": "page",
+        "componentImports": [
+          "src/components/admin/ImageField/ImageField.tsx"
+        ]
+      },
+      {
+        "source": "src/app/admin/(dashboard)/approach-steps/page.tsx",
+        "area": "admin",
+        "kind": "page",
+        "componentImports": [
+          "src/components/admin/AdminIcon/AdminIcon.tsx",
+          "src/components/admin/ReorderableList/ReorderableList.tsx",
+          "src/components/admin/AdminTabs/AdminTabs.tsx"
+        ]
+      },
+      {
+        "source": "src/app/admin/(dashboard)/approach-steps/settings/page.tsx",
+        "area": "admin",
+        "kind": "page",
+        "componentImports": [
+          "src/components/admin/AdminTabs/AdminTabs.tsx",
+          "src/components/admin/PageSettingsForm/PageSettingsForm.tsx"
+        ]
+      },
+      {
+        "source": "src/app/admin/(dashboard)/approach-steps/[id]/page.tsx",
+        "area": "admin",
+        "kind": "page",
+        "componentImports": [
+          "src/components/admin/ImageField/ImageField.tsx"
+        ]
+      },
+      {
+        "source": "src/app/admin/(dashboard)/case-studies/new/page.tsx",
+        "area": "admin",
+        "kind": "page",
+        "componentImports": [
+          "src/components/admin/CaseStudyEditor/CaseStudyEditor.tsx"
+        ]
+      },
+      {
+        "source": "src/app/admin/(dashboard)/case-studies/page.tsx",
+        "area": "admin",
+        "kind": "page",
+        "componentImports": [
+          "src/components/admin/AdminIcon/AdminIcon.tsx",
+          "src/components/admin/ReorderableList/ReorderableList.tsx",
+          "src/components/admin/AdminTabs/AdminTabs.tsx",
+          "src/components/admin/ContentStatusFilter/ContentStatusFilter.tsx"
+        ]
+      },
+      {
+        "source": "src/app/admin/(dashboard)/case-studies/settings/page.tsx",
+        "area": "admin",
+        "kind": "page",
+        "componentImports": [
+          "src/components/admin/AdminTabs/AdminTabs.tsx",
+          "src/components/admin/PageSettingsForm/PageSettingsForm.tsx"
+        ]
+      },
+      {
+        "source": "src/app/admin/(dashboard)/case-studies/[id]/page.tsx",
+        "area": "admin",
+        "kind": "page",
+        "componentImports": [
+          "src/components/admin/CaseStudyEditor/CaseStudyEditor.tsx"
+        ]
+      },
+      {
+        "source": "src/app/admin/(dashboard)/categories/page.tsx",
+        "area": "admin",
+        "kind": "page",
+        "componentImports": [
+          "src/components/admin/AdminIcon/AdminIcon.tsx",
+          "src/components/admin/AdminTabs/AdminTabs.tsx",
+          "src/components/admin/ReorderableList/ReorderableList.tsx",
+          "src/components/admin/ServiceToggle/ServiceToggle.tsx",
+          "src/components/admin/CategoryDeleteActions/CategoryDeleteActions.tsx"
+        ]
+      },
+      {
+        "source": "src/app/admin/(dashboard)/categories/[id]/page.tsx",
+        "area": "admin",
+        "kind": "page",
+        "componentImports": [
+          "src/components/admin/CategoryServiceEditor/CategoryServiceEditor.tsx",
+          "src/components/admin/CategoryDeleteActions/CategoryDeleteActions.tsx"
+        ]
+      },
+      {
+        "source": "src/app/admin/(dashboard)/contact/page.tsx",
+        "area": "admin",
+        "kind": "page",
+        "componentImports": []
+      },
+      {
+        "source": "src/app/admin/(dashboard)/content-transfer/page.tsx",
+        "area": "admin",
+        "kind": "page",
+        "componentImports": []
+      },
+      {
+        "source": "src/app/admin/(dashboard)/design-system/page.tsx",
+        "area": "admin",
+        "kind": "page",
+        "componentImports": [
+          "src/components/admin/DesignSystem/DesignSystemPage.tsx"
+        ]
+      },
+      {
+        "source": "src/app/admin/(dashboard)/design-system/[section]/page.tsx",
+        "area": "admin",
+        "kind": "page",
+        "componentImports": [
+          "src/components/admin/DesignSystem/DesignSystemPage.tsx"
+        ]
+      },
+      {
+        "source": "src/app/admin/(dashboard)/homepage/page.tsx",
+        "area": "admin",
+        "kind": "page",
+        "componentImports": [
+          "src/components/Testimonials/Testimonials.tsx",
+          "src/components/admin/AdminIcon/AdminIcon.tsx",
+          "src/components/home/Hero/Hero.tsx",
+          "src/components/home/Services/Services.tsx",
+          "src/components/home/Approach/Approach.tsx",
+          "src/components/home/SelectedImpact/SelectedImpact.tsx",
+          "src/components/home/LatestInsights/LatestInsights.tsx",
+          "src/components/home/Value/Value.tsx",
+          "src/components/admin/LayoutEditor/LayoutEditor.tsx",
+          "src/components/admin/MetadataFields/MetadataFields.tsx",
+          "src/components/admin/AdminContentTabs/AdminContentTabs.tsx",
+          "src/components/admin/ReorderableList/ReorderableList.tsx",
+          "src/components/admin/InlineSectionCard/InlineSectionCard.tsx"
+        ]
+      },
+      {
+        "source": "src/app/admin/(dashboard)/homepage/[key]/page.tsx",
+        "area": "admin",
+        "kind": "page",
+        "componentImports": []
+      },
+      {
+        "source": "src/app/admin/(dashboard)/insights/new/page.tsx",
+        "area": "admin",
+        "kind": "page",
+        "componentImports": [
+          "src/components/admin/InsightEditor/InsightEditor.tsx"
+        ]
+      },
+      {
+        "source": "src/app/admin/(dashboard)/insights/page.tsx",
+        "area": "admin",
+        "kind": "page",
+        "componentImports": [
+          "src/components/admin/AdminIcon/AdminIcon.tsx",
+          "src/components/admin/ReorderableList/ReorderableList.tsx",
+          "src/components/admin/AdminTabs/AdminTabs.tsx",
+          "src/components/admin/ContentStatusFilter/ContentStatusFilter.tsx"
+        ]
+      },
+      {
+        "source": "src/app/admin/(dashboard)/insights/settings/page.tsx",
+        "area": "admin",
+        "kind": "page",
+        "componentImports": [
+          "src/components/admin/AdminTabs/AdminTabs.tsx",
+          "src/components/admin/PageSettingsForm/PageSettingsForm.tsx"
+        ]
+      },
+      {
+        "source": "src/app/admin/(dashboard)/insights/[id]/page.tsx",
+        "area": "admin",
+        "kind": "page",
+        "componentImports": [
+          "src/components/admin/InsightEditor/InsightEditor.tsx"
+        ]
+      },
+      {
+        "source": "src/app/admin/(dashboard)/layout.tsx",
+        "area": "admin",
+        "kind": "layout",
+        "componentImports": [
+          "src/components/admin/AdminSidebar/AdminSidebar.tsx"
+        ]
+      },
+      {
+        "source": "src/app/admin/(dashboard)/page.tsx",
+        "area": "admin",
+        "kind": "page",
+        "componentImports": [
+          "src/components/admin/DashboardGreeting/DashboardGreeting.tsx",
+          "src/components/admin/EngagementOverview/EngagementOverview.tsx",
+          "src/components/admin/ContentPerformance/ContentPerformance.tsx",
+          "src/components/admin/VisitorJourneys/VisitorJourneys.tsx"
+        ]
+      },
+      {
+        "source": "src/app/admin/(dashboard)/pages/page.tsx",
+        "area": "admin",
+        "kind": "page",
+        "componentImports": [
+          "src/components/admin/AdminIcon/AdminIcon.tsx",
+          "src/components/admin/NavigationPreview/NavigationPreview.tsx",
+          "src/components/admin/FooterEditor/FooterEditor.tsx"
+        ]
+      },
+      {
+        "source": "src/app/admin/(dashboard)/pages/[slug]/page.tsx",
+        "area": "admin",
+        "kind": "page",
+        "componentImports": [
+          "src/components/admin/RichTextEditor/RichTextEditor.tsx",
+          "src/components/admin/MetadataFields/MetadataFields.tsx",
+          "src/components/admin/AdminContentTabs/AdminContentTabs.tsx"
+        ]
+      },
+      {
+        "source": "src/app/admin/(dashboard)/privacy/page.tsx",
+        "area": "admin",
+        "kind": "page",
+        "componentImports": []
+      },
+      {
+        "source": "src/app/admin/(dashboard)/services/new/page.tsx",
+        "area": "admin",
+        "kind": "page",
+        "componentImports": []
+      },
+      {
+        "source": "src/app/admin/(dashboard)/services/page.tsx",
+        "area": "admin",
+        "kind": "page",
+        "componentImports": []
+      },
+      {
+        "source": "src/app/admin/(dashboard)/services/settings/page.tsx",
+        "area": "admin",
+        "kind": "page",
+        "componentImports": [
+          "src/components/admin/AdminTabs/AdminTabs.tsx",
+          "src/components/admin/PageSettingsForm/PageSettingsForm.tsx"
+        ]
+      },
+      {
+        "source": "src/app/admin/(dashboard)/services/[id]/page.tsx",
+        "area": "admin",
+        "kind": "page",
+        "componentImports": []
+      },
+      {
+        "source": "src/app/admin/(dashboard)/settings/page.tsx",
+        "area": "admin",
+        "kind": "page",
+        "componentImports": []
+      },
+      {
+        "source": "src/app/admin/(dashboard)/site-identity/page.tsx",
+        "area": "admin",
+        "kind": "page",
+        "componentImports": [
+          "src/components/admin/SiteIdentityEditor/SiteIdentityEditor.tsx"
+        ]
+      },
+      {
+        "source": "src/app/admin/(dashboard)/submissions/page.tsx",
+        "area": "admin",
+        "kind": "page",
+        "componentImports": [
+          "src/components/admin/SubmissionActions/SubmissionActions.tsx"
+        ]
+      },
+      {
+        "source": "src/app/admin/(dashboard)/terms/page.tsx",
+        "area": "admin",
+        "kind": "page",
+        "componentImports": []
+      },
+      {
+        "source": "src/app/admin/(dashboard)/testimonials/page.tsx",
+        "area": "admin",
+        "kind": "page",
+        "componentImports": [
+          "src/components/admin/ReorderableList/ReorderableList.tsx",
+          "src/components/admin/TestimonialEditor/TestimonialEditor.tsx",
+          "src/components/admin/TestimonialEditor/TestimonialRow.tsx"
+        ]
+      },
+      {
+        "source": "src/app/admin/(dashboard)/testimonials/[id]/page.tsx",
+        "area": "admin",
+        "kind": "page",
+        "componentImports": []
+      },
+      {
+        "source": "src/app/admin/layout-preview/[page]/page.tsx",
+        "area": "admin",
+        "kind": "page",
+        "componentImports": [
+          "src/components/admin/LayoutEditor/PreviewCanvas.tsx",
+          "src/components/Nav/Nav.tsx",
+          "src/components/Footer/Footer.tsx",
+          "src/components/home/Hero/Hero.tsx",
+          "src/components/home/Services/Services.tsx",
+          "src/components/home/Approach/Approach.tsx",
+          "src/components/home/SelectedImpact/SelectedImpact.tsx",
+          "src/components/home/LatestInsights/LatestInsights.tsx",
+          "src/components/about/AboutHero/AboutHero.tsx",
+          "src/components/about/AboutDrivesMe/AboutDrivesMe.tsx",
+          "src/components/about/AboutPhilosophy/AboutPhilosophy.tsx",
+          "src/components/about/AboutHighlights/AboutHighlights.tsx",
+          "src/components/about/AboutLatestInsights/AboutLatestInsights.tsx",
+          "src/components/about/AboutBeforeConScept/AboutBeforeConScept.tsx",
+          "src/components/about/AboutHowIWork/AboutHowIWork.tsx"
+        ]
+      },
+      {
+        "source": "src/app/admin/login/page.tsx",
+        "area": "admin",
+        "kind": "page",
+        "componentImports": []
+      }
+    ],
+    "navigationStyles": [
+      "default",
+      "masthead",
+      "islands",
+      "menu-first",
+      "floating-rail"
+    ],
+    "sources": [
+      "src/app/globals.css",
+      "src/app/layout.tsx",
+      "src/app/admin/(dashboard)/layout.tsx",
+      "src/components/Nav/Nav.module.css",
+      "src/components/admin/AdminNav/AdminNav.module.css"
+    ]
+  },
+  "provenance": {
+    "generator": "scripts/generate-design-inventory.cjs",
+    "command": "node scripts/generate-design-inventory.cjs",
+    "defaultThemeSource": "src/app/globals.css",
+    "limitations": [
+      "Imports are static references, not proof a component appears on every render.",
+      "Inline styles, dynamic imports and third-party components may not be fully represented.",
+      "Values are CSS declarations, not computed values; contextual responsive behavior remains in source stylesheets."
+    ],
+    "referencesWithoutCssDefinition": {
+      "--action-primary-pressed-text": [
+        "src/components/Button/Button.module.css"
+      ],
+      "--action-secondary-hover-border": [
+        "src/components/Button/Button.module.css"
+      ],
+      "--action-secondary-hover-text": [
+        "src/components/Button/Button.module.css"
+      ],
+      "--action-secondary-pressed-border": [
+        "src/components/Button/Button.module.css"
+      ],
+      "--action-secondary-pressed-text": [
+        "src/components/Button/Button.module.css"
+      ],
+      "--admin-icon-image": [
+        "src/components/admin/AdminIcon/AdminIcon.module.css"
+      ],
+      "--border-subtle": [
+        "src/app/admin/(dashboard)/content-transfer/ContentTransfer.module.css"
+      ],
+      "--comparison-position": [
+        "src/components/BeforeAfterComparison/BeforeAfterComparison.module.css"
+      ],
+      "--dark-opacity": [
+        "src/components/home/Hero/HeroCollage.module.css"
+      ],
+      "--description-lines": [
+        "src/components/work/ProjectCard/ProjectCard.module.css"
+      ],
+      "--light-opacity": [
+        "src/components/home/Hero/HeroCollage.module.css"
+      ],
+      "--preview-bg": [
+        "src/components/admin/SiteIdentityEditor/SiteIdentityEditor.module.css"
+      ],
+      "--preview-border": [
+        "src/components/admin/SiteIdentityEditor/SiteIdentityEditor.module.css"
+      ],
+      "--preview-hover-bg": [
+        "src/components/admin/SiteIdentityEditor/SiteIdentityEditor.module.css"
+      ],
+      "--preview-hover-border": [
+        "src/components/admin/SiteIdentityEditor/SiteIdentityEditor.module.css"
+      ],
+      "--preview-hover-text": [
+        "src/components/admin/SiteIdentityEditor/SiteIdentityEditor.module.css"
+      ],
+      "--preview-pressed-bg": [
+        "src/components/admin/SiteIdentityEditor/SiteIdentityEditor.module.css"
+      ],
+      "--preview-pressed-border": [
+        "src/components/admin/SiteIdentityEditor/SiteIdentityEditor.module.css"
+      ],
+      "--preview-pressed-text": [
+        "src/components/admin/SiteIdentityEditor/SiteIdentityEditor.module.css"
+      ],
+      "--preview-text": [
+        "src/components/admin/SiteIdentityEditor/SiteIdentityEditor.module.css"
+      ],
+      "--radius-xl": [
+        "src/components/home/Hero/HeroCollage.module.css"
+      ],
+      "--shadow-level-1": [
+        "src/app/admin/(dashboard)/dashboard.module.css",
+        "src/app/insights/[slug]/insight.module.css",
+        "src/app/work/[slug]/case-study.module.css",
+        "src/components/admin/CaseStudyEditor/CaseStudyEditor.module.css",
+        "src/components/RelatedInsightCard/RelatedInsightCard.module.css",
+        "src/components/TableOfContents/TableOfContents.module.css",
+        "src/components/work/MoreWorkGrid/MoreWorkGrid.module.css",
+        "src/components/work/ProjectCard/ProjectCard.module.css"
+      ],
+      "--shadow-level-2": [
+        "src/components/insights/InsightsListing/InsightsListing.module.css"
+      ],
+      "--space-1000": [
+        "src/app/work/[slug]/case-study.module.css"
+      ],
+      "--space-250": [
+        "src/components/about/AboutBeforeConScept/AboutBeforeConScept.module.css",
+        "src/components/EmptyState/EmptyState.module.css",
+        "src/components/home/LatestInsights/LatestInsights.module.css",
+        "src/components/PageLoading/PageLoading.module.css"
+      ],
+      "--space-500": [
+        "src/app/services/[slug]/service-detail.module.css",
+        "src/app/work/[slug]/case-study.module.css",
+        "src/components/about/AboutHero/AboutHero.module.css",
+        "src/components/BeforeAfterComparison/BeforeAfterComparison.module.css",
+        "src/components/Callout/Callout.module.css",
+        "src/components/CaseStudyPasswordGate/CaseStudyPasswordGate.module.css",
+        "src/components/EmbedWrapper/EmbedWrapper.module.css",
+        "src/components/ImpactMetrics/ImpactMetrics.module.css",
+        "src/components/insights/ArticleHero/ArticleHero.module.css",
+        "src/components/LiveComponentBlock/LiveComponentBlock.module.css",
+        "src/components/MediaFigure/MediaFigure.module.css",
+        "src/components/PageLoading/PageLoading.module.css",
+        "src/components/RelatedReadingList/RelatedReadingList.module.css",
+        "src/components/RichContent/RichContent.module.css"
+      ],
+      "--space-700": [
+        "src/components/BeforeAfterComparison/BeforeAfterComparison.module.css",
+        "src/components/EmbedWrapper/EmbedWrapper.module.css",
+        "src/components/MediaFigure/MediaFigure.module.css",
+        "src/components/RichContent/RichContent.module.css"
+      ],
+      "--space-75": [
+        "src/components/admin/RichTextEditor/RichTextEditor.module.css",
+        "src/components/RelatedReadingList/RelatedReadingList.module.css"
+      ]
+    }
+  }
+}

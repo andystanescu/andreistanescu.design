@@ -5,9 +5,9 @@ const ts = require('typescript');
 
 function load(source, dependencies = {}) {
   const js = ts.transpileModule(fs.readFileSync(source, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText;
-  const module = { exports: {} };
-  new Function('require', 'module', 'exports', js)((name) => dependencies[name] ?? require(name), module, module.exports);
-  return module.exports;
+  const loadedModule = { exports: {} };
+  new Function('require', 'module', 'exports', js)((name) => dependencies[name] ?? require(name), loadedModule, loadedModule.exports);
+  return loadedModule.exports;
 }
 const toc = load('src/lib/tableOfContents.ts');
 const { ASSESSMENT_BLOCK, assessmentEditorBody, splitAssessmentBlock, markEditorAssessmentPlacement, hasEditorAssessmentPlacement } = load('src/lib/assessmentPlacement.ts', { '@/lib/tableOfContents': toc });

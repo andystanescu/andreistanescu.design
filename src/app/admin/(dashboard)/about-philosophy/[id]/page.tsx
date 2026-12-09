@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import type { AboutItem } from "@/lib/about";
@@ -72,7 +73,7 @@ export default async function EditPhilosophyItemPage({
         </label>
 
         <div className={styles.formActions}>
-          <a href="/admin/about-philosophy" className={styles.tertiaryButton}>Cancel</a>
+          <Link href="/admin/about-philosophy" className={styles.tertiaryButton}>Cancel</Link>
           <button type="submit" className={styles.submit}>
             <span className="label-button">Save changes</span>
           </button>

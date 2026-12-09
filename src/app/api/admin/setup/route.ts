@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest } from "next/server";
 import bcrypt from "bcryptjs";
 import { hasAdminCredentials, saveAdminCredentials } from "@/lib/auth";
 import { relativeRedirect } from "@/lib/relativeRedirect";

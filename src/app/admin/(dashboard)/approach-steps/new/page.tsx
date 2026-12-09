@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ImageField } from "@/components/admin/ImageField/ImageField";
 import styles from "../../admin.module.css";
 
@@ -50,7 +51,7 @@ export default async function NewApproachStepPage({
         </label>
 
         <div className={styles.formActions}>
-          <a href="/admin/approach-steps" className={styles.tertiaryButton}>Cancel</a>
+          <Link href="/admin/approach-steps" className={styles.tertiaryButton}>Cancel</Link>
           <button type="submit" className={styles.submit}>
             <span className="label-button">Create step</span>
           </button>

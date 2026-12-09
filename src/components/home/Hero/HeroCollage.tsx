@@ -11,6 +11,8 @@ type CollageItem = {
   image: string;
 };
 
+const tileOpacities = [0.2, 0.12, 0.16, 0.08, 0.14, 0.05, 0.18, 0.1];
+
 export function HeroCollage() {
   const caseStudies: CollageItem[] = getCaseStudies()
     .slice(0, 4)
@@ -63,8 +65,8 @@ export function HeroCollage() {
           key={`${item.kind}-${item.slug}`}
           style={
             {
-              "--light-opacity": (0.3 + Math.random() * 0.1).toFixed(3),
-              "--dark-opacity": (0.25 + Math.random() * 0.1).toFixed(3),
+              "--light-opacity": tileOpacities[index % tileOpacities.length],
+              "--dark-opacity": tileOpacities[index % tileOpacities.length],
             } as CSSProperties
           }
         >

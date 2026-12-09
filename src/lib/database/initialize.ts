@@ -1,0 +1,39 @@
+import type { DatabaseSync } from "node:sqlite";
+import type { PlatformExtension } from "@/platform/extensions/contract";
+import { enabledExtensions, runExtensionMigrations } from "@/platform/extensions/contract";
+import { migrateCategoryFoundation } from "@/lib/categoryMigration";
+import { createCoreSchema } from "./migrations/0001-create-core";
+import { upgradeLegacyCore } from "./migrations/0002-upgrade-legacy";
+import { upgradeCoreContent } from "./migrations/0003-upgrade-content";
+import { createContentImportRecovery } from "./migrations/0004-content-import-recovery";
+import { ensureMigrationTable, runCoreMigration } from "./migrationRunner";
+import { seedBeforeExtensions, seedAfterExtensions } from "./starterContent";
+
+/** The initialization transaction preserves the established extension ordering. */
+export function initializeDatabase(db: DatabaseSync, extensions: readonly PlatformExtension[], hasInsights: boolean) {
+  db.exec("BEGIN IMMEDIATE;");
+  try {
+    const enabledModules = enabledExtensions(extensions);
+    ensureMigrationTable(db);
+    runCoreMigration(db, 1, "create-core-schema", createCoreSchema);
+    runExtensionMigrations(enabledModules, "preSchema", db);
+    runExtensionMigrations(enabledModules, "schema", db);
+    runCoreMigration(db, 2, "upgrade-legacy-core", upgradeLegacyCore);
+    runExtensionMigrations(enabledModules, "afterCoreSchema", db);
+    runCoreMigration(db, 3, "upgrade-core-content", upgradeCoreContent);
+    runCoreMigration(db, 4, "content-import-recovery", createContentImportRecovery);
+    seedBeforeExtensions(db, hasInsights);
+    runExtensionMigrations(enabledModules, "beforeCategories", db);
+    seedAfterExtensions(db, hasInsights);
+    migrateCategoryFoundation(db);
+    runExtensionMigrations(enabledModules, "afterCategories", db);
+    db.exec("COMMIT;");
+  } catch (error) {
+    try {
+      if (db.isTransaction) db.exec("ROLLBACK;");
+    } catch {
+      // Preserve the original initialization failure.
+    }
+    throw error;
+  }
+}
