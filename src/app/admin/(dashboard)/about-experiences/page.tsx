@@ -40,7 +40,7 @@ export default function AdminAboutExperiencesPage() {
           {experiences.map((item) => (
             <li key={item.id} className={styles.listItem}>
               <div className={styles.listItemMeta}>
-                <p className="body-default">{item.job_title} — {item.company_name}{!item.published && <span className={styles.unpublished}> — unpublished</span>}</p>
+                <p className="body-default">{item.job_title} — {item.company_name}{!item.published && <span className={styles.unpublished}> — hidden on About page</span>}</p>
                 <p className="body-small">{item.start_date} — {item.end_date || "Present"}</p>
               </div>
               <div className={styles.listItemActions}>

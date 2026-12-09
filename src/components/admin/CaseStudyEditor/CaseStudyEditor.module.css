@@ -69,6 +69,7 @@
 .cvRemove svg{width:var(--space-200);height:var(--space-200)}
 .cvField{display:flex;flex-direction:column;gap:var(--space-100);color:var(--text-primary);font:600 13px/1.4 var(--font-family-body)}
 .cvField textarea{width:100%;max-width:none;box-sizing:border-box}
+.companySelect{box-sizing:border-box;padding-block:var(--space-100);line-height:1.25}
 .cvPurposeChoices{display:flex;flex-wrap:wrap;gap:var(--space-150);margin:0;padding:0;border:0;color:var(--text-secondary)}
 .cvPurposeChoices legend{padding:0 0 var(--space-100);color:var(--text-primary);font:600 13px/1.4 var(--font-family-body)}
 .cvPurposeChoices label{display:flex;align-items:center;gap:var(--space-100);min-height:var(--space-400)}
