@@ -1,5 +1,6 @@
 import { Node as TiptapNode } from "@tiptap/core";
-import styles from "../RichTextEditor.module.css";
+import { ReactNodeViewRenderer } from "@tiptap/react";
+import { ComparisonNodeView } from "./ComparisonNodeView";
 
 export const BeforeAfterBlock = TiptapNode.create({
   name: "beforeAfter",
@@ -13,14 +14,6 @@ export const BeforeAfterBlock = TiptapNode.create({
   },
   parseHTML() { return [{ tag: "aside[data-before-after]" }]; },
   renderHTML({ HTMLAttributes }) { return ["aside", HTMLAttributes]; },
-  addNodeView() {
-    return () => {
-      const element = document.createElement("aside");
-      element.className = styles.galleryBlock;
-      element.contentEditable = "false";
-      element.textContent = "Before / after comparison";
-      return { dom: element };
-    };
-  },
+  addNodeView() { return ReactNodeViewRenderer(ComparisonNodeView); },
 });
 

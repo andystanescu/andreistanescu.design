@@ -2,12 +2,14 @@ const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const ts = require("typescript");
+const React = require("react");
+const { renderToStaticMarkup } = require("react-dom/server");
 
 function load(file, dependencies = {}) {
   const source = fs.readFileSync(file, "utf8");
-  const js = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020, esModuleInterop: true } }).outputText;
+  const js = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020, esModuleInterop: true, jsx: ts.JsxEmit.ReactJSX } }).outputText;
   const loaded = { exports: {} };
-  new Function("require", "module", "exports", js)((name) => name.endsWith(".module.css") ? {} : name === "./LiveCodeNodeView" ? { LiveCodeNodeView: () => null } : dependencies[name] ?? require(name), loaded, loaded.exports);
+  new Function("require", "module", "exports", js)((name) => name.endsWith(".module.css") ? {} : /^\.\/(LiveCode|RelatedInsight|Assessment|Gallery|Comparison)NodeView$/.test(name) ? { [name.slice(2)]: () => null } : dependencies[name] ?? require(name), loaded, loaded.exports);
   return loaded.exports;
 }
 const dir = "src/components/admin/RichTextEditor/extensions";
@@ -58,6 +60,21 @@ test("related reading retains its type and target through the public parser", ()
   assert.equal(attributes.slug.parseHTML(element(result.attrs)), "example-project");
   assert.equal(attributes.contentType.parseHTML(element(result.attrs)), "case_study");
   assert.deepEqual(splitInteractiveBlocks(result.html), [{ type: "relatedInsight", slug: "example-project", contentType: "case_study" }]);
+});
+
+test("related reading preview and public card share content without a preview link", () => {
+  const Link = ({ href, children, ...props }) => React.createElement("a", { href, ...props }, children);
+  const { RelatedInsightCardView } = load("src/components/RelatedInsightCard/RelatedInsightCardView.tsx", { "next/link": Link, "@/components/Icon/ArrowIcon": { ArrowIcon: () => null } });
+  const item = { slug: "example-project", title: "Example project", contentType: "case_study", minutes: 3, thumbnail: "/uploads/example.png" };
+  const preview = renderToStaticMarkup(React.createElement(RelatedInsightCardView, { ...item, preview: true }));
+  const published = renderToStaticMarkup(React.createElement(RelatedInsightCardView, item));
+  assert.doesNotMatch(preview, /<a\b/);
+  assert.match(published, /href="\/work\/example-project"/);
+  for (const markup of [preview, published]) {
+    assert.match(markup, /Example project/);
+    assert.match(markup, /Case study/);
+    assert.match(markup, /example\.png/);
+  }
 });
 
 test("live code preserves its runtime, display options and content", () => {

@@ -1,5 +1,6 @@
 import { Node as TiptapNode } from "@tiptap/core";
-import styles from "../RichTextEditor.module.css";
+import { ReactNodeViewRenderer } from "@tiptap/react";
+import { GalleryNodeView } from "./GalleryNodeView";
 
 export const GalleryBlock = TiptapNode.create({
   name: "imageGallery",
@@ -13,16 +14,6 @@ export const GalleryBlock = TiptapNode.create({
   },
   parseHTML() { return [{ tag: "aside[data-image-gallery]" }]; },
   renderHTML({ HTMLAttributes }) { return ["aside", HTMLAttributes]; },
-  addNodeView() {
-    return ({ node }) => {
-      const element = document.createElement("aside");
-      element.className = styles.galleryBlock;
-      element.contentEditable = "false";
-      let count = 0;
-      try { count = JSON.parse(decodeURIComponent(node.attrs.images || "")).length; } catch { /* Show malformed data as an empty gallery. */ }
-      element.textContent = `Image gallery · ${count} image${count === 1 ? "" : "s"}`;
-      return { dom: element };
-    };
-  },
+  addNodeView() { return ReactNodeViewRenderer(GalleryNodeView); },
 });
 

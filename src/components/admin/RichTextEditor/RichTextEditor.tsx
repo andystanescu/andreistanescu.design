@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { AdminIcon } from "@/components/admin/AdminIcon/AdminIcon";
 import type { ReactNode } from "react";
 import { useEditor, useEditorState, EditorContent, type Editor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
@@ -19,6 +18,7 @@ import { GalleryBlock } from "./extensions/GalleryBlock";
 import { BeforeAfterBlock } from "./extensions/BeforeAfterBlock";
 import { ResizableImage } from "./extensions/ResizableImage";
 import type { RelatedReadingOption } from "@/lib/relatedReadings";
+import { EditorBlockContext, type AssessmentPreview } from "./EditorBlockContext";
 import styles from "./RichTextEditor.module.css";
 
 const lowlight = createLowlight(common);
@@ -31,6 +31,8 @@ type RichTextEditorProps = {
   relatedReadings?: RelatedReadingOption[];
   toolbarAddon?: ReactNode;
   allowAssessment?: boolean;
+  assessmentPreview?: AssessmentPreview;
+  onEditAssessment?: () => void;
   /** Keep uploaded media local when demonstrating the editor. */
   previewOnly?: boolean;
 };
@@ -72,8 +74,8 @@ function readToolbarState(editor: Editor | null) {
     inlineCode: editor?.isActive("code") ?? false,
     callout: editor?.isActive("callout") ?? false,
     calloutVariant: (editor?.getAttributes("callout").variant as "note" | "decision" | "outcome" | "constraint" | undefined) ?? "note",
-    mediaType: editor?.isActive("image") ? "image" : editor?.isActive("imageGallery") ? "imageGallery" : editor?.isActive("beforeAfter") ? "beforeAfter" : "",
-    mediaVariant: ((editor?.isActive("image") ? editor.getAttributes("image").mediaVariant : editor?.isActive("imageGallery") ? editor.getAttributes("imageGallery").mediaVariant : editor?.isActive("beforeAfter") ? editor.getAttributes("beforeAfter").mediaVariant : "contained") as "contained" | "wide" | "bleed") || "contained",
+    mediaType: editor?.isActive("image") ? "image" : "",
+    mediaVariant: (editor?.getAttributes("image").mediaVariant as "contained" | "wide" | "bleed" | undefined) || "contained",
     blockType: (editor?.isActive("codeBlock") || editor?.isActive("code")
       ? "code"
       : editor?.isActive("paragraph", { className: "label-eyebrow" })
@@ -101,18 +103,14 @@ export function RichTextEditor({
   relatedReadings = [],
   toolbarAddon,
   allowAssessment = false,
+  assessmentPreview,
+  onEditAssessment,
   previewOnly = false,
 }: RichTextEditorProps) {
   const demoUrls = useRef<string[]>([]);
   useEffect(() => () => { demoUrls.current.forEach((url) => URL.revokeObjectURL(url)); }, []);
   const hiddenInputRef = useRef<HTMLInputElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const comparisonBeforeInputRef = useRef<HTMLInputElement>(null);
-  const comparisonAfterInputRef = useRef<HTMLInputElement>(null);
-  const galleryInputRef = useRef<HTMLInputElement>(null);
-  const comparisonInsertPosRef = useRef<number | null>(null);
-  const galleryInsertPosRef = useRef<number | null>(null);
-  const relatedInsightInsertPosRef = useRef<number | null>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
   const toolbarRef = useRef<HTMLDivElement>(null);
   const typeStyleRef = useRef<HTMLDivElement>(null);
@@ -122,16 +120,6 @@ export function RichTextEditor({
   const [toolbarCompact, setToolbarCompact] = useState(false);
   const [toolbarHidden, setToolbarHidden] = useState(false);
   const [elementControlsAnchor, setElementControlsAnchor] = useState<{ top: number; left: number; width: number } | null>(null);
-  const [comparisonOpen, setComparisonOpen] = useState(false);
-  const [comparisonAnchor, setComparisonAnchor] = useState<{ top: number; left: number; width: number } | null>(null);
-  const [comparisonBefore, setComparisonBefore] = useState<{ file: File; preview: string } | null>(null);
-  const [comparisonAfter, setComparisonAfter] = useState<{ file: File; preview: string } | null>(null);
-  const [relatedInsightOpen, setRelatedInsightOpen] = useState(false);
-  const [relatedInsightAnchor, setRelatedInsightAnchor] = useState<{ top: number; left: number; width: number } | null>(null);
-  const [relatedInsightSlug, setRelatedInsightSlug] = useState("");
-  const [galleryOpen, setGalleryOpen] = useState(false);
-  const [galleryAnchor, setGalleryAnchor] = useState<{ top: number; left: number; width: number } | null>(null);
-  const [galleryImages, setGalleryImages] = useState<Array<{ id: string; file: File; preview: string; alt: string; caption: string }>>([]);
 
   const editor = useEditor({
     immediatelyRender: false,
@@ -144,7 +132,7 @@ export function RichTextEditor({
       }),
       StyledParagraph,
       CalloutBlock,
-      RelatedInsightBlock,
+      RelatedInsightBlock.configure({ readings: relatedReadings }),
       GalleryBlock,
       BeforeAfterBlock,
       AssessmentBlock,
@@ -242,7 +230,7 @@ export function RichTextEditor({
       const wrapper = wrapperRef.current;
       if (!wrapper) return;
       const { selection } = editor.state;
-      const names = new Set(["image", "imageGallery", "beforeAfter", "callout"]);
+      const names = new Set(["image", "callout"]);
       let position: number | null = null;
       if (selection instanceof NodeSelection && names.has(selection.node.type.name)) position = selection.from;
       else for (let depth = selection.$from.depth; depth > 0; depth--) {
@@ -354,116 +342,28 @@ export function RichTextEditor({
     const res = await fetch("/api/admin/upload", { method: "POST", body: formData });
     const data = await res.json();
     if (!res.ok) {
-      window.alert(data.error ?? "Image upload failed.");
-      return null;
+      throw new Error(data.error ?? "Image upload failed.");
     }
     return typeof data.url === "string" ? data.url : null;
   };
 
-  const chooseComparisonImage = (kind: "before" | "after", file: File | undefined) => {
-    if (!file) return;
-    const image = { file, preview: URL.createObjectURL(file) };
-    if (kind === "before") setComparisonBefore((current) => { if (current) URL.revokeObjectURL(current.preview); return image; });
-    else setComparisonAfter((current) => { if (current) URL.revokeObjectURL(current.preview); return image; });
-  };
-
-  const editorAnchorAt = (position: number) => {
-    const wrapper = wrapperRef.current;
-    if (!wrapper) return null;
-    const wrapperBounds = wrapper.getBoundingClientRect();
-    const editorBounds = editor.view.dom.getBoundingClientRect();
-    const caret = editor.view.coordsAtPos(position);
-    return { top: caret.bottom - wrapperBounds.top + 8, left: editorBounds.left - wrapperBounds.left, width: editorBounds.width };
-  };
-
-  const openComparisonAtSelection = () => {
-    const position = editor.state.selection.from;
-    comparisonInsertPosRef.current = position;
-    setComparisonAnchor(editorAnchorAt(position));
-    setComparisonOpen(true);
+  const insertMediaBlock = (type: "imageGallery" | "beforeAfter") => {
+    const { $to, to } = editor.state.selection;
+    const position = $to.depth ? $to.after(1) : to;
+    const attrs = type === "imageGallery"
+      ? { images: encodeURIComponent(JSON.stringify([])), mediaVariant: "wide" }
+      : { comparison: encodeURIComponent(JSON.stringify({ before: { src: "", alt: "Before" }, after: { src: "", alt: "After" } })), mediaVariant: "wide" };
+    editor.chain().insertContentAt(position, { type, attrs }).focus().run();
     setInsertMenuOpen(false);
   };
 
-  const closeComparison = () => {
-    if (comparisonBefore) URL.revokeObjectURL(comparisonBefore.preview);
-    if (comparisonAfter) URL.revokeObjectURL(comparisonAfter.preview);
-    setComparisonBefore(null);
-    setComparisonAfter(null);
-    setComparisonOpen(false);
-    setComparisonAnchor(null);
-    comparisonInsertPosRef.current = null;
-  };
-
-  const handleComparisonInsert = async () => {
-    if (!comparisonBefore || !comparisonAfter) return;
-    const beforeUrl = await uploadImage(comparisonBefore.file);
-    const afterUrl = await uploadImage(comparisonAfter.file);
-    if (!beforeUrl || !afterUrl) return;
-
-    const position = comparisonInsertPosRef.current ?? editor.state.selection.from;
-    editor.chain().insertContentAt(position, {
-      type: "beforeAfter",
-      attrs: { comparison: encodeURIComponent(JSON.stringify({ before: { src: beforeUrl, alt: "Before" }, after: { src: afterUrl, alt: "After" } })), mediaVariant: "wide" },
-    }).focus().run();
-    closeComparison();
-  };
-
-  const openRelatedReadingAtSelection = () => {
-    const position = editor.state.selection.from;
-    relatedInsightInsertPosRef.current = position;
-    setRelatedInsightAnchor(editorAnchorAt(position));
-    setRelatedInsightSlug(relatedReadings[0] ? `${relatedReadings[0].contentType}:${relatedReadings[0].slug}` : "");
-    setRelatedInsightOpen(true);
-    setInsertMenuOpen(false);
-  };
-
-  const closeRelatedReading = () => {
-    setRelatedInsightOpen(false);
-    setRelatedInsightAnchor(null);
-    setRelatedInsightSlug("");
-    relatedInsightInsertPosRef.current = null;
-  };
-
-  const handleRelatedInsightInsert = () => {
-    const reading = relatedReadings.find((item) => `${item.contentType}:${item.slug}` === relatedInsightSlug);
+  const insertRelatedReading = () => {
+    const reading = relatedReadings[0];
     if (!reading) return;
-    const position = relatedInsightInsertPosRef.current ?? editor.state.selection.from;
+    const { $to, to } = editor.state.selection;
+    const position = $to.depth ? $to.after(1) : to;
     editor.chain().insertContentAt(position, { type: "relatedInsight", attrs: { slug: reading.slug, title: reading.title, contentType: reading.contentType } }).focus().run();
-    closeRelatedReading();
-  };
-
-  const addGalleryImage = (file: File | undefined) => {
-    if (!file) return;
-    setGalleryImages((images) => [...images, { id: crypto.randomUUID(), file, preview: URL.createObjectURL(file), alt: "", caption: "" }]);
-  };
-
-  const openGalleryAtSelection = () => {
-    const position = editor.state.selection.from;
-    galleryInsertPosRef.current = position;
-    setGalleryAnchor(editorAnchorAt(position));
-    setGalleryOpen(true);
     setInsertMenuOpen(false);
-  };
-
-  const closeGallery = () => {
-    galleryImages.forEach((image) => URL.revokeObjectURL(image.preview));
-    setGalleryImages([]);
-    setGalleryOpen(false);
-    setGalleryAnchor(null);
-    galleryInsertPosRef.current = null;
-  };
-
-  const handleGalleryInsert = async () => {
-    if (!galleryImages.length) return;
-    const uploaded: Array<{ src: string; alt?: string; caption?: string }> = [];
-    for (const image of galleryImages) {
-      const src = await uploadImage(image.file);
-      if (!src) return;
-      uploaded.push({ src, alt: image.alt.trim() || undefined, caption: image.caption.trim() || undefined });
-    }
-    const position = galleryInsertPosRef.current ?? editor.state.selection.from;
-    editor.chain().insertContentAt(position, { type: "imageGallery", attrs: { images: encodeURIComponent(JSON.stringify(uploaded)) } }).focus().run();
-    closeGallery();
   };
 
   const handleLink = () => {
@@ -640,14 +540,14 @@ export function RichTextEditor({
         <button
           type="button"
           className={`${styles.toolbarButton} ${styles.overflowable}`}
-          onClick={openComparisonAtSelection}
+          onClick={() => insertMediaBlock("beforeAfter")}
           aria-label="Insert before and after comparison"
         >
           <ToolbarIcon name="compare" /><span>Comparison</span>
         </button>
-        <button type="button" className={`${styles.toolbarButton} ${styles.overflowable}`} onClick={openGalleryAtSelection} aria-label="Insert image gallery"><ToolbarIcon name="gallery" /><span>Gallery</span></button>
+        <button type="button" className={`${styles.toolbarButton} ${styles.overflowable}`} onClick={() => insertMediaBlock("imageGallery")} aria-label="Insert image gallery"><ToolbarIcon name="gallery" /><span>Gallery</span></button>
         <button type="button" className={`${styles.toolbarButton} ${styles.overflowable}`} onClick={insertCallout} aria-label="Insert callout"><ToolbarIcon name="callout" /><span>Callout</span></button>
-        {relatedReadings.length > 0 && <button type="button" className={`${styles.toolbarButton} ${styles.overflowable}`} onClick={openRelatedReadingAtSelection} aria-label="Insert related reading"><ToolbarIcon name="related-reading" /><span>Related</span></button>}
+        {relatedReadings.length > 0 && <button type="button" className={`${styles.toolbarButton} ${styles.overflowable}`} onClick={insertRelatedReading} aria-label="Insert related reading"><ToolbarIcon name="related-reading" /><span>Related</span></button>}
         {allowAssessment && <button type="button" className={`${styles.toolbarButton} ${styles.overflowable}`} onClick={showOrInsertAssessment} aria-label={state.hasAssessment ? "Go to assessment" : "Insert assessment"}><ToolbarIcon name="assessment" /><span>Assessment</span></button>}
         <button
           type="button"
@@ -671,10 +571,10 @@ export function RichTextEditor({
           </button>
         )}
         {toolbarOverflowed && insertMenuOpen && <div className={styles.insertMenu} role="menu">
-          <button type="button" role="menuitem" onClick={openComparisonAtSelection}>Comparison</button>
-          <button type="button" role="menuitem" onClick={openGalleryAtSelection}>Gallery</button>
+          <button type="button" role="menuitem" onClick={() => insertMediaBlock("beforeAfter")}>Comparison</button>
+          <button type="button" role="menuitem" onClick={() => insertMediaBlock("imageGallery")}>Gallery</button>
           <button type="button" role="menuitem" onClick={insertCallout}>Callout</button>
-          {relatedReadings.length > 0 && <button type="button" role="menuitem" onClick={openRelatedReadingAtSelection}>Related reading</button>}
+          {relatedReadings.length > 0 && <button type="button" role="menuitem" onClick={insertRelatedReading}>Related reading</button>}
           {allowAssessment && <button type="button" role="menuitem" onClick={showOrInsertAssessment}>{state.hasAssessment ? "Go to assessment" : "Insert assessment"}</button>}
           <button type="button" role="menuitem" onClick={() => { setInsertMenuOpen(false); editor.chain().focus().setHorizontalRule().run(); }}>Separator</button>
         </div>}
@@ -711,104 +611,8 @@ export function RichTextEditor({
           </select>
         </label>}
       </div>}
-      {comparisonOpen && (
-        <div className={`${styles.comparisonWidget} ${styles.inlineWidget}`} style={comparisonAnchor ?? undefined} role="dialog" aria-label="Create before and after comparison">
-          <div className={styles.comparisonWidgetHeader}>
-            <div>
-              <p className={styles.comparisonWidgetEyebrow}>COMPARISON</p>
-              <p className={styles.comparisonWidgetTitle}>Add a before and after frame</p>
-            </div>
-            <button type="button" className={styles.comparisonClose} onClick={closeComparison} aria-label="Close comparison setup"><AdminIcon name="action-close" /></button>
-          </div>
-          <p className={styles.comparisonWidgetHint}>Upload each image into its named position so the slider uses the correct order.</p>
-          <div className={styles.comparisonSlots}>
-            {(["before", "after"] as const).map((kind) => {
-              const selected = kind === "before" ? comparisonBefore : comparisonAfter;
-              return (
-                <div className={styles.comparisonSlot} key={kind}>
-                  <p className={styles.comparisonSlotLabel}>{kind === "before" ? "Before image" : "After image"}</p>
-                  <button type="button" className={styles.comparisonUpload} onClick={() => (kind === "before" ? comparisonBeforeInputRef : comparisonAfterInputRef).current?.click()}>
-                    {/* Local previews use temporary blob URLs, which the Next.js image optimizer cannot process. */}
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    {selected ? <img src={selected.preview} alt={`${kind} preview`} /> : <span>Choose image</span>}
-                  </button>
-                  <input
-                    ref={kind === "before" ? comparisonBeforeInputRef : comparisonAfterInputRef}
-                    type="file"
-                    accept="image/*"
-                    hidden
-                    onChange={(event) => {
-                      chooseComparisonImage(kind, event.target.files?.[0]);
-                      event.target.value = "";
-                    }}
-                  />
-                  <span className={styles.comparisonSlotAction}>{selected ? "Replace image" : "Upload image"}</span>
-                </div>
-              );
-            })}
-          </div>
-          <div className={styles.comparisonWidgetActions}>
-            <button type="button" className={styles.comparisonCancel} onClick={closeComparison}>Cancel</button>
-            <button type="button" className={styles.comparisonInsert} disabled={!comparisonBefore || !comparisonAfter} onClick={() => void handleComparisonInsert()}>Insert comparison</button>
-          </div>
-        </div>
-      )}
-      {galleryOpen && (
-        <div
-          className={`${styles.comparisonWidget} ${styles.inlineWidget}`}
-          style={galleryAnchor ?? undefined}
-          role="dialog"
-          aria-label="Create image gallery"
-        >
-          <div className={styles.comparisonWidgetHeader}>
-            <div><p className={styles.comparisonWidgetEyebrow}>GALLERY</p><p className={styles.comparisonWidgetTitle}>Add images one at a time</p></div>
-            <button type="button" className={styles.comparisonClose} onClick={closeGallery} aria-label="Close gallery setup"><AdminIcon name="action-close" /></button>
-          </div>
-          <p className={styles.comparisonWidgetHint}>Add as many images as needed. Their original aspect ratios will be preserved.</p>
-          <div className={styles.galleryComposerList}>
-            {galleryImages.map((image, index) => <div className={styles.galleryComposerItem} key={image.id}>
-              {/* Local previews use temporary blob URLs. */}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={image.preview} alt="" />
-              <div>
-                <input type="text" value={image.alt} placeholder="Alternative text" aria-label={`Alternative text for image ${index + 1}`} onChange={(event) => setGalleryImages((items) => items.map((item) => item.id === image.id ? { ...item, alt: event.target.value } : item))} />
-                <input type="text" value={image.caption} placeholder="Optional lightbox caption" aria-label={`Caption for image ${index + 1}`} onChange={(event) => setGalleryImages((items) => items.map((item) => item.id === image.id ? { ...item, caption: event.target.value } : item))} />
-              </div>
-              <button type="button" onClick={() => { URL.revokeObjectURL(image.preview); setGalleryImages((items) => items.filter((item) => item.id !== image.id)); }} aria-label={`Remove image ${index + 1}`}><AdminIcon name="action-close" /></button>
-            </div>)}
-          </div>
-          <button type="button" className={styles.galleryAddButton} onClick={() => galleryInputRef.current?.click()}>+ Add image</button>
-          <input ref={galleryInputRef} type="file" accept="image/*" hidden onChange={(event) => { addGalleryImage(event.target.files?.[0]); event.target.value = ""; }} />
-          <div className={styles.comparisonWidgetActions}><button type="button" className={styles.comparisonCancel} onClick={closeGallery}>Cancel</button><button type="button" className={styles.comparisonInsert} disabled={!galleryImages.length} onClick={() => void handleGalleryInsert()}>Insert gallery</button></div>
-        </div>
-      )}
-      {relatedInsightOpen && (
-        <div
-          className={`${styles.comparisonWidget} ${styles.inlineWidget}`}
-          style={relatedInsightAnchor ?? undefined}
-          role="dialog"
-          aria-label="Insert related reading"
-          onPointerDown={(event) => event.stopPropagation()}
-          onMouseDown={(event) => event.stopPropagation()}
-        >
-          <div className={styles.comparisonWidgetHeader}><div><p className={styles.comparisonWidgetEyebrow}>RELATED READING</p><p className={styles.comparisonWidgetTitle}>Link an article or case study to this section</p></div><button type="button" className={styles.comparisonClose} onClick={closeRelatedReading} aria-label="Close related reading picker"><AdminIcon name="action-close" /></button></div>
-          <p className={styles.comparisonWidgetHint}>The card will stay synchronized with the selected content&apos;s title, thumbnail, and reading time.</p>
-          <select
-            className={styles.relatedInsightSelect}
-            value={relatedInsightSlug}
-            onInput={(event) => setRelatedInsightSlug(event.currentTarget.value)}
-            onChange={(event) => setRelatedInsightSlug(event.currentTarget.value)}
-            aria-label="Related reading"
-          >
-            <option value="">Select related reading</option>
-            <optgroup label="Articles">{relatedReadings.filter((item) => item.contentType === "article").map((item) => <option key={`article-${item.slug}`} value={`article:${item.slug}`}>{item.title}</option>)}</optgroup>
-            <optgroup label="Case studies">{relatedReadings.filter((item) => item.contentType === "case_study").map((item) => <option key={`case-study-${item.slug}`} value={`case_study:${item.slug}`}>{item.title}</option>)}</optgroup>
-          </select>
-          <div className={styles.comparisonWidgetActions}><button type="button" className={styles.comparisonCancel} onClick={closeRelatedReading}>Cancel</button><button type="button" className={styles.comparisonInsert} disabled={!relatedInsightSlug} onClick={handleRelatedInsightInsert}>Insert related reading</button></div>
-        </div>
-      )}
       <div onMouseDownCapture={() => setTypeStyleOpen(false)}>
-        <EditorContent editor={editor} />
+        <EditorBlockContext.Provider value={{ uploadImage, assessment: assessmentPreview, editAssessment: onEditAssessment }}><EditorContent editor={editor} /></EditorBlockContext.Provider>
       </div>
       <input
         ref={(element) => {

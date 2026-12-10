@@ -625,7 +625,23 @@
   max-width: 100%;
   line-height: 0;
 }
-.relatedInsightBlock{display:flex;align-items:center;min-height:72px;margin-block:var(--space-200);padding:var(--space-300);border:1px solid var(--accent-foundation);border-radius:var(--radius-md);background:color-mix(in srgb,var(--text-accent) 8%,var(--bg-surface));color:var(--text-primary);font:600 14px/1.4 var(--font-family-body)}.relatedInsightSelect{width:100%;min-height:44px;padding:var(--space-100) var(--space-150);border:1px solid var(--border-field);border-radius:var(--radius-md);background:var(--bg-field);color:var(--text-primary);font:14px/1.4 var(--font-family-body)}
+.relatedReadingFrame{margin-block:var(--space-300);overflow:hidden;border:1px solid var(--border-field);border-radius:var(--radius-md);background:var(--bg-surface)}
+.editorBlockFrame{margin-block:var(--space-300);overflow:hidden;border:1px solid var(--border-field);border-radius:var(--radius-md);background:var(--bg-surface)}
+.editorBlockFrame > figure,.editorBlockFrame > details:first-child{margin:0;border:0;border-radius:0}
+.editorBlockEmpty{padding:var(--space-300);color:var(--text-secondary);font:14px/1.5 var(--font-family-body)}
+.editorBlockSettings{display:grid;gap:var(--space-200);padding:0 var(--space-200) var(--space-200)}
+.editorBlockActions{display:flex;padding:var(--space-200);border-top:1px solid var(--border-default)}
+.editorBlockActions button{min-height:44px;padding-inline:var(--space-200);border:1px solid var(--border-field);border-radius:var(--radius-md);color:var(--text-primary)}
+.editorBlockSettings .comparisonSlot{position:relative;cursor:pointer}
+.editorBlockSettings .comparisonSlot input[type="file"]{position:absolute;width:1px;height:1px;opacity:0}
+.editorBlockSettings .comparisonSlot:focus-within .comparisonUpload{outline:2px solid var(--border-focus);outline-offset:2px}
+.relatedReadingFrame > div:first-child{border:0;border-radius:0}
+.content:global(.ProseMirror) .relatedReadingFrame h3{font:600 24px/1.2 var(--font-family-heading)}
+.relatedReadingUnavailable{padding:var(--space-300);color:var(--text-secondary);font:14px/1.5 var(--font-family-body)}
+.relatedReadingSettings{padding:0 var(--space-200) var(--space-200)}
+.relatedReadingSettings .runtimeControl{display:flex;flex-wrap:wrap;gap:var(--space-100);padding:0}
+.relatedReadingSettings .relatedInsightSelect{width:min(100%,640px);min-height:44px;font-size:14px}
+@media(max-width:640px){.content:global(.ProseMirror) .relatedReadingFrame h3{font-size:18px}}
 .galleryBlock{display:flex;align-items:center;min-height:96px;margin-block:var(--space-200);padding:var(--space-300);border:1px solid var(--accent-foundation);border-radius:var(--radius-md);background:color-mix(in srgb,var(--text-accent) 8%,var(--bg-surface));color:var(--text-primary);font:600 14px/1.4 var(--font-family-body)}
 .galleryComposerList{display:flex;max-height:360px;flex-direction:column;gap:var(--space-150);overflow-y:auto}
 .galleryComposerItem{display:grid;grid-template-columns:96px minmax(0,1fr) 40px;align-items:center;gap:var(--space-200);padding:var(--space-150);border:1px solid var(--border-default);border-radius:var(--radius-md);background:var(--bg-subtle)}
