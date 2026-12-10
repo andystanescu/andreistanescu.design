@@ -2,7 +2,6 @@ import { DatabaseSync } from "node:sqlite";
 import { existsSync, mkdirSync } from "fs";
 import { tmpdir } from "os";
 import { join } from "path";
-import { insightsAvailable } from "./features";
 import { installedExtensions } from "@/platform/extensions/installed";
 import { initializeDatabase } from "./database/initialize";
 import { recoverContentImports } from "./contentImportTransaction";
@@ -32,7 +31,7 @@ globalForDb.__conscept_db = db;
 // Allow concurrent application workers to finish SQLite initialization.
 db.exec("PRAGMA busy_timeout = 30000;");
 
-initializeDatabase(db, installedExtensions, insightsAvailable());
+initializeDatabase(db, installedExtensions);
 // Build-time databases are disposable and must never decide the fate of files
 // belonging to the persistent runtime database.
 if (!isProductionBuild) recoverContentImports(db, getUploadsDir());

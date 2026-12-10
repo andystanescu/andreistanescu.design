@@ -6,13 +6,17 @@ import { FooterEditor } from "@/components/admin/FooterEditor/FooterEditor";
 import { getSettings } from "@/lib/settings";
 import { getServiceItems } from "@/lib/serviceItems";
 import styles from "../admin.module.css";
-import { insightsAvailable, servicesAvailable } from "@/lib/features";
+import { insightsAvailable } from "@/lib/features";
+import { db } from "@/lib/db";
+import { installedExtensions } from "@/platform/extensions/installed";
+import { extensionPageAvailable } from "@/platform/extensions/navigation";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminPagesPage({ searchParams }: { searchParams: Promise<{ saved?: string }> }) {
   const query = await searchParams;
   const settings = getSettings();
+  const servicesEnabled = extensionPageAvailable(db, installedExtensions, "services");
   const pages = getGenericPages();
   const navPages = getMainNavPages().filter((page) => page.visible && page.slug !== "approach");
   const otherPages = pages.filter((page) => !page.show_in_nav);
@@ -57,7 +61,7 @@ export default async function AdminPagesPage({ searchParams }: { searchParams: P
         </section>}
       </div>
       {query.saved === "footer" && <p role="status" className="body-small">Footer settings saved.</p>}
-      <FooterEditor initial={{ message: settings.footer_message, services: servicesAvailable() && settings.footer_show_services === "1", navigation: settings.footer_show_navigation === "1", contact: settings.footer_show_contact === "1", label: settings.footer_contact_label, copyright: settings.footer_copyright, contactTitle: settings.footer_contact_title, contactMessage: settings.footer_contact_message }} logoIdentity={settings.logo_identity} logoImage={settings.logo_image} services={getServiceItems().map((item) => item.title)} servicesEnabled={servicesAvailable()} insightsEnabled={insightsAvailable()} navigation={getNavLinks().map((item) => item.label)} legal={[...(getPublishedPage("privacy") ? ["Privacy"] : []), ...(getPublishedPage("terms") ? ["Terms"] : [])]} />
+      <FooterEditor initial={{ message: settings.footer_message, services: servicesEnabled && settings.footer_show_services === "1", navigation: settings.footer_show_navigation === "1", contact: settings.footer_show_contact === "1", label: settings.footer_contact_label, copyright: settings.footer_copyright, contactTitle: settings.footer_contact_title, contactMessage: settings.footer_contact_message }} logoIdentity={settings.logo_identity} logoImage={settings.logo_image} services={servicesEnabled ? getServiceItems().map((item) => item.title) : []} servicesEnabled={servicesEnabled} insightsEnabled={insightsAvailable()} navigation={getNavLinks().map((item) => item.label)} legal={[...(getPublishedPage("privacy") ? ["Privacy"] : []), ...(getPublishedPage("terms") ? ["Terms"] : [])]} />
     </>
   );
 }

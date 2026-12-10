@@ -27,24 +27,24 @@ const { initializeDatabase } = load("src/lib/database/initialize.ts");
 
 test("fresh initialization records core migrations and remains repeatable", () => {
   const db = new DatabaseSync(":memory:");
-  initializeDatabase(db, [], false);
-  assert.deepEqual(db.prepare("SELECT version FROM core_schema_migrations ORDER BY version").all().map((row) => row.version), [1, 2, 3, 4]);
+  initializeDatabase(db, []);
+  assert.deepEqual(db.prepare("SELECT version FROM core_schema_migrations ORDER BY version").all().map((row) => row.version), [1, 2, 3, 4, 5]);
   db.prepare("UPDATE homepage_sections SET headline = ? WHERE key = 'hero'").run("My saved headline");
-  initializeDatabase(db, [], false);
+  initializeDatabase(db, []);
   assert.equal(db.prepare("SELECT headline FROM homepage_sections WHERE key = 'hero'").get().headline, "My saved headline");
-  assert.equal(db.prepare("SELECT COUNT(*) AS count FROM core_schema_migrations").get().count, 4);
+  assert.equal(db.prepare("SELECT COUNT(*) AS count FROM core_schema_migrations").get().count, 5);
   db.close();
 });
 
 test("existing unversioned database upgrades without replacing saved content", () => {
   const db = new DatabaseSync(":memory:");
-  initializeDatabase(db, [], false);
+  initializeDatabase(db, []);
   db.prepare("UPDATE case_studies SET title = ? WHERE id = 1").run("Existing project");
   db.exec("DROP TABLE core_schema_migrations; ALTER TABLE case_studies DROP COLUMN company_name;");
-  initializeDatabase(db, [], false);
+  initializeDatabase(db, []);
   assert.equal(db.prepare("SELECT title FROM case_studies WHERE id = 1").get().title, "Existing project");
   assert.ok(db.prepare("PRAGMA table_info(case_studies)").all().some((column) => column.name === "company_name"));
-  assert.equal(db.prepare("SELECT COUNT(*) AS count FROM core_schema_migrations").get().count, 4);
+  assert.equal(db.prepare("SELECT COUNT(*) AS count FROM core_schema_migrations").get().count, 5);
   db.close();
 });
 
@@ -52,12 +52,12 @@ test("extension hooks run in order even when an extension is enabled later", () 
   const db = new DatabaseSync(":memory:");
   const calls = [];
   let enabled = false;
-  const extension = { id: "example", contractVersion: 1, isEnabled: () => enabled, migrations: Object.fromEntries(["preSchema", "schema", "afterCoreSchema", "beforeCategories", "afterCategories"].map((stage) => [stage, () => calls.push(stage)])) };
-  initializeDatabase(db, [extension], false);
+  const extension = { id: "example", contractVersion: 1, isEnabled: () => enabled, migrations: Object.fromEntries(["preSchema", "schema", "afterCoreSchema", "beforeCategories", "afterStarterContent", "afterCategories"].map((stage) => [stage, () => calls.push(stage)])) };
+  initializeDatabase(db, [extension]);
   assert.deepEqual(calls, []);
   enabled = true;
-  initializeDatabase(db, [extension], false);
-  assert.deepEqual(calls, ["preSchema", "schema", "afterCoreSchema", "beforeCategories", "afterCategories"]);
+  initializeDatabase(db, [extension]);
+  assert.deepEqual(calls, ["preSchema", "schema", "afterCoreSchema", "beforeCategories", "afterStarterContent", "afterCategories"]);
   db.close();
 });
 
@@ -71,16 +71,16 @@ test("real Services and Insights initialize together and after a core-only start
   try {
     process.env.SERVICES_ADDON_ENABLED = "false";
     process.env.INSIGHTS_ADDON_ENABLED = "false";
-    initializeDatabase(db, extensions, false);
+    initializeDatabase(db, extensions);
     db.prepare("UPDATE homepage_sections SET headline = ? WHERE key = 'hero'").run("Saved before installing extensions");
     process.env.SERVICES_ADDON_ENABLED = "true";
     process.env.INSIGHTS_ADDON_ENABLED = "true";
-    initializeDatabase(db, extensions, true);
+    initializeDatabase(db, extensions);
     assert.ok(db.prepare("SELECT name FROM sqlite_master WHERE name = 'service_items'").get());
     assert.ok(db.prepare("SELECT name FROM sqlite_master WHERE name = 'insights'").get());
     assert.equal(db.prepare("SELECT headline FROM homepage_sections WHERE key = 'hero'").get().headline, "Saved before installing extensions");
-    initializeDatabase(db, extensions, true);
-    assert.equal(db.prepare("SELECT COUNT(*) AS count FROM core_schema_migrations").get().count, 4);
+    initializeDatabase(db, extensions);
+    assert.equal(db.prepare("SELECT COUNT(*) AS count FROM core_schema_migrations").get().count, 5);
   } finally {
     if (previousServices === undefined) delete process.env.SERVICES_ADDON_ENABLED; else process.env.SERVICES_ADDON_ENABLED = previousServices;
     if (previousInsights === undefined) delete process.env.INSIGHTS_ADDON_ENABLED; else process.env.INSIGHTS_ADDON_ENABLED = previousInsights;
@@ -88,12 +88,73 @@ test("real Services and Insights initialize together and after a core-only start
   }
 });
 
+test("database initialization supports all registered extension combinations", () => {
+  const { servicesExtension } = load("src/modules/services/extension.ts");
+  const { insightsExtension } = load("src/modules/insights/extension.ts");
+  const services = { ...servicesExtension, isEnabled: () => true };
+  const insights = { ...insightsExtension, isEnabled: () => true };
+  for (const [extensions, hasServices, hasInsights] of [
+    [[], false, false], [[services], true, false], [[insights], false, true], [[services, insights], true, true],
+  ]) {
+    const db = new DatabaseSync(":memory:");
+    try {
+      initializeDatabase(db, extensions);
+      const tableExists = (name) => Boolean(db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?").get(name));
+      assert.equal(tableExists("service_items"), hasServices);
+      assert.equal(tableExists("insights"), hasInsights);
+      if (hasInsights) {
+        assert.equal(db.prepare("SELECT COUNT(*) AS n FROM insights WHERE slug = ?").get("foundations-over-components").n, 1);
+        db.prepare("UPDATE insights SET body = ? WHERE slug = ?").run("Edited by the owner", "foundations-over-components");
+        initializeDatabase(db, extensions);
+        assert.equal(db.prepare("SELECT body FROM insights WHERE slug = ?").get("foundations-over-components").body, "Edited by the owner");
+      }
+    } finally { db.close(); }
+  }
+});
+
+test("extension navigation preserves saved order and hides unavailable owners", () => {
+  const { servicesExtension } = load("src/modules/services/extension.ts");
+  const { extensionPageAvailable, extensionFooterSections } = load("src/platform/extensions/navigation.ts");
+  let enabled = true;
+  const services = { ...servicesExtension, isEnabled: () => enabled };
+  const db = new DatabaseSync(":memory:");
+  try {
+    initializeDatabase(db, [services]);
+    db.prepare("UPDATE pages SET position = ?, show_in_nav = ?, nav_label = ? WHERE slug = ?").run(17, 1, "What I do", "services");
+    const before = db.prepare("SELECT position, show_in_nav, nav_label FROM pages WHERE slug = ?").get("services");
+    assert.equal(extensionPageAvailable(db, [services], "services"), true);
+    assert.equal(extensionPageAvailable(db, [], "services"), false);
+    assert.equal(extensionPageAvailable(db, [], "work"), true);
+    assert.equal(extensionFooterSections(db, [services], { footer_show_services: "1" }).length, 1);
+    assert.equal(extensionFooterSections(db, [], { footer_show_services: "1" }).length, 0);
+    assert.equal(extensionFooterSections(db, [services], { footer_show_services: "0" }).length, 0);
+    enabled = false;
+    assert.equal(extensionPageAvailable(db, [services], "services"), false);
+    assert.equal(extensionFooterSections(db, [services], { footer_show_services: "1" }).length, 0);
+    initializeDatabase(db, []);
+    enabled = true;
+    initializeDatabase(db, [services]);
+    assert.deepEqual(db.prepare("SELECT position, show_in_nav, nav_label FROM pages WHERE slug = ?").get("services"), before);
+    assert.equal(extensionPageAvailable(db, [services], "services"), true);
+  } finally { db.close(); }
+});
+
+test("page ownership rejects competing extensions without changing the saved owner", () => {
+  const { registerExtensionPages } = load("src/platform/extensions/navigation.ts");
+  const db = new DatabaseSync(":memory:");
+  try {
+    initializeDatabase(db, []);
+    assert.throws(() => registerExtensionPages(db, [{ id: "another", contractVersion: 1, isEnabled: () => true, navigation: { pageSlugs: ["services"] } }]), /already owned/);
+    assert.equal(db.prepare("SELECT extension_id FROM extension_page_owners WHERE slug = ?").get("services").extension_id, "services");
+  } finally { db.close(); }
+});
+
 test("failed initialization rolls back schema and migration markers", () => {
   const db = new DatabaseSync(":memory:");
   const extension = { id: "broken", contractVersion: 1, isEnabled: () => true, migrations: { afterCoreSchema: () => { throw new Error("failed extension"); } } };
-  assert.throws(() => initializeDatabase(db, [extension], false), /failed extension/);
+  assert.throws(() => initializeDatabase(db, [extension]), /failed extension/);
   assert.equal(db.prepare("SELECT COUNT(*) AS count FROM sqlite_master WHERE type='table' AND name='core_schema_migrations'").get().count, 0);
-  initializeDatabase(db, [], false);
-  assert.equal(db.prepare("SELECT COUNT(*) AS count FROM core_schema_migrations").get().count, 4);
+  initializeDatabase(db, []);
+  assert.equal(db.prepare("SELECT COUNT(*) AS count FROM core_schema_migrations").get().count, 5);
   db.close();
 });

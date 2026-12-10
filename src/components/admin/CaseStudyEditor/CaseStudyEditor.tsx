@@ -10,7 +10,7 @@ import type { CaseStudy, CaseStudyMetric } from "@/data/caseStudies";
 import type { CaseStudyAssessment, AssessmentActivityCategory, AssessmentActivity } from "@/data/caseStudyAssessment";
 import { assessmentCriteriaList, getAssessmentActivityCategories, getPrimaryComplexityDrivers } from "@/data/caseStudyAssessment";
 import styles from "./CaseStudyEditor.module.css";
-import filterStyles from "@/components/insights/InsightsListing/InsightsListing.module.css";
+import { FilterPill } from "@/components/FilterPill/FilterPill";
 import adminStyles from "@/app/admin/(dashboard)/admin.module.css";
 import { dateInputValue } from "@/lib/dateUtils";
 import { MetadataFields } from "@/components/admin/MetadataFields/MetadataFields";
@@ -211,7 +211,7 @@ export function CaseStudyEditor({ study, metrics, assessment, categories, select
                     <AdminIcon name="action-delete" />
                   </button>
                   <div className={styles.editableEngagementFields}>
-                    <div className={styles.activityStatusOptions} role="group" aria-label={`Status for ${activity.title || "engagement"}`}>{([ ["completed", "Completed"], ["not_completed", "Incomplete"], ["not_started", "Not started"] ] as const).map(([value, label]) => <button type="button" key={value} className={activity.status === value ? filterStyles.filterActive : filterStyles.filter} data-status={value} aria-pressed={activity.status === value} onClick={() => updateEngagement(category.id, activity.id, { status: value })}>{label}</button>)}</div>
+                    <div className={styles.activityStatusOptions} role="group" aria-label={`Status for ${activity.title || "engagement"}`}>{([ ["completed", "Completed"], ["not_completed", "Incomplete"], ["not_started", "Not started"] ] as const).map(([value, label]) => <FilterPill key={value} selected={activity.status === value} data-status={value} onClick={() => updateEngagement(category.id, activity.id, { status: value })}>{label}</FilterPill>)}</div>
                     <div className={styles.inlineEngagementField}>
                       {activeEngagementEdit === `${activity.id}:title`
                         ? <input autoFocus aria-label="Engagement title" value={activity.title} onChange={(event) => updateEngagement(category.id, activity.id, { title: event.target.value })} onBlur={(event) => void saveEngagementOnBlur(category.id, activity.id, "title", event.currentTarget.value)} onKeyDown={(event) => { if (event.key === "Enter") event.currentTarget.blur(); if (event.key === "Escape") setActiveEngagementEdit(null); }} placeholder="Engagement title" className={`${adminStyles.input} ${styles.inlineEngagementInput}`} />

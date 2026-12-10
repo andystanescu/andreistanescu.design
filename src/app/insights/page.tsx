@@ -8,6 +8,7 @@ import { pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import { InsightsListing } from "@/components/insights/InsightsListing/InsightsListing";
 import { EmptyState } from "@/components/EmptyState/EmptyState";
+import { PageHero } from "@/components/PageHero/PageHero";
 import styles from "./insights.module.css";
 
 export const dynamic = "force-dynamic";
@@ -48,16 +49,10 @@ export default function InsightsPage() {
     <>
       <Nav />
       <main className={styles.main}>
-        <section className={`container ${styles.hero}`}>
-          <p className="label-eyebrow" style={{ color: "var(--text-accent)" }}>{page.eyebrow}</p>
-          <h1 className="display-small">{page.title}</h1>
-          <div className={styles.heroDescription}><RichContent html={page.body} /></div>
-        </section>
-
         {insights.length === 0 ? (
-          <div className={`container ${styles.empty}`}><EmptyState eyebrow="Articles" title="No articles published yet" description="New writing will appear here as soon as it is published." /></div>
+          <><PageHero variant="index" eyebrow={page.eyebrow} title={page.title} standfirst={<RichContent html={page.body} />} /><div className={`container ${styles.empty}`}><EmptyState eyebrow="Articles" title="No articles published yet" description="New writing will appear here as soon as it is published." /></div></>
         ) : (
-          <div className="container"><InsightsListing insights={plainInsights} /></div>
+          <InsightsListing insights={plainInsights} eyebrow={page.eyebrow} title={page.title} standfirst={<RichContent html={page.body} />} />
         )}
       </main>
       <Footer />

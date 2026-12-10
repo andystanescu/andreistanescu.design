@@ -6,11 +6,13 @@ import { createCoreSchema } from "./migrations/0001-create-core";
 import { upgradeLegacyCore } from "./migrations/0002-upgrade-legacy";
 import { upgradeCoreContent } from "./migrations/0003-upgrade-content";
 import { createContentImportRecovery } from "./migrations/0004-content-import-recovery";
+import { createExtensionPageOwnership } from "./migrations/0005-extension-page-ownership";
+import { registerExtensionPages } from "@/platform/extensions/navigation";
 import { ensureMigrationTable, runCoreMigration } from "./migrationRunner";
 import { seedBeforeExtensions, seedAfterExtensions } from "./starterContent";
 
 /** The initialization transaction preserves the established extension ordering. */
-export function initializeDatabase(db: DatabaseSync, extensions: readonly PlatformExtension[], hasInsights: boolean) {
+export function initializeDatabase(db: DatabaseSync, extensions: readonly PlatformExtension[]) {
   db.exec("BEGIN IMMEDIATE;");
   try {
     const enabledModules = enabledExtensions(extensions);
@@ -22,9 +24,12 @@ export function initializeDatabase(db: DatabaseSync, extensions: readonly Platfo
     runExtensionMigrations(enabledModules, "afterCoreSchema", db);
     runCoreMigration(db, 3, "upgrade-core-content", upgradeCoreContent);
     runCoreMigration(db, 4, "content-import-recovery", createContentImportRecovery);
-    seedBeforeExtensions(db, hasInsights);
+    runCoreMigration(db, 5, "extension-page-ownership", createExtensionPageOwnership);
+    registerExtensionPages(db, extensions);
+    seedBeforeExtensions(db);
     runExtensionMigrations(enabledModules, "beforeCategories", db);
-    seedAfterExtensions(db, hasInsights);
+    seedAfterExtensions(db);
+    runExtensionMigrations(enabledModules, "afterStarterContent", db);
     migrateCategoryFoundation(db);
     runExtensionMigrations(enabledModules, "afterCategories", db);
     db.exec("COMMIT;");

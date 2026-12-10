@@ -9,6 +9,7 @@ import { getServiceCapabilities, getServiceItems } from "@/lib/serviceItems";
 import { SelectedImpact } from "@/components/home/SelectedImpact/SelectedImpact";
 import { LatestInsights } from "@/components/home/LatestInsights/LatestInsights";
 import { ServiceIndexItem } from "@/components/services/ServiceIndexItem/ServiceIndexItem";
+import { PageHero } from "@/components/PageHero/PageHero";
 import styles from "./services.module.css";
 
 export const dynamic = "force-dynamic";
@@ -27,17 +28,7 @@ export default function ServicesPage() {
     <>
       <Nav />
         <main className={styles.main}>
-              <section className={`container ${styles.hero}`}>
-                <div className={styles.heroCopy}>
-                  <p className="label-eyebrow" style={{ color: "var(--text-accent)" }}>
-                    {page.eyebrow}
-                  </p>
-                  <h1 className="display-small">{page.title}</h1>
-                  <div className={styles.heroDescription}>
-                    <RichContent html={page.body} />
-                  </div>
-                </div>
-              </section>
+              <PageHero variant="index" eyebrow={page.eyebrow} title={page.title} standfirst={<RichContent html={page.body} />} />
 
               <section className={`container ${styles.servicesSection}`}>
                 {services.length === 0 ? (

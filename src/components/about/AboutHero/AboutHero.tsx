@@ -1,6 +1,5 @@
+import { PageHero } from "@/components/PageHero/PageHero";
 import { AccentText } from "@/components/AccentText/AccentText";
-import { LatticeDiagram } from "@/components/home/Hero/LatticeDiagram";
-import { LatticeInteractive } from "@/components/home/Hero/LatticeInteractive";
 import { getSection, getVisibleSection } from "@/lib/about";
 import { getSettings } from "@/lib/settings";
 import { Button } from "@/components/Button/Button";
@@ -15,8 +14,8 @@ export function AboutHero({ preview = false }: { preview?: boolean } = {}) {
   const heroImage = settings.about_hero_image;
 
   return (
-    <section className={`container ${styles.hero} ${personal ? styles.personal : styles.business}`}>
-      <div className={styles.copy}>
+    <PageHero variant="landing" innerClassName={`${styles.hero} ${personal ? styles.personal : styles.business}`}
+      copy={<div className={styles.copy}>
         <p className="label-eyebrow" style={{ color: "var(--text-accent)" }}>
           {section.eyebrow}
         </p>
@@ -33,8 +32,8 @@ export function AboutHero({ preview = false }: { preview?: boolean } = {}) {
             </Button>
           </div>
         )}
-      </div>
-      {personal ? (
+      </div>}
+      visual={(
         <div className={styles.personalMark}>
           {heroImage ? (
             <img className={styles.personalPhoto} src={heroImage} alt={settings.author_name} />
@@ -42,13 +41,7 @@ export function AboutHero({ preview = false }: { preview?: boolean } = {}) {
             <PersonalLogoMark className={styles.personalLogoPlaceholder} size={120} />
           )}
         </div>
-      ) : (
-        <div className={styles.lattice}>
-          <LatticeInteractive>
-            <LatticeDiagram />
-          </LatticeInteractive>
-        </div>
       )}
-    </section>
+    />
   );
 }

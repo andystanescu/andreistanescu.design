@@ -5,6 +5,7 @@ import { RichContent } from "@/components/RichContent/RichContent";
 import { LatestInsights } from "@/components/home/LatestInsights/LatestInsights";
 import { WorkListing } from "@/components/work/WorkListing/WorkListing";
 import { EmptyState } from "@/components/EmptyState/EmptyState";
+import { PageHero } from "@/components/PageHero/PageHero";
 import { getCaseStudies } from "@/data/caseStudies";
 import { getPublishedPage } from "@/lib/pages";
 import { pageMetadata } from "@/lib/seo";
@@ -29,17 +30,11 @@ export default function WorkPage() {
   return (
     <>
       <Nav />
-      <main className={`container ${styles.main}`}>
-        <p className="label-eyebrow" style={{ color: "var(--text-accent)" }}>
-          {page.eyebrow}
-        </p>
-        <h1 className="display-small">{page.title}</h1>
-        <div className={styles.heroDescription}><RichContent html={page.body} /></div>
-
+      <main className={styles.main}>
         {!featured ? (
-          <EmptyState eyebrow="Selected work" title="Case studies are on their way" description="Published projects will appear here when they are ready to share." />
+          <><PageHero variant="index" eyebrow={page.eyebrow} title={page.title} standfirst={<RichContent html={page.body} />} /><div className="container"><EmptyState eyebrow="Selected work" title="Case studies are on their way" description="Published projects will appear here when they are ready to share." /></div></>
         ) : (
-          <WorkListing categories={getCategories().map(({ id, name }) => ({ id, name }))} studies={CASE_STUDIES.map((study) => ({
+          <WorkListing eyebrow={page.eyebrow} title={page.title} standfirst={<RichContent html={page.body} />} categories={getCategories().map(({ id, name }) => ({ id, name }))} studies={CASE_STUDIES.map((study) => ({
             slug: study.slug, title: study.title, description: study.description,
             thumbnail_image: study.thumbnail_image, cover_image: study.cover_image, hero_code: study.hero_code, category: study.category,
             eyebrow: study.eyebrow, year: study.year, in_progress: study.in_progress,

@@ -3,7 +3,7 @@
   grid-template-columns:minmax(0,3fr) minmax(280px,2fr);
   align-items:center;
   gap:clamp(var(--space-600),7vw,var(--space-1200));
-  padding-block:clamp(80px,7vw,var(--layout-section-space)) clamp(var(--space-600),4vw,var(--space-800));
+  padding-block:var(--layout-section-space);
   background:var(--bg-canvas);
 }
 

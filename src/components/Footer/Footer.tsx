@@ -2,10 +2,12 @@ import { Logo } from "@/components/Logo/Logo";
 import { Button } from "@/components/Button/Button";
 import { ArrowIcon } from "@/components/Icon/ArrowIcon";
 import { FooterLink } from "./FooterLink";
-import { getServiceItems } from "@/lib/serviceItems";
+import { db } from "@/lib/db";
+import { installedExtensions } from "@/platform/extensions/installed";
+import { extensionFooterSections } from "@/platform/extensions/navigation";
 import { getSettings } from "@/lib/settings";
 import { getNavLinks, getPublishedPage } from "@/lib/pages";
-import { insightsAvailable, servicesAvailable } from "@/lib/features";
+import { insightsAvailable } from "@/lib/features";
 import styles from "./Footer.module.css";
 
 type FooterProps = {
@@ -20,8 +22,7 @@ export function Footer({
   const navigationLinks = getNavLinks();
   const settings = getSettings();
   const actionLabel = settings.footer_contact_label || "Let's talk";
-  const services = getServiceItems();
-  const showServices = servicesAvailable() && settings.footer_show_services === "1";
+  const extensionSections = extensionFooterSections(db, installedExtensions, settings);
   const privacyPage = getPublishedPage("privacy");
   const termsPage = getPublishedPage("terms");
   const resolvedContactPrompt = settings.footer_contact_message;
@@ -33,9 +34,9 @@ export function Footer({
           <FooterLink href="/contact" className={styles.compactCta}>{actionLabel} <span aria-hidden="true">→</span></FooterLink>
         </div>
       )}
-      {(settings.footer_show_navigation === "1" || showServices) && <nav className={styles.compactLinks} aria-label="Footer navigation">
+      {(settings.footer_show_navigation === "1" || extensionSections.length > 0) && <nav className={styles.compactLinks} aria-label="Footer navigation">
         {settings.footer_show_navigation === "1" && <><FooterLink href="/work">Work</FooterLink>{insightsAvailable() && <FooterLink href="/insights">Articles</FooterLink>}<FooterLink href="/about">About</FooterLink></>}
-        {showServices && <FooterLink href="/services">Services</FooterLink>}
+        {extensionSections.map(({ indexLink }) => <FooterLink key={indexLink.href} href={indexLink.href}>{indexLink.label}</FooterLink>)}
       </nav>}
       <p className={styles.compactCopyright}>© {settings.footer_copyright}</p>
     </div>
@@ -64,19 +65,19 @@ export function Footer({
           </div>
 
           <div className={styles.linksGroup}>
-            {showServices && <div className={styles.column}>
-              <p className="label-small">Services</p>
-              {services.map((service) => (
+            {extensionSections.map((section) => <div className={styles.column} key={section.indexLink.href}>
+              <p className="label-small">{section.title}</p>
+              {section.links.map((link) => (
                 <FooterLink
-                  key={service.slug}
-                  href={`/services/${service.slug}`}
+                  key={link.href}
+                  href={link.href}
                   className="body-small"
                   style={{ color: "var(--text-secondary)" }}
                 >
-                  {service.title}
+                  {link.label}
                 </FooterLink>
               ))}
-            </div>}
+            </div>)}
 
             {settings.footer_show_navigation === "1" && <div className={styles.column}>
               <p className="label-small">Navigation</p>

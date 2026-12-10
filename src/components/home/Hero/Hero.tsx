@@ -1,3 +1,4 @@
+import { PageHero } from "@/components/PageHero/PageHero";
 import { Button } from "@/components/Button/Button";
 import { ArrowIcon } from "@/components/Icon/ArrowIcon";
 import { AccentText } from "@/components/AccentText/AccentText";
@@ -21,10 +22,8 @@ export function Hero({ preview = false }: { preview?: boolean } = {}) {
   const showSecondary = Boolean(secondaryHref || (preview && !section.cta_secondary_href.trim()));
 
   return (
-    <section className={styles.hero}>
-      <HeroCollage />
-      <div className={`container ${styles.heroInner}`}>
-        <div className={styles.copy}>
+    <PageHero variant="landing" className={styles.hero} innerClassName={styles.heroInner} before={<HeroCollage />}
+      copy={<div className={styles.copy}>
           {section.eyebrow && (
             <p className={`label-eyebrow ${styles.eyebrow}`}>
               {section.eyebrow}
@@ -48,9 +47,8 @@ export function Hero({ preview = false }: { preview?: boolean } = {}) {
               {secondaryLabel}
             </Button>}
           </div>}
-        </div>
-
-        <DiagramLayout
+        </div>}
+      visual={<DiagramLayout
           lattice={
             <LatticeFormations>
               <LatticeDiagram label="An interactive lattice of connected dots that forms a series of familiar shapes." />
@@ -84,10 +82,8 @@ export function Hero({ preview = false }: { preview?: boolean } = {}) {
               </div>
             </>
           }
-        />
-      </div>
-
-      <a
+        />}
+      after={<a
         href={firstSectionKey ? `#${firstSectionKey}` : "#"}
         className={styles.scrollHint}
         aria-label="Scroll to see more"
@@ -108,7 +104,7 @@ export function Hero({ preview = false }: { preview?: boolean } = {}) {
             strokeLinejoin="round"
           />
         </svg>
-      </a>
-    </section>
+      </a>}
+    />
   );
 }

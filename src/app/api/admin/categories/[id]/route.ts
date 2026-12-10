@@ -2,13 +2,11 @@ import { installedExtensions } from "@/platform/extensions/installed";
 import { notifyCategoryUpdated } from "@/platform/extensions/contract";
 import { db } from "@/lib/db";
 import { relativeRedirect } from "@/lib/relativeRedirect";
-import { insightsAvailable, servicesAvailable } from "@/lib/features";
+import { insightsAvailable } from "@/lib/features";
 
 export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
-  if (servicesAvailable()) {
-    const { POST: saveCategoryAndService } = await import("@/lib/serviceCategoryEditor");
-    return saveCategoryAndService(request, context);
-  }
+  const editor = installedExtensions.find((extension) => extension.isEnabled() && extension.categories?.editRequest)?.categories?.editRequest;
+  if (editor) return editor(request, context);
   const { id } = await context.params;
   const form = await request.formData();
   const name = String(form.get("name") ?? "").trim();

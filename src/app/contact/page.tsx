@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Footer } from "@/components/Footer/Footer";
 import { RichContent } from "@/components/RichContent/RichContent";
 import { ContactForm } from "@/components/ContactForm/ContactForm";
+import { PageHero } from "@/components/PageHero/PageHero";
 import { getPublishedPage } from "@/lib/pages";
 import { pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
@@ -25,15 +26,7 @@ export default function ContactPage() {
     <>
       <Nav />
       <main className={styles.main}>
-        <section className={styles.hero}>
-          <div className={`container ${styles.heroInner}`}>
-            <div className={styles.intro}>
-              <p className="label-eyebrow" style={{ color: "var(--text-accent)" }}>{page.eyebrow}</p>
-              <h1 className="display-small">{page.title}</h1>
-              <div className={styles.introDescription}><RichContent html={page.body} /></div>
-            </div>
-          </div>
-        </section>
+        <PageHero variant="index" eyebrow={page.eyebrow} title={page.title} standfirst={<RichContent html={page.body} />} />
         <section className={styles.contactArea}>
           <div className={`container ${styles.contactComposition}`}>
             <div className={styles.formColumn}>

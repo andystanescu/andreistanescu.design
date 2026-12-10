@@ -1,7 +1,7 @@
 "use client";
 
 import { useDeferredValue, useState, type ReactNode } from "react";
-import Link from "next/link";
+import { useCategoryEditor } from "@/components/admin/CategoryEditor/CategoryEditor";
 import { ImageField } from "@/components/admin/ImageField/ImageField";
 import { AdminIcon } from "@/components/admin/AdminIcon/AdminIcon";
 import { getServiceHeroCopy } from "@/lib/serviceHero";
@@ -14,19 +14,16 @@ import type { ServiceItem } from "@/lib/serviceItems";
 import styles from "@/app/admin/(dashboard)/admin.module.css";
 import cardStyles from "@/components/admin/InlineSectionCard/InlineSectionCard.module.css";
 import serviceStyles from "@/app/services/[slug]/service-detail.module.css";
-import filterStyles from "@/components/insights/InsightsListing/InsightsListing.module.css";
+import { FilterPill } from "@/components/FilterPill/FilterPill";
+import filterStyles from "@/components/FilterPill/FilterPill.module.css";
 import navigationStyles from "@/components/admin/NavigationPreview/NavigationPreview.module.css";
 
-type Category = { id: number; name: string; description: string };
-
-export function CategoryServiceEditor({ category, service, initialTemplate }: {
-  category: Category;
+export function CategoryServiceEditor({ service, initialTemplate }: {
   service: ServiceItem | null;
   initialTemplate: string;
 }) {
   const [enabled, setEnabled] = useState(Boolean(service?.service_enabled && service.published));
-  const [name, setName] = useState(category.name);
-  const [description, setDescription] = useState(category.description);
+  const { name, setName, description } = useCategoryEditor();
   const template = initialTemplate;
   const [sectionSettings, setSectionSettings] = useState<ServiceSectionSettings>(() => parseServiceSectionSettings(service?.section_settings ?? "{}"));
   const previewCode = useDeferredValue(sectionSettings.approachCode);
@@ -56,7 +53,7 @@ export function CategoryServiceEditor({ category, service, initialTemplate }: {
     <input type="checkbox" role="switch" aria-label={`${label} visible on site`} checked={sectionVisible(sectionSettings, key, template)} onChange={(event) => setVisible(key, event.target.checked)} /><span className={styles.switch} aria-hidden="true" /><span className="body-small">Visible on site</span>
   </label>;
   const controls = (layout: SectionLayoutKey) => <div className={styles.form} style={{ padding: "var(--space-300)" }}>
-    <fieldset className={navigationStyles.styleOptions}><legend>Section layout</legend><div className={filterStyles.filters}>{SECTION_LAYOUT_OPTIONS[layout].map(([id, label]) => <button type="button" key={id} className={canonicalSectionLayout(layout, sectionLayout(sectionSettings, layout, template)) === id ? filterStyles.filterActive : filterStyles.filter} aria-pressed={canonicalSectionLayout(layout, sectionLayout(sectionSettings, layout, template)) === id} onClick={() => { if (canonicalSectionLayout(layout, sectionLayout(sectionSettings, layout, template)) !== id) setLayout(layout, id); }}>{label}</button>)}</div></fieldset>
+    <fieldset className={navigationStyles.styleOptions}><legend>Section layout</legend><div className={filterStyles.filters}>{SECTION_LAYOUT_OPTIONS[layout].map(([id, label]) => <FilterPill key={id} selected={canonicalSectionLayout(layout, sectionLayout(sectionSettings, layout, template)) === id} onClick={() => { if (canonicalSectionLayout(layout, sectionLayout(sectionSettings, layout, template)) !== id) setLayout(layout, id); }}>{label}</FilterPill>)}</div></fieldset>
   </div>;
   const specialSections: Array<[ServiceSectionKey, string]> = template === "design-systems" ? [["ecosystem", "Ecosystem"]] : template === "ai-enabled-design-operations" ? [["operationalLoop", "Operational loop"]] : template === "governance-scale" ? [["tension", "Governance tension"], ["changeModel", "Decision and change model"]] : template === "collaboration-alignment" ? [["alignment", "Alignment model"], ["agreement", "Alignment and agreement"]] : [];
   const updateOutcome = (index: number, field: "title" | "description", value: string) => {
@@ -116,10 +113,8 @@ export function CategoryServiceEditor({ category, service, initialTemplate }: {
           </div>
         </details></div></div>),
   };
-return <form className={styles.form} action={`/api/admin/categories/${category.id}`} method="POST" encType="multipart/form-data">
+return <>
     <input type="hidden" name="service_editor" value="1" />
-    <label className={styles.field}><span className="label-small">Category title</span><input className={styles.input} name="name" value={name} onChange={(event) => setName(event.target.value)} required maxLength={120} /></label>
-    <label className={styles.field}><span className="label-small">General description</span><textarea className={styles.textarea} name="description" value={description} onChange={(event) => setDescription(event.target.value)} /></label>
     <label className={styles.checkboxField}><input type="checkbox" role="switch" name="service_enabled" checked={enabled} onChange={(event) => setEnabled(event.target.checked)} /><span className={styles.switch} aria-hidden="true" /><span className="body-default">Dedicated service</span></label>
     <p className="body-small">Save changes to update whether the dedicated service is published. Turning it off retains its page content.</p>
     <div className={styles.form} hidden={!enabled} style={{ display: enabled ? undefined : "none" }}>
@@ -164,6 +159,5 @@ return <form className={styles.form} action={`/api/admin/categories/${category.i
       <label className={styles.field}><span className="label-small">Icon</span><ImageField name="icon" currentUrl={service?.icon} /></label>
       <label className={styles.checkboxField}><input type="checkbox" name="show_on_homepage" defaultChecked={Boolean(service?.show_on_homepage)} /><span className={styles.switch} aria-hidden="true" /><span className="body-default">Show on homepage</span></label>
     </div>
-    <div className={styles.formActions}><Link href="/admin/categories" className={styles.tertiaryButton}>Cancel</Link><button className={styles.submit} type="submit">Save changes</button></div>
-  </form>;
+  </>;
 }

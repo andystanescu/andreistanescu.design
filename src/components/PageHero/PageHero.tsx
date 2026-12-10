@@ -1,0 +1,30 @@
+import type { ReactNode } from "react";
+import styles from "./PageHero.module.css";
+
+type IndexHeroProps = { variant: "index"; eyebrow?: string; title: string; standfirst?: ReactNode; tools?: ReactNode };
+type LandingHeroProps = { variant: "landing"; copy: ReactNode; visual: ReactNode; className?: string; innerClassName?: string; before?: ReactNode; after?: ReactNode };
+
+export function PageHero(props: IndexHeroProps | LandingHeroProps) {
+  if (props.variant === "landing") return <section className={`${styles.landing} ${props.className ?? ""}`}>
+    {props.before}
+    <div className={`container ${styles.landingInner} ${props.innerClassName ?? ""}`}>
+      {props.copy}
+      {props.visual}
+    </div>
+    {props.after}
+  </section>;
+
+  return <section className={styles.index}>
+    <div className={`container ${styles.indexInner}`}>
+      <div className={styles.titleRow} data-scroll-group>
+        <div className={styles.title}>
+          {props.eyebrow && <p className="label-eyebrow">{props.eyebrow}</p>}
+          <h1 className="display-small">{props.title}</h1>
+        </div>
+        {props.standfirst && <div className={styles.standfirst}>{props.standfirst}</div>}
+      </div>
+      {props.tools && <div className={styles.tools}>{props.tools}</div>}
+      <div className={styles.rule} aria-hidden="true" />
+    </div>
+  </section>;
+}

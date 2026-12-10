@@ -33,7 +33,7 @@
   line-height: 1.55;
 }
 
-.servicesSection { padding-bottom: var(--layout-section-space); }
+.servicesSection { padding-block: var(--space-600) var(--layout-section-space); }
 
 /* Services deliberately alternates its section widths: a constrained hero,
    a full-content-width index, a wide project chapter and a full editorial

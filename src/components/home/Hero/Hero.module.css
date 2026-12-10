@@ -13,7 +13,7 @@
   align-items: center;
   flex-wrap: wrap;
   gap: var(--space-800);
-  padding-block: var(--space-800);
+  padding-block: var(--layout-section-space);
 }
 
 .copy {

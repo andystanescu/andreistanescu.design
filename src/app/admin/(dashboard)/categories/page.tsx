@@ -7,13 +7,15 @@ import { ServiceToggle } from "@/components/admin/ServiceToggle/ServiceToggle";
 import { CategoryDeleteActions } from "@/components/admin/CategoryDeleteActions/CategoryDeleteActions";
 import { SERVICES_TABS } from "../adminTabs";
 import styles from "../admin.module.css";
-import { insightsAvailable, servicesAvailable } from "@/lib/features";
+import { insightsAvailable } from "@/lib/features";
+import { installedExtensions } from "@/platform/extensions/installed";
+import { extensionPageAvailable } from "@/platform/extensions/navigation";
 
 export const dynamic = "force-dynamic";
 
 export default async function CategoriesPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const { error } = await searchParams;
-  const enabled = servicesAvailable();
+  const enabled = extensionPageAvailable(db, installedExtensions, "services");
   const categories = db.prepare(enabled ? `SELECT c.id, c.name, s.id AS service_id, s.slug, s.service_enabled, s.published, s.show_on_homepage FROM categories c LEFT JOIN service_items s ON s.category_id = c.id ORDER BY c.position, c.id` : `SELECT c.id, c.name, NULL AS service_id, NULL AS slug, NULL AS service_enabled, NULL AS published, NULL AS show_on_homepage FROM categories c ORDER BY c.position, c.id`).all() as Array<{ id: number; name: string; service_id: number | null; slug: string | null; service_enabled: number | null; published: number | null; show_on_homepage: number | null }>;
   return <>
     <div className={styles.pageHeaderGroup}><div className={styles.pageHeader}><h1 className="heading-01">{enabled ? "Categories & services" : "Categories"}</h1></div>{enabled && <AdminTabs embedded tabs={SERVICES_TABS} active="/admin/categories" />}</div>

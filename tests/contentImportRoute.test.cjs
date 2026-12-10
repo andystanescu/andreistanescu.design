@@ -39,7 +39,7 @@ test("import endpoint commits content and assets and rolls both back on database
     "next/server": { NextResponse: { json: (body, options) => ({ body, status: options?.status ?? 200 }) } },
   });
   try {
-    load("src/lib/database/initialize.ts").initializeDatabase(db, [], false);
+    load("src/lib/database/initialize.ts").initializeDatabase(db, []);
     const { POST } = load("src/app/api/admin/content-import/route.ts");
     const send = async (slug, content) => {
       const data = { format: "conscept-content", version: 1, caseStudies: [{ slug, title: "Imported project" }], assets: [{ filename: "cover.png", content: Buffer.from(content).toString("base64") }] };
