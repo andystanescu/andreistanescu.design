@@ -9,6 +9,7 @@ import type { Metadata } from "next";
 import { InsightsListing } from "@/components/insights/InsightsListing/InsightsListing";
 import { EmptyState } from "@/components/EmptyState/EmptyState";
 import { PageHero } from "@/components/PageHero/PageHero";
+import { getSettings } from "@/lib/settings";
 import styles from "./insights.module.css";
 
 export const dynamic = "force-dynamic";
@@ -22,6 +23,7 @@ export default function InsightsPage() {
   const page = getPublishedPage("insights");
   if (!page) notFound();
   const insights = getInsights();
+  const settings = getSettings();
   const plainInsights = insights.map((insight) => ({
     id: insight.id,
     slug: insight.slug,
@@ -52,7 +54,7 @@ export default function InsightsPage() {
         {insights.length === 0 ? (
           <><PageHero variant="index" eyebrow={page.eyebrow} title={page.title} standfirst={<RichContent html={page.body} />} /><div className={`container ${styles.empty}`}><EmptyState eyebrow="Articles" title="No articles published yet" description="New writing will appear here as soon as it is published." /></div></>
         ) : (
-          <InsightsListing insights={plainInsights} eyebrow={page.eyebrow} title={page.title} standfirst={<RichContent html={page.body} />} />
+          <InsightsListing insights={plainInsights} eyebrow={page.eyebrow} title={page.title} standfirst={<RichContent html={page.body} />} authorName={settings.author_name} authorImage={settings.about_hero_image} />
         )}
       </main>
       <Footer />

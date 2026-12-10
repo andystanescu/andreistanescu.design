@@ -4,20 +4,23 @@ import { createContentExportStream } from "@/lib/contentExportStream";
 import { basename } from "path";
 import { getUploadsDir } from "@/lib/uploads";
 import { parseTransferSelection, settingTransferGroup, TRANSFER_GROUPS, transferGroupSource, uploadFilenames } from "@/lib/contentTransfer";
-import { insightsAvailable, servicesAvailable } from "@/lib/features";
+import { insightsAvailable } from "@/lib/features";
 import { exportCategoryAssignments } from "@/lib/coreCategoryTransfer";
+import { installedExtensions } from "@/platform/extensions/installed";
+import { activeTransferForKey, extensionTransferGroups, extensionTransferKeyInfo } from "@/platform/extensions/transfer";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(request: NextRequest) {
   const includeAssets = request.nextUrl.searchParams.get("includeAssets") === "1";
   const hasSelection = request.nextUrl.searchParams.has("content");
-  const selected = hasSelection ? parseTransferSelection(request.nextUrl.searchParams.get("content")) : new Set(TRANSFER_GROUPS.map(({ key }) => key));
-  if (!servicesAvailable() && hasSelection && selected.has("services")) return Response.json({ error: "Services is not available on this installation." }, { status: 400 });
-  if (!servicesAvailable()) selected.delete("services");
+  const transferInfo = extensionTransferKeyInfo(installedExtensions);
+  const activeGroups = extensionTransferGroups(installedExtensions);
+  const selected = hasSelection ? parseTransferSelection(request.nextUrl.searchParams.get("content"), [...transferInfo.keys()]) : new Set<string>([...TRANSFER_GROUPS.map(({ key }) => key), ...activeGroups.map(({ key }) => key)]);
+  for (const [key, info] of transferInfo) if (selected.has(key) && !activeTransferForKey(installedExtensions, key)) return Response.json({ error: info.exportError }, { status: 400 });
   if (!insightsAvailable() && hasSelection && selected.has("insights")) return Response.json({ error: "Insights is not available on this installation." }, { status: 400 });
   if (!insightsAvailable()) selected.delete("insights");
-  const imageGroups = hasSelection ? parseTransferSelection(request.nextUrl.searchParams.get("images")) : new Set(includeAssets ? selected : []);
+  const imageGroups = hasSelection ? parseTransferSelection(request.nextUrl.searchParams.get("images"), [...transferInfo.keys()]) : new Set(includeAssets ? selected : []);
   if (!selected.size) return Response.json({ error: "Select at least one content type." }, { status: 400 });
   const testimonials = selected.has("testimonials") ? db.prepare("SELECT testimonial, name, title_company, source, published, position FROM testimonials ORDER BY position, id").all() : [];
   const caseStudies = selected.has("caseStudies") ? (db
@@ -73,12 +76,12 @@ export async function GET(request: NextRequest) {
         return { ...section, content: JSON.stringify(content) };
       } catch { return section; }
     }) : [],
-    services: selected.has("services") && servicesAvailable() ? db.prepare("SELECT s.*, c.name AS category_name FROM service_items s JOIN categories c ON c.id = s.category_id ORDER BY s.position, s.id").all() : [],
     approachSteps: selected.has("pages") ? db.prepare("SELECT * FROM approach_steps ORDER BY position, id").all() : [],
     aboutSections: selected.has("pages") ? db.prepare("SELECT * FROM about_sections ORDER BY position, key").all() : [],
     aboutPhilosophyItems: selected.has("pages") ? db.prepare("SELECT * FROM about_philosophy_items ORDER BY position, id").all() : [],
     aboutHighlightItems: selected.has("pages") ? db.prepare("SELECT * FROM about_highlight_items ORDER BY position, id").all() : [],
   };
+  const extensionRecords = Object.fromEntries(activeGroups.filter(({ key }) => selected.has(key)).map(({ key }) => [key, activeTransferForKey(installedExtensions, key)!.exportRecords(db)]));
   const pageConfiguration = (pages as Array<Record<string, unknown>>).map((page) => ({
     slug: page.slug,
     visible: page.visible,
@@ -91,13 +94,13 @@ export async function GET(request: NextRequest) {
   const selectedConfiguration = {
     settings: groupedSettings,
     ...(selected.has("categories") ? { categories: configuration.categories, categoryAssignments: exportCategoryAssignments(db) } : {}),
-    ...(selected.has("services") ? { services: configuration.services } : {}),
+    ...extensionRecords,
     ...(selected.has("pages") ? { homepageSections: configuration.homepageSections, approachSteps: configuration.approachSteps, aboutSections: configuration.aboutSections, aboutPhilosophyItems: configuration.aboutPhilosophyItems, aboutHighlightItems: configuration.aboutHighlightItems } : {}),
   };
 
   let filenames: string[] | undefined;
   if (imageGroups.size) {
-    const all = { caseStudies, insights, pages: { pages: pageContent, experiences, settings: groupedSettings.filter(({ key }) => settingTransferGroup(key) === "pages"), homepageSections: configuration.homepageSections, approachSteps: configuration.approachSteps, aboutSections: configuration.aboutSections, aboutPhilosophyItems: configuration.aboutPhilosophyItems, aboutHighlightItems: configuration.aboutHighlightItems }, siteIdentity: groupedSettings.filter(({ key }) => settingTransferGroup(key) === "siteIdentity"), services: configuration.services, siteSettings: groupedSettings.filter(({ key }) => settingTransferGroup(key) === "siteSettings"), analyticsEvents };
+    const all = { caseStudies, insights, pages: { pages: pageContent, experiences, settings: groupedSettings.filter(({ key }) => settingTransferGroup(key) === "pages"), homepageSections: configuration.homepageSections, approachSteps: configuration.approachSteps, aboutSections: configuration.aboutSections, aboutPhilosophyItems: configuration.aboutPhilosophyItems, aboutHighlightItems: configuration.aboutHighlightItems }, siteIdentity: groupedSettings.filter(({ key }) => settingTransferGroup(key) === "siteIdentity"), ...extensionRecords, siteSettings: groupedSettings.filter(({ key }) => settingTransferGroup(key) === "siteSettings"), analyticsEvents };
     filenames = [...new Set([...imageGroups].filter((key) => selected.has(key)).flatMap((key) => [...uploadFilenames(transferGroupSource(all, key))]).map((name) => basename(name)))];
   }
 
@@ -113,7 +116,7 @@ export async function GET(request: NextRequest) {
         ...(selected.has("pages") ? { pages: pageContent, experiences } : {}),
         ...(selected.has("navigation") ? { pageConfiguration } : {}),
         ...(selected.has("analyticsEvents") ? { analyticsEvents } : {}),
-        ...(selectedConfiguration.settings.length || selected.has("services") || selected.has("categories") || selected.has("pages") ? { configuration: selectedConfiguration } : {}),
+        ...(selectedConfiguration.settings.length || Object.keys(extensionRecords).length || selected.has("categories") || selected.has("pages") ? { configuration: selectedConfiguration } : {}),
       },
       filenames,
       getUploadsDir()

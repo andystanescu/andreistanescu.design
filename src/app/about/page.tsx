@@ -7,7 +7,7 @@ import { AboutHero } from "@/components/about/AboutHero/AboutHero";
 import { AboutDrivesMe } from "@/components/about/AboutDrivesMe/AboutDrivesMe";
 import { AboutPhilosophy } from "@/components/about/AboutPhilosophy/AboutPhilosophy";
 import { AboutHighlights } from "@/components/about/AboutHighlights/AboutHighlights";
-import { AboutLatestInsights } from "@/components/about/AboutLatestInsights/AboutLatestInsights";
+import { getExtensionAboutComponents } from "@/platform/extensions/homepageComposition";
 import { AboutHowIWork } from "@/components/about/AboutHowIWork/AboutHowIWork";
 import { AboutBeforeConScept } from "@/components/about/AboutBeforeConScept/AboutBeforeConScept";
 import { getSectionOrder } from "@/lib/about";
@@ -30,13 +30,13 @@ const SECTION_COMPONENTS: Record<string, ComponentType> = {
   drives_me: AboutDrivesMe,
   philosophy: AboutPhilosophy,
   highlights: AboutHighlights,
-  latest_insights: AboutLatestInsights,
   before_conscept: AboutBeforeConScept,
 };
 
 export default function AboutPage() {
   if (!getPublishedPage("about")) notFound();
   const order = getSectionOrder();
+  const components = { ...SECTION_COMPONENTS, ...getExtensionAboutComponents() };
 
   return (
     <>
@@ -47,7 +47,7 @@ export default function AboutPage() {
           </div>
           <main>
             {order.map((key) => {
-              const Section = SECTION_COMPONENTS[key];
+              const Section = components[key];
               return Section ? (
                 <Section key={key} />
               ) : null;

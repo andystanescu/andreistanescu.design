@@ -3,11 +3,23 @@ import { servicesAvailable } from "@/lib/features";
 import { migrateServiceCategories, migrateServicesColumns, migrateServicesSchema } from "./migration";
 import { updateServiceCategory, reorderServiceCategories, prepareServiceCategoryDeletion } from "./categoryHooks";
 import { seedServices } from "./seed";
+import { exportServices, importServices } from "./contentTransfer";
 
 export const servicesExtension: PlatformExtension = {
   id: "services",
   contractVersion: 1,
   isEnabled: servicesAvailable,
+  homepageSections: [{ key: "services", label: "Services", groupWith: ["approach"], groupingNote: "Services and Approach stay together at the position of whichever comes first in the list. Their order follows the list." }],
+  transfer: {
+    key: "services",
+    label: "Services",
+    description: "Service extensions, dedicated pages and their content and layouts.",
+    images: true,
+    unavailableMessage: "Services is not available on this installation.",
+    importUnavailableMessage: "This file contains service content. Enable Services before importing it; no content was imported.",
+    exportRecords: exportServices,
+    importRecords: importServices,
+  },
   navigation: {
     pageSlugs: ["services"],
     footer: {

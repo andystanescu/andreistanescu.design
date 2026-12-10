@@ -4,7 +4,9 @@ import { existsSync } from "fs";
 import { basename, join } from "path";
 import { getUploadsDir } from "@/lib/uploads";
 import { createPublishedTheme, DEFAULT_PALETTE_ANCHORS, isHexColor, parsePublishedTheme, type PaletteAnchors } from "@/lib/themePalette";
-import { insightsAvailable, servicesAvailable } from "@/lib/features";
+import { insightsAvailable } from "@/lib/features";
+import { installedExtensions } from "@/platform/extensions/installed";
+import { unavailableTransferImport } from "@/platform/extensions/transfer";
 import { applyPendingCategoryAssignments } from "@/lib/pendingCategoryAssignments";
 import { importCategoryAssignments, importCoreCategories } from "@/lib/coreCategoryTransfer";
 import { uploadFilenames } from "@/lib/contentTransfer";
@@ -50,7 +52,6 @@ export async function POST(request: NextRequest) {
         categoryAssignments?: ContentRecord[];
         settings?: ContentRecord[];
         homepageSections?: ContentRecord[];
-        services?: ContentRecord[];
         approachSteps?: ContentRecord[];
         aboutSections?: ContentRecord[];
         aboutPhilosophyItems?: ContentRecord[];
@@ -74,7 +75,8 @@ export async function POST(request: NextRequest) {
     const testimonials = Array.isArray(payload.testimonials) ? payload.testimonials : [];
     const configuration = payload.configuration ?? {};
     if (!insightsAvailable() && insights.length) return NextResponse.json({ error: "This file contains articles. Enable Insights before importing it; no content was imported." }, { status: 400 });
-    if (!servicesAvailable() && Array.isArray(configuration.services) && configuration.services.length) return NextResponse.json({ error: "This file contains service content. Enable Services before importing it; no content was imported." }, { status: 400 });
+    const unavailableExtension = unavailableTransferImport(configuration, installedExtensions);
+    if (unavailableExtension) return NextResponse.json({ error: unavailableExtension }, { status: 400 });
     const assignments = Array.isArray(configuration.categoryAssignments) ? configuration.categoryAssignments : [];
     for (const record of assignments) {
       const slug = text(record, "slug").trim();
@@ -172,30 +174,10 @@ export async function POST(request: NextRequest) {
         if (key) saveHomepageSection.run(key, text(record, "eyebrow"), text(record, "headline"), text(record, "description"), integer(record, "position"), integer(record, "fixed"), text(record, "cta_primary_label"), text(record, "cta_primary_href"), text(record, "cta_secondary_label"), text(record, "cta_secondary_href"), integer(record, "visible", 1), text(record, "content", "{}"));
       }
 
-      const services = Array.isArray(configuration.services) ? configuration.services : [];
-      for (const record of services) {
-        const slug = text(record, "slug").trim();
-        const title = (text(record, "category_name") || text(record, "title")).trim();
-        if (!slug || !title) throw new Error("A service in the export is missing its URL or category name.");
-        const bySlug = db.prepare("SELECT id, category_id FROM service_items WHERE slug = ?").get(slug) as { id: number; category_id: number } | undefined;
-        const namedCategory = db.prepare("SELECT category_id FROM category_legacy_names WHERE name = ? COLLATE NOCASE").get(title) as { category_id: number } | undefined;
-        if (bySlug && namedCategory && bySlug.category_id !== namedCategory.category_id) throw new Error(`Service ${slug} belongs to a different category.`);
-        let categoryId = namedCategory?.category_id ?? bySlug?.category_id;
-        if (!categoryId) {
-          const known = db.prepare("SELECT category_id FROM category_legacy_names WHERE name = ? COLLATE NOCASE").get(title) as { category_id: number } | undefined;
-          categoryId = known?.category_id;
-          if (!categoryId) {
-            const created = db.prepare("INSERT INTO categories(name, description, position) VALUES (?, ?, (SELECT COALESCE(MAX(position), -1) + 1 FROM categories))").run(title, text(record, "description"));
-            categoryId = Number(created.lastInsertRowid);
-            db.prepare("INSERT INTO category_legacy_names(name, category_id) VALUES (?, ?)").run(title, categoryId);
-          }
-        }
-        const byCategory = db.prepare("SELECT id FROM service_items WHERE category_id = ?").get(categoryId) as { id: number } | undefined;
-        if (bySlug && byCategory && bySlug.id !== byCategory.id) throw new Error(`Service ${slug} conflicts with an existing category.`);
-        const serviceId = bySlug?.id ?? byCategory?.id;
-        const values = [slug, title, text(record, "description"), text(record, "icon"), text(record, "body"), integer(record, "show_on_homepage"), integer(record, "position"), integer(record, "published", 1), text(record, "card_size", "standard"), integer(record, "service_enabled", integer(record, "published", 1)), categoryId, text(record, "template_key"), text(record, "hero_lead"), text(record, "hero_description"), text(record, "section_content", "{}"), text(record, "section_settings", "{}")] as const;
-        if (serviceId) db.prepare(`UPDATE service_items SET slug=?, title=?, description=?, icon=?, body=?, show_on_homepage=?, position=?, published=?, card_size=?, service_enabled=?, category_id=?, template_key=?, hero_lead=?, hero_description=?, section_content=?, section_settings=? WHERE id=?`).run(...values, serviceId);
-        else db.prepare(`INSERT INTO service_items (slug, title, description, icon, body, show_on_homepage, position, published, card_size, service_enabled, category_id, template_key, hero_lead, hero_description, section_content, section_settings) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(...values);
+      for (const extension of installedExtensions) {
+        const transfer = extension.transfer;
+        const records = transfer && (configuration as Record<string, unknown>)[transfer.key];
+        if (transfer && extension.isEnabled() && Array.isArray(records)) transfer.importRecords(db, records);
       }
 
       const approachSteps = Array.isArray(configuration.approachSteps) ? configuration.approachSteps : [];

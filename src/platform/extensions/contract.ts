@@ -1,10 +1,26 @@
 import type { DatabaseSync } from "node:sqlite";
 
+export type HeroCollageItem = { kind: string; slug: string; title: string; image: string };
+
 /** A registered extension is installed; enablement is a separate runtime decision. */
 export type PlatformExtension = {
   readonly id: string;
   readonly contractVersion: 1;
   readonly isEnabled: () => boolean;
+  readonly homepageSections?: readonly { readonly key: string; readonly label: string; readonly groupWith?: readonly string[]; readonly groupingNote?: string }[];
+  readonly aboutSections?: readonly { readonly key: string; readonly label: string }[];
+  readonly heroCollageItems?: (db: DatabaseSync, now: string) => readonly HeroCollageItem[];
+  readonly transfer?: {
+    readonly key: string;
+    readonly label: string;
+    readonly description: string;
+    readonly images: boolean;
+    readonly unavailableMessage: string;
+    readonly importUnavailableMessage: string;
+    readonly exportRecords: (db: DatabaseSync) => readonly Record<string, unknown>[];
+    /** Runs within Core's content-import transaction after categories are imported. */
+    readonly importRecords: (db: DatabaseSync, records: readonly Record<string, unknown>[]) => void;
+  };
   readonly navigation?: {
     /** Page records remain in Core so their order and visibility survive removal. */
     readonly pageSlugs?: readonly string[];
@@ -49,6 +65,14 @@ export function createExtensionRegistry(extensions: readonly PlatformExtension[]
     if (typeof extension.id !== "string" || !/^[a-z][a-z0-9-]*$/.test(extension.id)) throw new Error(`Invalid extension ID: ${extension.id}`);
     if (extension.contractVersion !== 1) throw new Error(`Unsupported extension contract for ${extension.id}`);
     if (typeof extension.isEnabled !== "function") throw new Error(`Missing enablement check for ${extension.id}`);
+    if (extension.heroCollageItems !== undefined && typeof extension.heroCollageItems !== "function") throw new Error(`Invalid hero collage contribution for ${extension.id}`);
+    if (extension.homepageSections && (!Array.isArray(extension.homepageSections) || extension.homepageSections.some((section) =>
+      !section || typeof section.key !== "string" || !/^[a-z][a-z0-9_]*$/.test(section.key) ||
+      typeof section.label !== "string" || !section.label.trim() ||
+      (section.groupWith !== undefined && (!Array.isArray(section.groupWith) || section.groupWith.some((key: unknown) => typeof key !== "string")))
+    ))) throw new Error(`Invalid homepage contribution for ${extension.id}`);
+    if (extension.aboutSections && (!Array.isArray(extension.aboutSections) || extension.aboutSections.some((section) => !section || typeof section.key !== "string" || !/^[a-z][a-z0-9_]*$/.test(section.key) || typeof section.label !== "string" || !section.label.trim()))) throw new Error(`Invalid About contribution for ${extension.id}`);
+    if (extension.transfer && (!/^[a-z][a-zA-Z0-9]*$/.test(extension.transfer.key) || typeof extension.transfer.exportRecords !== "function" || typeof extension.transfer.importRecords !== "function")) throw new Error(`Invalid transfer contribution for ${extension.id}`);
     if (extension.navigation?.pageSlugs !== undefined && (!Array.isArray(extension.navigation.pageSlugs) || extension.navigation.pageSlugs.some((slug) => typeof slug !== "string" || !/^[a-z0-9-]+$/.test(slug)))) throw new Error(`Invalid navigation pages for ${extension.id}`);
     if (extension.navigation?.footer && typeof extension.navigation.footer.links !== "function") throw new Error(`Invalid footer contribution for ${extension.id}`);
     for (const stage of ["preSchema", "schema", "afterCoreSchema", "beforeCategories", "afterStarterContent", "afterCategories"] as const) {

@@ -6,12 +6,12 @@ export const TRANSFER_GROUPS = [
   { key: "pages", label: "Pages and experience", description: "Page content, homepage and About sections, experience and page metadata.", images: true },
   { key: "siteIdentity", label: "Site identity", description: "Author name, logos, colour palettes, logo colour mappings and light and dark theme selections.", images: true },
   { key: "navigation", label: "Navigation and footer", description: "Navigation style, page menu order and visibility, and footer settings.", images: false },
-  { key: "services", label: "Services", description: "Service extensions, dedicated pages and their content and layouts.", images: true },
   { key: "siteSettings", label: "Other site settings", description: "Site name, contact details and other general settings.", images: true },
   { key: "analyticsEvents", label: "Traffic events", description: "Stored views, shares and downloads used in traffic reports.", images: false },
 ] as const;
 
-export type TransferKey = (typeof TRANSFER_GROUPS)[number]["key"];
+export type TransferKey = string;
+export type TransferGroup = { key: string; label: string; description: string; images: boolean };
 
 export function settingTransferGroup(key: string): TransferKey {
   if (key === "cv_purposes") return "caseStudies";
@@ -39,7 +39,7 @@ export function uploadFilenames(value: unknown): Set<string> {
   return names;
 }
 
-export function parseTransferSelection(value: string | null): Set<TransferKey> {
-  const allowed = new Set<string>(TRANSFER_GROUPS.map(({ key }) => key));
+export function parseTransferSelection(value: string | null, extensionKeys: readonly string[] = []): Set<TransferKey> {
+  const allowed = new Set<string>([...TRANSFER_GROUPS.map(({ key }) => key), ...extensionKeys]);
   return new Set((value ?? "").split(",").filter((key): key is TransferKey => allowed.has(key)));
 }

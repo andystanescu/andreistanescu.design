@@ -59,3 +59,85 @@ test("import endpoint commits content and assets and rolls both back on database
     assert.equal(readFileSync(path.join(uploadsDir, "cover.png"), "utf8"), "replacement");
   } finally { db.close(); rmSync(dir, { recursive: true, force: true }); }
 });
+
+test("Services export and import preserve records, images and rollback safeguards", async () => {
+  const dir = mkdtempSync(path.join(os.tmpdir(), "service-transfer-"));
+  const sourceUploads = path.join(dir, "source");
+  const targetUploads = path.join(dir, "target");
+  mkdirSync(sourceUploads); mkdirSync(targetUploads);
+  const sourceDb = new DatabaseSync(":memory:");
+  const targetDb = new DatabaseSync(":memory:");
+  let enabled = true;
+  function makeApp(db, uploadsDir) {
+    const installedExtensions = [];
+    const load = createLoader({
+      "@/lib/db": { db },
+      "@/platform/extensions/installed": { installedExtensions },
+      "@/lib/uploads": { getUploadsDir: () => uploadsDir },
+      "@/lib/features": { insightsAvailable: () => false, servicesAvailable: () => enabled },
+      "next/server": { NextResponse: { json: (body, options) => ({ body, status: options?.status ?? 200 }) } },
+    });
+    installedExtensions.push(load("src/modules/services/extension.ts").servicesExtension);
+    load("src/lib/database/initialize.ts").initializeDatabase(db, installedExtensions);
+    return { load, installedExtensions };
+  }
+  try {
+    const source = makeApp(sourceDb, sourceUploads);
+    const target = makeApp(targetDb, targetUploads);
+    sourceDb.prepare("INSERT INTO categories(name, description, position) VALUES (?, ?, ?)").run("Transfer example", "Category", 99);
+    const categoryId = sourceDb.prepare("SELECT id FROM categories WHERE name = ?").get("Transfer example").id;
+    sourceDb.prepare("INSERT INTO service_items(category_id, slug, title, description, icon, service_enabled, published, section_content) VALUES (?, ?, ?, ?, ?, 1, 1, ?)").run(categoryId, "transfer-example", "Transfer example", "Description", "/uploads/service-icon.png", '{"custom":{"ctaTitle":"A heading"}}');
+    writeFileSync(path.join(sourceUploads, "service-icon.png"), "image-data");
+    const get = source.load("src/app/api/admin/content-export/route.ts").GET;
+    const response = await get({ nextUrl: new URL("http://localhost/api/admin/content-export?content=services&images=services") });
+    assert.equal(response.status, 200);
+    const payload = await response.json();
+    const record = payload.configuration.services.find((item) => item.slug === "transfer-example");
+    assert.equal(record.category_name, "Transfer example");
+    assert.equal(payload.assets.find((item) => item.filename === "service-icon.png").content, Buffer.from("image-data").toString("base64"));
+    const post = target.load("src/app/api/admin/content-import/route.ts").POST;
+    const send = async (data) => {
+      const form = new FormData();
+      form.set("file", new File([JSON.stringify(data)], "export.json", { type: "application/json" }));
+      return post({ formData: async () => form });
+    };
+    assert.equal((await send(payload)).status, 200);
+    assert.equal(targetDb.prepare("SELECT section_content FROM service_items WHERE slug = ?").get("transfer-example").section_content, record.section_content);
+    assert.equal(readFileSync(path.join(targetUploads, "service-icon.png"), "utf8"), "image-data");
+    const failing = { ...payload, configuration: { services: [record, { title: "Invalid service" }] }, assets: [{ filename: "service-icon.png", content: Buffer.from("changed").toString("base64") }] };
+    assert.equal((await send(failing)).status, 400);
+    assert.equal(readFileSync(path.join(targetUploads, "service-icon.png"), "utf8"), "image-data");
+    enabled = false;
+    const rejected = await send(payload);
+    assert.equal(rejected.status, 400);
+    assert.match(rejected.body.error, /Enable Services/);
+    assert.equal(readFileSync(path.join(targetUploads, "service-icon.png"), "utf8"), "image-data");
+    assert.equal((await get({ nextUrl: new URL("http://localhost/api/admin/content-export?content=services") })).status, 400);
+    target.installedExtensions.length = 0;
+    assert.match((await send(payload)).body.error, /Enable Services/);
+    assert.equal(targetDb.prepare("SELECT COUNT(*) AS count FROM service_items WHERE slug = ?").get("transfer-example").count, 1);
+  } finally { sourceDb.close(); targetDb.close(); rmSync(dir, { recursive: true, force: true }); }
+});
+
+test("a Core-only installation rejects legacy Services data before changing assets", async () => {
+  const dir = mkdtempSync(path.join(os.tmpdir(), "core-transfer-"));
+  const db = new DatabaseSync(":memory:");
+  const load = createLoader({
+    "@/lib/db": { db },
+    "@/platform/extensions/installed": { installedExtensions: [] },
+    "@/lib/uploads": { getUploadsDir: () => dir },
+    "@/lib/features": { insightsAvailable: () => false },
+    "next/server": { NextResponse: { json: (body, options) => ({ body, status: options?.status ?? 200 }) } },
+  });
+  try {
+    load("src/lib/database/initialize.ts").initializeDatabase(db, []);
+    writeFileSync(path.join(dir, "icon.png"), "original");
+    const payload = { format: "conscept-content", version: 1, configuration: { services: [{ slug: "legacy", title: "Legacy" }] }, assets: [{ filename: "icon.png", content: Buffer.from("replacement").toString("base64") }] };
+    const form = new FormData(); form.set("file", new File([JSON.stringify(payload)], "export.json"));
+    const result = await load("src/app/api/admin/content-import/route.ts").POST({ formData: async () => form });
+    assert.equal(result.status, 400);
+    assert.match(result.body.error, /Enable Services/);
+    assert.equal(readFileSync(path.join(dir, "icon.png"), "utf8"), "original");
+    assert.equal(db.prepare("SELECT name FROM sqlite_master WHERE name = 'service_items'").get(), undefined);
+  } finally { db.close(); rmSync(dir, { recursive: true, force: true }); }
+});

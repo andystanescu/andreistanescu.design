@@ -19,7 +19,7 @@ function getFilterValues(insight: Insight) {
   return Array.from(new Set([insight.category.trim(), ...getTags(insight.tags)].filter(Boolean)));
 }
 
-export function InsightsListing({ insights, eyebrow, title, standfirst }: { insights: Insight[]; eyebrow: string; title: string; standfirst: ReactNode }) {
+export function InsightsListing({ insights, eyebrow, title, standfirst, authorName, authorImage }: { insights: Insight[]; eyebrow: string; title: string; standfirst: ReactNode; authorName: string; authorImage: string }) {
   const [selectedTag, setSelectedTag] = useState("All");
   const [visibleCount, setVisibleCount] = useState(9);
   const tags = useMemo(
@@ -32,7 +32,7 @@ export function InsightsListing({ insights, eyebrow, title, standfirst }: { insi
   );
   const { featured, covers, remaining } = splitEditorialArticles(filteredInsights);
   const visibleArticles = remaining.slice(0, visibleCount);
-  const cardProps = (article: Insight) => ({ slug: article.slug, title: article.title, excerpt: article.excerpt, topic: article.category || getTags(article.tags)[0] || "Insights", date: editorialDate(article.published_at), author: article.author, minutes: calculateReadingTime(article.body), image: article.cover_image || article.thumbnail_image });
+  const cardProps = (article: Insight) => ({ slug: article.slug, title: article.title, excerpt: article.excerpt, topic: article.category || getTags(article.tags)[0] || "Insights", date: editorialDate(article.published_at), author: article.author, authorImage: article.author.trim().toLocaleLowerCase() === authorName.trim().toLocaleLowerCase() ? authorImage : "", minutes: calculateReadingTime(article.body), image: article.cover_image || article.thumbnail_image });
 
   const selectTag = (tag: string) => {
     if (tag !== selectedTag) window.dispatchEvent(new Event("conscept:category-filter"));

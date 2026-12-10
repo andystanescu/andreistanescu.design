@@ -1,24 +1,25 @@
 "use client";
 
 import { useState, type ChangeEvent } from "react";
-import { TRANSFER_GROUPS, type TransferKey } from "@/lib/contentTransfer";
+import { TRANSFER_GROUPS, type TransferKey, type TransferGroup } from "@/lib/contentTransfer";
 import styles from "../admin.module.css";
 import transfer from "./ContentTransfer.module.css";
 
 type Selection = { content: TransferKey[]; images: TransferKey[] };
-function Choices({ selection, setSelection, servicesEnabled, insightsEnabled }: { selection: Selection; setSelection: (selection: Selection) => void; servicesEnabled: boolean; insightsEnabled: boolean }) {
+function Choices({ selection, setSelection, groups }: { selection: Selection; setSelection: (selection: Selection) => void; groups: readonly TransferGroup[] }) {
   function toggle(key: TransferKey, kind: "content" | "images", checked: boolean) {
     const next = { ...selection, [kind]: checked ? [...selection[kind], key] : selection[kind].filter((item) => item !== key) };
     if (kind === "content" && !checked) next.images = next.images.filter((item) => item !== key);
     setSelection(next);
   }
-  return <fieldset className={transfer.choices}><legend className="body-default">Choose what to include</legend>{TRANSFER_GROUPS.filter(({ key }) => (servicesEnabled || key !== "services") && (insightsEnabled || key !== "insights")).map(({ key, label, description, images }) => <div className={`${transfer.group} ${selection.content.includes(key) ? transfer.selected : ""}`} key={key}>
+  return <fieldset className={transfer.choices}><legend className="body-default">Choose what to include</legend>{groups.map(({ key, label, description, images }) => <div className={`${transfer.group} ${selection.content.includes(key) ? transfer.selected : ""}`} key={key}>
     <label className={transfer.cardOption}><input type="checkbox" checked={selection.content.includes(key)} onChange={(event) => toggle(key, "content", event.target.checked)} /><span className={transfer.cardCopy}><span>{label}</span><span className={`body-small ${transfer.cardDescription}`}>{description}</span></span><span className={transfer.selectionIndicator} aria-hidden="true">✓</span></label>
     {images && selection.content.includes(key) && <label className={`${styles.checkboxField} ${transfer.imageToggle}`}><input type="checkbox" role="switch" aria-label={`Include images for ${label}`} checked={selection.images.includes(key)} onChange={(event) => toggle(key, "images", event.target.checked)} /><span className={styles.switch} aria-hidden="true" /><span>Include images</span></label>}
   </div>)}</fieldset>;
 }
 
-export default function ContentTransfer({ servicesEnabled, insightsEnabled }: { servicesEnabled: boolean; insightsEnabled: boolean }) {
+export default function ContentTransfer({ extensionGroups, insightsEnabled }: { extensionGroups: readonly TransferGroup[]; insightsEnabled: boolean }) {
+  const groups: readonly TransferGroup[] = TRANSFER_GROUPS.filter(({ key }) => insightsEnabled || key !== "insights").flatMap((group) => group.key === "siteSettings" ? [...extensionGroups, group] : [group]);
   const [exportSelection, setExportSelection] = useState<Selection>({ content: [], images: [] });
   const [file, setFile] = useState<File | null>(null);
   const [message, setMessage] = useState("");
@@ -77,7 +78,7 @@ export default function ContentTransfer({ servicesEnabled, insightsEnabled }: { 
   return <>
     <div className={`${styles.pageHeader} ${styles.pageHeaderStacked}`}><p className="label-eyebrow">CONTENT TRANSFER</p><h1 className="heading-01">Move your content</h1><p className={`body-small ${styles.helper}`}>Choose what to transfer, including images where needed. Importing updates matching content on this site.</p></div>
     <div className={transfer.layout}>
-      <section className={transfer.panel} aria-labelledby="export-heading"><div><h2 id="export-heading" className="heading-02">Export content</h2><p className="body-small">Download the selected content as a JSON file.</p></div><Choices selection={exportSelection} setSelection={setExportSelection} servicesEnabled={servicesEnabled} insightsEnabled={insightsEnabled} /><button className={styles.submit} type="button" onClick={exportContent} disabled={busy || !exportSelection.content.length}>Export content</button></section>
+      <section className={transfer.panel} aria-labelledby="export-heading"><div><h2 id="export-heading" className="heading-02">Export content</h2><p className="body-small">Download the selected content as a JSON file.</p></div><Choices selection={exportSelection} setSelection={setExportSelection} groups={groups} /><button className={styles.submit} type="button" onClick={exportContent} disabled={busy || !exportSelection.content.length}>Export content</button></section>
       <section className={transfer.panel} aria-labelledby="import-heading"><div><h2 id="import-heading" className="heading-02">Import content</h2><p className="body-small">Import everything included in an export file. Matching content will be updated.</p></div><label className={transfer.fileLabel}>Choose export file<input type="file" accept="application/json,.json" onChange={chooseFile} /></label>{file && <p className="body-small">{file.name}</p>}<button className={styles.secondaryButton} type="button" onClick={importContent} disabled={busy || !file}>Import content</button></section>
     </div>{message && <p className={transfer.status} role="status">{message}</p>}
   </>;

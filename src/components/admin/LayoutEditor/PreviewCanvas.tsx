@@ -1,10 +1,11 @@
 "use client";
 import { useEffect, useState, type ReactNode } from "react";
 import type { LayoutPage, LayoutSection } from "@/lib/layoutDraft";
+import { arrangeHomepageSections } from "@/platform/extensions/homepageSections";
 
-export function PreviewCanvas({ page, initial, slots, hero, closing, navigation, footer }: {
+export function PreviewCanvas({ page, initial, slots, hero, closing, navigation, footer, homepageGroups = [] }: {
   page: LayoutPage; initial: LayoutSection[]; slots: { key: string; content: ReactNode }[];
-  hero: ReactNode; closing?: ReactNode; navigation: ReactNode; footer: ReactNode;
+  hero: ReactNode; closing?: ReactNode; navigation: ReactNode; footer: ReactNode; homepageGroups?: string[][];
 }) {
   const [draft, setDraft] = useState(initial);
   useEffect(() => {
@@ -25,13 +26,6 @@ export function PreviewCanvas({ page, initial, slots, hero, closing, navigation,
     return () => { window.removeEventListener("message", receive); document.removeEventListener("click", preventNavigation, true); document.removeEventListener("submit", preventNavigation, true); };
   }, [page, initial]);
   const visible = draft.filter((section) => section.key !== "hero" && section.visible);
-  const grouped = new Set(["services", "approach"]);
-  const firstGroup = visible.findIndex((section) => grouped.has(section.key));
-  return <>{navigation}{hero}<main>{visible.map((section, index) => {
-    if (page === "homepage" && grouped.has(section.key)) {
-      if (index !== firstGroup) return null;
-      return <div key="services-approach-group" data-preview-group="services-approach">{visible.filter((item) => grouped.has(item.key)).map((item) => <div key={item.key} data-preview-section={item.key}>{slots.find((slot) => slot.key === item.key)?.content}</div>)}</div>;
-    }
-    return <div key={section.key} data-preview-section={section.key}>{slots.find((slot) => slot.key === section.key)?.content}</div>;
-  })}{closing}</main>{footer}</>;
+  const order = page === "homepage" ? arrangeHomepageSections(visible.map((section) => section.key), homepageGroups) : visible.map((section) => section.key);
+  return <>{navigation}{hero}<main>{order.map((key) => <div key={key} data-preview-section={key}>{slots.find((slot) => slot.key === key)?.content}</div>)}{closing}</main>{footer}</>;
 }

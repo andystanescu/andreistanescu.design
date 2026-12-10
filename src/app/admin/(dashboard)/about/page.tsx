@@ -11,32 +11,25 @@ import { AboutHero } from "@/components/about/AboutHero/AboutHero";
 import { AboutDrivesMe } from "@/components/about/AboutDrivesMe/AboutDrivesMe";
 import { AboutPhilosophy } from "@/components/about/AboutPhilosophy/AboutPhilosophy";
 import { AboutHighlights } from "@/components/about/AboutHighlights/AboutHighlights";
-import { AboutLatestInsights } from "@/components/about/AboutLatestInsights/AboutLatestInsights";
+import { getExtensionAboutComponents } from "@/platform/extensions/homepageComposition";
+import { aboutLabels } from "@/platform/extensions/homepageSections";
+import { installedExtensions } from "@/platform/extensions/installed";
 import { AboutBeforeConScept } from "@/components/about/AboutBeforeConScept/AboutBeforeConScept";
 import styles from "../admin.module.css";
-import { insightsAvailable } from "@/lib/features";
 
 export const dynamic = "force-dynamic";
 
-const LABELS: Record<string, string> = {
-  testimonials: "Testimonials",
-  hero: "Hero",
-  drives_me: "What Drives Me",
-  philosophy: "Philosophy",
-  highlights: "Highlights",
-  latest_insights: "Latest Insights",
-  before_conscept: "Before ConScept",
-};
-
 export default async function AdminAboutPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const { error } = await searchParams;
-  const sections = getAllSections().filter((section) => insightsAvailable() || section.key !== "latest_insights");
+  const labels = aboutLabels(installedExtensions);
+  const sections = getAllSections().filter((section) => Object.hasOwn(labels, section.key));
   const fixedSections = sections.filter((s) => s.fixed);
   const reorderable = sections.filter((s) => !s.fixed);
   const previews: Record<string, React.ReactNode> = {
     testimonials: <Testimonials page="about" preview />,
     hero: <AboutHero preview />, drives_me: <AboutDrivesMe />, philosophy: <AboutPhilosophy />,
-    highlights: <AboutHighlights />, latest_insights: <AboutLatestInsights />, before_conscept: <AboutBeforeConScept preview />,
+    highlights: <AboutHighlights />, before_conscept: <AboutBeforeConScept preview />,
+    ...Object.fromEntries(Object.entries(getExtensionAboutComponents()).map(([key, Component]) => [key, <Component key={key} />])),
   };
 
   return (
@@ -51,7 +44,7 @@ export default async function AdminAboutPage({ searchParams }: { searchParams: P
         <AdminContentTabs initialTab="sections" tabs={[
         { id: "layout", label: "Layout preview", content: <LayoutEditor page="about" initial={getLayoutConfiguration("about")} previewOnly /> },
         { id: "sections", label: "Section content", content: <>
-      <ul className={`${styles.list} ${styles.homepageSectionList}`}>{fixedSections.map((section) => <li key={section.key} className={styles.listItem}><InlineSectionCard section={section} label={LABELS[section.key] ?? section.key} parent="about" preview={previews[section.key]} fixed /></li>)}</ul>
+      <ul className={`${styles.list} ${styles.homepageSectionList}`}>{fixedSections.map((section) => <li key={section.key} className={styles.listItem}><InlineSectionCard section={section} label={labels[section.key] ?? section.key} parent="about" preview={previews[section.key]} fixed /></li>)}</ul>
 
       <ReorderableList
         className={`${styles.list} ${styles.homepageSectionList}`}
@@ -62,7 +55,7 @@ export default async function AdminAboutPage({ searchParams }: { searchParams: P
           id: section.key,
           node: (
             <>
-              <InlineSectionCard section={section} label={LABELS[section.key] ?? section.key} parent="about" preview={previews[section.key]} reorder={<>
+              <InlineSectionCard section={section} label={labels[section.key] ?? section.key} parent="about" preview={previews[section.key]} reorder={<>
                 <form action={`/api/admin/about/${section.key}/move`} method="POST">
                   <input type="hidden" name="direction" value="up" />
                   <button type="submit" disabled={index === 0} aria-label="Move up"><AdminIcon name="direction-arrow-up" /></button>

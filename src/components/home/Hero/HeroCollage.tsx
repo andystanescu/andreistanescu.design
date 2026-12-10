@@ -1,15 +1,14 @@
 import { getCaseStudies } from "@/data/caseStudies";
-import { getInsights } from "@/data/insights";
+import { db } from "@/lib/db";
+import { ukDateTimeValue } from "@/lib/dateUtils";
+import { extensionHeroCollageItems } from "@/platform/extensions/heroCollage";
+import { installedExtensions } from "@/platform/extensions/installed";
+import type { HeroCollageItem } from "@/platform/extensions/contract";
 import { getSettings } from "@/lib/settings";
 import type { CSSProperties } from "react";
 import styles from "./HeroCollage.module.css";
 
-type CollageItem = {
-  kind: "case-study" | "insight" | "profile";
-  slug: string;
-  title: string;
-  image: string;
-};
+type CollageItem = HeroCollageItem;
 
 const tileOpacities = [0.2, 0.12, 0.16, 0.08, 0.14, 0.05, 0.18, 0.1];
 
@@ -28,19 +27,7 @@ export function HeroCollage() {
       image: study.image,
     }));
 
-  const insights: CollageItem[] = getInsights()
-    .slice(0, 3)
-    .map((insight) => ({
-      ...insight,
-      image: insight.thumbnail_image || insight.cover_image,
-    }))
-    .filter((insight) => insight.image)
-    .map((insight) => ({
-      kind: "insight",
-      slug: insight.slug,
-      title: insight.title,
-      image: insight.image,
-    }));
+  const extensionItems = extensionHeroCollageItems(installedExtensions, db, ukDateTimeValue());
 
   const profileImage = getSettings().about_hero_image;
   const profile: CollageItem[] = profileImage
@@ -54,7 +41,7 @@ export function HeroCollage() {
       ]
     : [];
 
-  const items = [...caseStudies, ...insights, ...profile];
+  const items = [...caseStudies, ...extensionItems, ...profile];
   if (items.length === 0) return null;
 
   return (

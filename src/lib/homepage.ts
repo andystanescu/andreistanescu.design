@@ -1,5 +1,6 @@
 import { db } from "@/lib/db";
-import { insightsAvailable, servicesAvailable } from "@/lib/features";
+import { installedExtensions } from "@/platform/extensions/installed";
+import { homepageLabels } from "@/platform/extensions/homepageSections";
 
 export type HomepageSection = {
   key: string;
@@ -41,7 +42,7 @@ export function getSectionOrder(): string[] {
         "SELECT key FROM homepage_sections WHERE fixed = 0 AND visible = 1 ORDER BY position ASC"
       )
       .all() as { key: string }[]
-  ).map((r) => r.key).filter((key) => ["value", "services", "approach", "selected_impact", "latest_insights", "testimonials"].includes(key) && (key !== "services" || servicesAvailable()) && (key !== "latest_insights" || insightsAvailable()));
+  ).map((r) => r.key).filter((key) => Object.hasOwn(homepageLabels(installedExtensions), key));
 }
 
 export function updateSection(
@@ -79,7 +80,8 @@ export function updateSection(
 }
 
 export function moveSectionPosition(key: string, direction: "up" | "down") {
-  const sections = getAllSections().filter((s) => !s.fixed);
+  const labels = homepageLabels(installedExtensions);
+  const sections = getAllSections().filter((s) => !s.fixed && Object.hasOwn(labels, s.key));
   const index = sections.findIndex((s) => s.key === key);
   const swapIndex = direction === "up" ? index - 1 : index + 1;
   if (index === -1 || swapIndex < 0 || swapIndex >= sections.length) return;
