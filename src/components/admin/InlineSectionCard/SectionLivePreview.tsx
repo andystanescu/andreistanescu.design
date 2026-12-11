@@ -6,7 +6,7 @@ import { createPortal } from "react-dom";
 import styles from "./InlineSectionCard.module.css";
 import heroStyles from "@/components/about/AboutHero/AboutHero.module.css";
 
-export function SectionLivePreview({ sectionKey, page, preview, children, photoInline = false }: { sectionKey: string; page: "homepage" | "about"; preview?: ReactNode; children: ReactNode; photoInline?: boolean }) {
+export function SectionLivePreview({ sectionKey, page, preview, children, photoInline = false }: { sectionKey: string; page: "homepage" | "about" | "contact"; preview?: ReactNode; children: ReactNode; photoInline?: boolean }) {
   const previewRef = useRef<HTMLDivElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const originalValue = useRef("");
@@ -17,6 +17,7 @@ export function SectionLivePreview({ sectionKey, page, preview, children, photoI
   useEffect(() => () => { if (imageUrl.current) URL.revokeObjectURL(imageUrl.current); }, []);
 
   useEffect(() => {
+    if (page === "contact") return;
     if (!previewRef.current) return;
     const root = previewRef.current;
     const heading = root.querySelector<HTMLElement>(sectionKey === "hero" ? "h1" : "header h2");
@@ -164,6 +165,7 @@ export function SectionLivePreview({ sectionKey, page, preview, children, photoI
   }
 
   if (!preview) return <>{children}</>;
+  if (page === "contact") return <div className={styles.liveEditor} data-page="contact">{children}<div className={styles.livePreview} aria-label="Live section preview"><p className={styles.previewLabel}>Live preview · Select text to edit.</p><div className={styles.previewContent} onClickCapture={(event) => { if (event.target instanceof Element && event.target.closest("a")) event.preventDefault(); }}>{preview}</div></div></div>;
   return <div ref={rootRef} className={styles.liveEditor} data-page={page} data-inline-ready={inlineReady || undefined} onInput={updatePreview} onSubmitCapture={(event) => {
     if (inlineReady && !field("headline")?.value.trim()) {
       event.preventDefault();

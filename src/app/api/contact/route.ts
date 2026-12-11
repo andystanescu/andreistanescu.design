@@ -7,6 +7,8 @@ import { MEASUREMENT_VERSION } from "@/lib/engagementMeasurement";
 import { journeyCountryFromHeaders } from "@/lib/journeyContext";
 import { SESSION_COOKIE_NAME, verifySessionToken } from "@/lib/auth";
 import { randomUUID } from "node:crypto";
+import { db } from "@/lib/db";
+import { buildContactMessage } from "@/lib/contactMessage";
 
 export async function POST(request: NextRequest) {
   const body = await request.json().catch(() => null);
@@ -28,7 +30,9 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const id = createSubmission({ name, email, message, newsletter });
+  const purposeRow = db.prepare("SELECT value FROM settings WHERE key = 'cv_purposes'").get() as { value: string } | undefined;
+  const fullMessage = buildContactMessage(message, body?.company, body?.timing, body?.purposes, purposeRow?.value);
+  const id = createSubmission({ name, email, message: fullMessage, newsletter });
   const settings = getSettings();
 
   if (settings.contact_email_to) {
@@ -36,7 +40,7 @@ export async function POST(request: NextRequest) {
       to: settings.contact_email_to,
       name,
       email,
-      message,
+      message: fullMessage,
       newsletter,
       siteName: settings.site_name,
     });

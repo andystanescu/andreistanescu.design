@@ -3,7 +3,10 @@
   display: flex;
   width: 100%;
   min-width: 0;
-  max-width: 720px;
+  padding: var(--space-600);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
   flex-direction: column;
   align-items: flex-start;
   gap: var(--space-300);
@@ -51,7 +54,7 @@
 }
 
 .input {
-  min-height: 44px;
+  min-height: 52px;
 }
 
 .textarea {
@@ -103,6 +106,19 @@
 .success {
   min-height: clamp(320px, 34vw, 480px);
 }
+.field b { color:var(--text-accent); }
+.field small,.purposes small,.submitAction small,.form > div > p { color:var(--text-secondary); }
+.fieldError { color:var(--text-error); font-size:14px; }
+.input[aria-invalid="true"],.textarea[aria-invalid="true"] { border-color:var(--border-error); box-shadow:0 0 0 4px color-mix(in srgb,var(--border-error) 18%,transparent); }
+.purposes { width:100%; border:0; padding:0; display:flex; flex-direction:column; gap:var(--space-100); }
+.purposes legend { margin-bottom:var(--space-100); }
+.chips { display:flex; flex-wrap:wrap; gap:var(--space-100); }
+.chip input { position:absolute; opacity:0; }
+.chip span { display:block; padding:var(--space-100) var(--space-200); border:1px solid var(--border-default); border-radius:var(--radius-md); cursor:pointer; }
+.chip input:checked + span { background:var(--bg-inverse); color:var(--text-inverse); border-color:var(--bg-inverse); }
+.chip input:focus-visible + span { outline:2px solid var(--border-focus); outline-offset:2px; }
+.submitAction { display:flex; align-items:center; flex-wrap:wrap; gap:var(--space-200); }
+.successIcon { color:var(--text-success); font-size:32px; }
 
 @container (min-width: 580px) {
   .shortFields {
@@ -113,6 +129,7 @@
 @media (max-width: 640px) {
   .form {
     gap: var(--space-200);
+    padding: var(--space-300);
   }
 
   .textarea {

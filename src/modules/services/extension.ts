@@ -4,11 +4,13 @@ import { migrateServiceCategories, migrateServicesColumns, migrateServicesSchema
 import { updateServiceCategory, reorderServiceCategories, prepareServiceCategoryDeletion } from "./categoryHooks";
 import { seedServices } from "./seed";
 import { exportServices, importServices } from "./contentTransfer";
+import { serviceDashboardLabels } from "./dashboardContent";
 
 export const servicesExtension: PlatformExtension = {
   id: "services",
   contractVersion: 1,
   isEnabled: servicesAvailable,
+  dashboardContentLabels: serviceDashboardLabels,
   homepageSections: [{ key: "services", label: "Services", groupWith: ["approach"], groupingNote: "Services and Approach stay together at the position of whichever comes first in the list. Their order follows the list." }],
   transfer: {
     key: "services",

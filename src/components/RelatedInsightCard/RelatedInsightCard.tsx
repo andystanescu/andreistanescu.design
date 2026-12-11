@@ -1,10 +1,8 @@
-import { getInsightBySlug } from "@/data/insights";
-import { getCaseStudyBySlug } from "@/data/caseStudies";
-import { calculateReadingTime } from "@/lib/readingTime";
+import { resolveRelatedReadings } from "@/lib/relatedReadings";
 import { RelatedInsightCardView } from "./RelatedInsightCardView";
 
 export function RelatedInsightCard({ slug, contentType = "article" }: { slug: string; contentType?: "article" | "case_study" }) {
-  const content = contentType === "case_study" ? getCaseStudyBySlug(slug) : getInsightBySlug(slug);
+  const [content] = resolveRelatedReadings([{ slug, contentType }]);
   if (!content) return null;
-  return <RelatedInsightCardView slug={content.slug} title={content.title} contentType={contentType} minutes={calculateReadingTime(content.body)} thumbnail={content.thumbnail_image} />;
+  return <RelatedInsightCardView slug={content.slug} title={content.title} contentType={contentType} minutes={content.minutes} thumbnail={content.thumbnail} />;
 }

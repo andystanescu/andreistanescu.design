@@ -10,12 +10,14 @@ import { readEngagementOverview } from "@/lib/engagementOverview";
 import { getEngagementDashboardData, type EngagementRange } from "@/lib/analytics";
 import { ukDateTimeValue } from "@/lib/dateUtils";
 import styles from "./dashboard-home.module.css";
-import { insightsAvailable, servicesAvailable } from "@/lib/features";
+import { installedExtensions } from "@/platform/extensions/installed";
+import { dashboardContentLabels } from "@/platform/extensions/dashboardContent";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminHomePage({ searchParams }: { searchParams?: Promise<{ range?: string; contentType?: string | string[]; contentPage?: string | string[]; journeyPage?: string | string[] }> }) {
   const query = searchParams ? await searchParams : {};
+  const insightsAvailable = () => installedExtensions.some((extension) => extension.id === "insights" && extension.isEnabled());
   const rawRange = Array.isArray(query.range) ? query.range[0] : query.range;
   const range: EngagementRange = ["7d", "30d", "90d", "all"].includes(rawRange || "") ? rawRange as EngagementRange : "30d";
   const engagement = getEngagementDashboardData(range, { contentPage: parsePageNumber(query.contentPage), journeyPage: parsePageNumber(query.journeyPage) });
@@ -30,9 +32,9 @@ export default async function AdminHomePage({ searchParams }: { searchParams?: P
   const earlySample = overview.current.sessions < 20;
   const caseStudies = db.prepare("SELECT id, slug, title, description, body, tags, thumbnail_image, cover_image, published, body_draft_enabled, meta_title, meta_description, canonical_url, og_image FROM case_studies ORDER BY id DESC").all() as Array<{ id: number; slug: string; title: string; description: string; body: string; tags: string; thumbnail_image: string; cover_image: string; published: number; body_draft_enabled: number; meta_title: string; meta_description: string; canonical_url: string; og_image: string }>;
   const insights = insightsAvailable() ? db.prepare("SELECT id, slug, title, excerpt, body, tags, thumbnail_image, cover_image, published, scheduled_at, meta_title, meta_description, canonical_url, og_image FROM insights ORDER BY id DESC").all() as Array<{ id: number; slug: string; title: string; excerpt: string; body: string; tags: string; thumbnail_image: string; cover_image: string; published: number; scheduled_at: string; meta_title: string; meta_description: string; canonical_url: string; og_image: string }> : [];
-  const services = servicesAvailable() ? db.prepare("SELECT slug, title FROM service_items").all() as Array<{ slug: string; title: string }> : [];
-  const contentTitles = Object.fromEntries([...caseStudies.map((item) => [`/work/${item.slug}`, item.title]), ...insights.map((item) => [`/insights/${item.slug}`, item.title]), ...services.map((item) => [`/services/${item.slug}`, item.title])]);
-  const contentEditLinks = Object.fromEntries([...caseStudies.map((item) => [`/work/${item.slug}`, `/admin/case-studies/${item.id}`]), ...insights.map((item) => [`/insights/${item.slug}`, `/admin/insights/${item.id}`])]);
+  const extensionLabels = dashboardContentLabels(db, installedExtensions);
+  const contentTitles = Object.fromEntries([...caseStudies.map((item) => [`/work/${item.slug}`, item.title]), ...extensionLabels.map((item) => [item.path, item.title])]);
+  const contentEditLinks = Object.fromEntries([...caseStudies.map((item) => [`/work/${item.slug}`, `/admin/case-studies/${item.id}`]), ...extensionLabels.filter((item) => item.editHref).map((item) => [item.path, item.editHref!])]);
   const submissions = listSubmissions();
   const recentSubmissions = submissions.slice(0, 5);
   const olderSubmissions = submissions.slice(5);

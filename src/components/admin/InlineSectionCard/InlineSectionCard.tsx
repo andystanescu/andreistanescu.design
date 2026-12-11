@@ -4,8 +4,7 @@ import type { ReactNode } from "react";
 import adminStyles from "@/app/admin/(dashboard)/admin.module.css";
 import { getSettings } from "@/lib/settings";
 import { ImageField } from "@/components/admin/ImageField/ImageField";
-import { AdminIcon } from "@/components/admin/AdminIcon/AdminIcon";
-import styles from "./InlineSectionCard.module.css";
+import { SectionCard } from "./SectionCard";
 import { SectionLivePreview } from "./SectionLivePreview";
 import { CvUpload } from "@/components/admin/CvUpload/CvUpload";
 import { getValueEvidenceOptions, parseValueContent } from "@/lib/homepageValue";
@@ -26,12 +25,7 @@ export function InlineSectionCard({ section, label, parent, fixed = false, reord
   const valueItems = parent === "homepage" && section.key === "value" ? parseValueContent((section as HomepageSection).content) : null;
   const valueOptions = valueItems ? getValueEvidenceOptions() : [];
   return (
-    <div className={styles.card}>
-      <details className={styles.details}>
-        <summary className={styles.summary}>
-          <span><strong className="body-default">{label}</strong>{fixed && <small>fixed position</small>}{!section.visible && <small className={styles.hidden}>hidden from site</small>}</span>
-          <span className={styles.summaryActions}>{reorder}<span className={styles.expandIcon} aria-hidden="true"><AdminIcon name="action-plus" className={styles.expandPlus} /><AdminIcon name="action-minus" className={styles.expandMinus} /></span></span>
-        </summary>
+    <SectionCard label={label} fixed={fixed} hidden={!section.visible} reorder={reorder}>
         <SectionLivePreview sectionKey={section.key} page={parent} preview={preview} photoInline={aboutHero && settings?.logo_identity === "personal"}>
         <form id={`section-${parent}-${section.key}`} className={adminStyles.form} action={action} method="POST" encType={aboutHero ? "multipart/form-data" : undefined}>
           {parent === "about" && ["hero", "latest_insights"].includes(section.key) && <input type="hidden" name="cta_label" defaultValue={(section as AboutSection).cta_label || (section.key === "hero" ? "Download CV" : "See all insights")} />}
@@ -64,7 +58,6 @@ export function InlineSectionCard({ section, label, parent, fixed = false, reord
           <div className={adminStyles.formActions}><a href="" className={adminStyles.tertiaryButton}>Cancel</a><button type="submit" className={adminStyles.submit}><span className="label-button">Save section</span></button></div>
         </form>
         </SectionLivePreview>
-      </details>
-    </div>
+    </SectionCard>
   );
 }

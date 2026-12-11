@@ -1,6 +1,9 @@
 import type { DatabaseSync } from "node:sqlite";
 
 export type HeroCollageItem = { kind: string; slug: string; title: string; image: string };
+export type RelatedReadingContent = { slug: string; title: string; body: string; thumbnail_image: string };
+export type HomepageEvidenceOption = { id: number; type: "article"; title: string; href: string };
+export type DashboardContentLabel = { path: string; title: string; editHref?: string };
 
 /** A registered extension is installed; enablement is a separate runtime decision. */
 export type PlatformExtension = {
@@ -10,6 +13,10 @@ export type PlatformExtension = {
   readonly homepageSections?: readonly { readonly key: string; readonly label: string; readonly groupWith?: readonly string[]; readonly groupingNote?: string }[];
   readonly aboutSections?: readonly { readonly key: string; readonly label: string }[];
   readonly heroCollageItems?: (db: DatabaseSync, now: string) => readonly HeroCollageItem[];
+  readonly relatedReading?: { readonly contentType: "article"; readonly list: (db: DatabaseSync, now: string) => readonly RelatedReadingContent[]; readonly find: (db: DatabaseSync, slug: string, now: string) => RelatedReadingContent | undefined };
+  readonly homepageEvidence?: (db: DatabaseSync, now: string) => readonly HomepageEvidenceOption[];
+  readonly existingTagValues?: (db: DatabaseSync) => readonly string[];
+  readonly dashboardContentLabels?: (db: DatabaseSync) => readonly DashboardContentLabel[];
   readonly transfer?: {
     readonly key: string;
     readonly label: string;
@@ -66,6 +73,10 @@ export function createExtensionRegistry(extensions: readonly PlatformExtension[]
     if (extension.contractVersion !== 1) throw new Error(`Unsupported extension contract for ${extension.id}`);
     if (typeof extension.isEnabled !== "function") throw new Error(`Missing enablement check for ${extension.id}`);
     if (extension.heroCollageItems !== undefined && typeof extension.heroCollageItems !== "function") throw new Error(`Invalid hero collage contribution for ${extension.id}`);
+    if (extension.relatedReading && (extension.relatedReading.contentType !== "article" || typeof extension.relatedReading.list !== "function" || typeof extension.relatedReading.find !== "function")) throw new Error(`Invalid related reading contribution for ${extension.id}`);
+    if (extension.homepageEvidence !== undefined && typeof extension.homepageEvidence !== "function") throw new Error(`Invalid homepage evidence contribution for ${extension.id}`);
+    if (extension.existingTagValues !== undefined && typeof extension.existingTagValues !== "function") throw new Error(`Invalid tag contribution for ${extension.id}`);
+    if (extension.dashboardContentLabels !== undefined && typeof extension.dashboardContentLabels !== "function") throw new Error(`Invalid dashboard content contribution for ${extension.id}`);
     if (extension.homepageSections && (!Array.isArray(extension.homepageSections) || extension.homepageSections.some((section) =>
       !section || typeof section.key !== "string" || !/^[a-z][a-z0-9_]*$/.test(section.key) ||
       typeof section.label !== "string" || !section.label.trim() ||

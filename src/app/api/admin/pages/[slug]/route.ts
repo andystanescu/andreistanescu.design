@@ -3,6 +3,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { DEDICATED_PAGE_PATHS, getPage, updatePage } from "@/lib/pages";
 import { applyHeadingAccents } from "@/lib/headingAccents";
 import { updateSettings } from "@/lib/settings";
+import { db } from "@/lib/db";
+import { parseContactContent } from "@/lib/contactContent";
 
 export async function POST(
   request: NextRequest,
@@ -39,6 +41,7 @@ export async function POST(
   }
 
   updatePage(slug, { eyebrow, title, body, showInNav, navLabel, visible, metaTitle, metaDescription, metaKeywords, canonicalUrl, ogImage, noIndex });
+  if (slug === "contact" && form.has("contact_page_content")) db.prepare("INSERT INTO settings (key, value) VALUES ('contact_page_content', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").run(JSON.stringify(parseContactContent(String(form.get("contact_page_content")))));
   if (slug === "contact" && form.has("contact_settings_present")) {
     updateSettings({
       contact_email_to: String(form.get("contact_email_to") ?? "").trim(),

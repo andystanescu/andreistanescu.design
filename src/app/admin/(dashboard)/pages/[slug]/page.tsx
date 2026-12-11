@@ -4,6 +4,9 @@ import { RichTextEditor } from "@/components/admin/RichTextEditor/RichTextEditor
 import { MetadataFields } from "@/components/admin/MetadataFields/MetadataFields";
 import { AdminContentTabs } from "@/components/admin/AdminContentTabs/AdminContentTabs";
 import { getSettings } from "@/lib/settings";
+import { getContactContent } from "@/lib/contactPageContent";
+import { ContactContentEditor } from "@/components/admin/ContactContentEditor/ContactContentEditor";
+import { getTestimonials } from "@/lib/testimonials";
 import styles from "../../admin.module.css";
 
 export const dynamic = "force-dynamic";
@@ -35,7 +38,8 @@ export default async function EditPagePage({
         method="POST"
       >
         {dedicatedPath && <input type="hidden" name="redirect" value={dedicatedPath} />}
-        <AdminContentTabs header={<div className={styles.pageHeader}><h1 className="heading-01">Edit page: {page.title}</h1></div>} tabs={[
+        <AdminContentTabs header={<div className={styles.pageHeader}><h1 className="heading-01">{contactSettings ? "Contact" : `Edit page: ${page.title}`}</h1>{contactSettings && <p className={`body-small ${styles.helper}`}>Edit contact section content in the live previews and control which sections are visible.</p>}</div>} initialTab={contactSettings ? "contact-content" : undefined} tabs={[
+          ...(contactSettings ? [{ id: "layout", label: "Layout preview", content: <div className={styles.panel}><p className="body-small">Preview of the saved contact page.</p><iframe title="Contact page layout preview" src="/contact" tabIndex={-1} style={{ width: "100%", height: 640, border: "1px solid var(--border-default)", pointerEvents: "none" }} /></div> }, { id: "contact-content", label: "Sections", content: <ContactContentEditor initial={getContactContent()} author={contactSettings.author_name} photo={contactSettings.about_hero_image} testimonials={getTestimonials().map((item) => ({ ...item }))} /> }] : []),
           { id: "details", label: "Details", content: <div>
         <label className={styles.field}>
           <span className="label-small" style={{ color: "var(--text-secondary)" }}>
