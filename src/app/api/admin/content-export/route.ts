@@ -90,7 +90,7 @@ export async function GET(request: NextRequest) {
     position: page.position,
   }));
   const pageContent = (pages as Array<Record<string, unknown>>).map((page) => Object.fromEntries(Object.entries(page).filter(([key]) => !["show_in_nav", "visible", "nav_label", "position"].includes(key))));
-  const groupedSettings = (configuration.settings as Array<{ key: string; value: string }>).filter(({ key }) => !key.startsWith("extension_enabled_") && (selected.has(settingTransferGroup(key)) || (key === "cv_purposes" && selected.has("pages"))));
+  const groupedSettings = (configuration.settings as Array<{ key: string; value: string }>).filter(({ key }) => !key.startsWith("extension_enabled_") && !key.startsWith("extension_last_change_") && (selected.has(settingTransferGroup(key)) || (key === "cv_purposes" && selected.has("pages"))));
   const selectedConfiguration = {
     settings: groupedSettings,
     ...(selected.has("categories") ? { categories: configuration.categories, categoryAssignments: exportCategoryAssignments(db) } : {}),

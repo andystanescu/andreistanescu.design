@@ -142,6 +142,51 @@ test("extension navigation preserves saved order and hides unavailable owners", 
   } finally { db.close(); }
 });
 
+test("footer editor uses extension contributions and preserves disabled settings", () => {
+  const { extensionFooterControls, extensionFooterSections, saveExtensionFooterControls } = load("src/platform/extensions/navigation.ts");
+  const db = new DatabaseSync(":memory:");
+  let enabled = true;
+  const extension = { id: "example", contractVersion: 1, isEnabled: () => enabled, navigation: { footer: { settingKey: "footer_show_example", title: "Example", indexLink: { label: "Examples", href: "/examples" }, links: () => [{ label: "First", href: "/examples/first" }] } } };
+  try {
+    db.exec("CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT)");
+    const controls = extensionFooterControls(db, [extension]);
+    assert.equal(controls[0].visible, true);
+    assert.equal(controls[0].links[0].label, "First");
+    assert.equal(extensionFooterSections(db, [extension], {})[0].title, "Example");
+    const empty = new FormData();
+    saveExtensionFooterControls(db, [extension], empty);
+    assert.equal(extensionFooterControls(db, [extension])[0].visible, false);
+    assert.equal(extensionFooterSections(db, [extension], {}).length, 0);
+    enabled = false;
+    const checked = new FormData(); checked.set("footer_show_example", "on");
+    saveExtensionFooterControls(db, [extension], checked);
+    assert.deepEqual(extensionFooterControls(db, [extension]), []);
+    enabled = true;
+    assert.equal(extensionFooterControls(db, [extension])[0].visible, false);
+    saveExtensionFooterControls(db, [extension], checked);
+    assert.equal(extensionFooterControls(db, [extension])[0].visible, true);
+    assert.equal(extensionFooterSections(db, [extension], {}).length, 1);
+    assert.deepEqual(extensionFooterControls(db, []), []);
+  } finally { db.close(); }
+});
+
+test("extension inventory reports stored content and remains available when disabled", () => {
+  const { insightExtensionInventory } = load("src/modules/insights/extensionInventory.ts");
+  const { servicesExtensionInventory } = load("src/modules/services/extensionInventory.ts");
+  const db = new DatabaseSync(":memory:");
+  try {
+    db.exec("CREATE TABLE insights (published INTEGER, scheduled_at TEXT, tags TEXT); INSERT INTO insights VALUES (1, '', 'Design; Systems'), (0, '', 'design | Research'), (1, '2999-01-01T00:00', 'Research'); CREATE TABLE categories (id INTEGER PRIMARY KEY); INSERT INTO categories VALUES (1), (2); CREATE TABLE service_items (category_id INTEGER, published INTEGER, service_enabled INTEGER); INSERT INTO service_items VALUES (1, 1, 1), (2, 0, 1)");
+    const insights = insightExtensionInventory(db, true);
+    assert.equal(insights.rows.find((row) => row.label === "Content").value, "3 articles · 1 draft · 1 scheduled · 3 tags");
+    assert.match(insights.rows.find((row) => row.label === "Public pages").value, /1 published article page/);
+    assert.match(insightExtensionInventory(db, false).rows.find((row) => row.label === "Content").value, /^Kept/);
+    assert.equal(servicesExtensionInventory(db, false).rows.find((row) => row.label === "Content").value, "Kept · 2 dedicated services · 1 published");
+    db.exec("DROP TABLE insights; DROP TABLE service_items");
+    assert.match(insightExtensionInventory(db, false).rows.find((row) => row.label === "Content").value, /0 articles/);
+    assert.match(servicesExtensionInventory(db, false).rows.find((row) => row.label === "Content").value, /0 dedicated services/);
+  } finally { db.close(); }
+});
+
 test("page ownership rejects competing extensions without changing the saved owner", () => {
   const { registerExtensionPages } = load("src/platform/extensions/navigation.ts");
   const db = new DatabaseSync(":memory:");

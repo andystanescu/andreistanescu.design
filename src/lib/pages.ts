@@ -1,7 +1,7 @@
 import { db } from "@/lib/db";
 import { insightsAvailable } from "@/lib/features";
 import { installedExtensions } from "@/platform/extensions/installed";
-import { extensionPageAvailable } from "@/platform/extensions/navigation";
+import { extensionPageAvailable, extensionPageOwned } from "@/platform/extensions/navigation";
 
 export type Page = {
   slug: string;
@@ -45,7 +45,6 @@ export function getAllPages(): Page[] {
 // reorders against the same subset the list actually displays.
 export const RELOCATED_PAGE_SLUGS = new Set([
   "work",
-  "services",
   "approach",
   "insights",
   "about",
@@ -61,7 +60,7 @@ export const DEDICATED_PAGE_PATHS: Record<string, string> = {
 };
 
 export function getGenericPages(): Page[] {
-  return getAllPages().filter((p) => !RELOCATED_PAGE_SLUGS.has(p.slug));
+  return getAllPages().filter((p) => !RELOCATED_PAGE_SLUGS.has(p.slug) && !extensionPageOwned(db, p.slug));
 }
 
 // The public header uses every page that opts into the main navigation. Keep

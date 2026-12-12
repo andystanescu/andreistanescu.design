@@ -28,7 +28,7 @@ export const DESIGN_SYSTEM_FILES: Record<string, string[]> = {
     "src/components/admin/CategoryDeleteActions/CategoryDeleteActions.tsx", ...component("admin/ContentStatusFilter"), "src/components/admin/DashboardGreeting/DashboardGreeting.tsx", "src/components/admin/ExperienceForm/ExperienceForm.tsx",
     ...component("admin/LayoutEditor"), "src/components/admin/LayoutEditor/PreviewCanvas.tsx", "src/components/admin/PageSettingsForm/PageSettingsForm.tsx", "src/components/admin/ServiceToggle/ServiceToggle.tsx", "src/components/admin/SubmissionActions/SubmissionActions.tsx", "src/components/admin/ViewSiteLink/ViewSiteLink.tsx",
   ],
-  feedback: [...component("Callout"), ...component("EmptyState"), ...component("PageLoading")],
+  feedback: [...component("Callout"), ...component("EmptyState"), ...component("PageLoading"), ...component("admin/StatusBanner")],
   patterns: [...component("ProcessStepper"), ...component("admin/InlineSectionCard"), "src/components/admin/InlineSectionCard/SectionLivePreview.tsx"],
   layouts: [...component("PageHero"), ...component("services/ServiceSection"), ...component("insights/ArticleHero"), ...component("work/CaseStudyHero"), ...component("ImpactMetrics"), ...component("FourItemPrinciplesLayout"), ...component("ThreeItemFeatureLayout"), ...component("ContactForm"), ...component("home/CtaBand"), "src/app/services/[slug]/page.tsx", "src/app/services/[slug]/service-detail.module.css"],
 };

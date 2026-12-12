@@ -1,4 +1,5 @@
 "use client";
+import { StatusBanner } from "@/components/admin/StatusBanner/StatusBanner";
 
 import { useEffect, useRef, useState } from "react";
 import { AdminIcon } from "@/components/admin/AdminIcon/AdminIcon";
@@ -10,6 +11,7 @@ export function LayoutEditor({ page, initial, previewOnly = false }: { page: Lay
   const [draft, setDraft] = useState(initial.sections);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
+  const [messageError, setMessageError] = useState(false);
   const [device, setDevice] = useState(1440);
   const [availableWidth, setAvailableWidth] = useState(700);
   const [ready, setReady] = useState(false);
@@ -60,22 +62,22 @@ export function LayoutEditor({ page, initial, previewOnly = false }: { page: Lay
     setMessage("");
   }
   async function save() {
-    setSaving(true); setMessage("");
+    setSaving(true); setMessage(""); setMessageError(false);
     try {
       const response = await fetch(`/api/admin/layout/${page}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sections: draft, revision: saved.revision }) });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Could not save the layout.");
       setSaved(result); setDraft(result.sections); setMessage("Layout saved to the website.");
-    } catch (error) { setMessage(error instanceof Error ? error.message : "Could not save the layout. Your draft is retained."); }
+    } catch (error) { setMessageError(true); setMessage(error instanceof Error ? error.message : "Could not save the layout. Your draft is retained."); }
     finally { setSaving(false); }
   }
   return <section className={styles.editor} aria-label="Layout preview editor">
     <p>{previewOnly ? `Preview the saved ${page === "homepage" ? "homepage" : "About page"} at desktop and mobile sizes. Edit section order and visibility in the section content tab.` : "Drag sections or use the arrows. Changes appear in the preview and reach the website only when you save. Empty sections and sections for the other website mode may not render."}</p>
     {!previewOnly && <div className={styles.actions}>
       <button type="button" className={styles.primary} disabled={!dirty || saving} onClick={save}>{saving ? "Saving…" : "Save layout"}</button>
-      <button type="button" disabled={!dirty || saving} onClick={() => { setDraft(saved.sections); setMessage("Draft discarded."); }}>Discard changes</button>
-      <span role="status">{message || (dirty ? "Unsaved changes" : "Saved layout")}</span>
+      <button type="button" disabled={!dirty || saving} onClick={() => { setDraft(saved.sections); setMessageError(false); setMessage("Draft discarded. The saved layout remains on the website."); }}>Discard changes</button>
     </div>}
+    {!previewOnly && (message ? <StatusBanner key={message} tone={messageError ? "error" : "success"}>{message}</StatusBanner> : dirty ? <StatusBanner tone="warning" title="Unsaved layout changes">Save the layout to apply it to the website.</StatusBanner> : null)}
     <div className={`${styles.workspace} ${previewOnly ? styles.previewOnly : ""}`}>
       {!previewOnly && <fieldset className={styles.controls} disabled={saving}>
         <legend>Page sections</legend>

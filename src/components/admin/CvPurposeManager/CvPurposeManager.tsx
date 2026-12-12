@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { StatusBanner } from "@/components/admin/StatusBanner/StatusBanner";
 import type { CvPurpose } from "@/lib/cvHighlights";
 import adminStyles from "@/app/admin/(dashboard)/admin.module.css";
 import styles from "@/components/admin/CaseStudyEditor/CaseStudyEditor.module.css";
@@ -25,10 +26,10 @@ export function CvPurposeManager({ initialPurposes }: { initialPurposes: CvPurpo
   return <section className={styles.cvPurposeSection} aria-labelledby="cv-purposes-title">
     <h2 id="cv-purposes-title" className="heading-03">CV purposes</h2>
     <p className="body-small">Define the purposes visitors can choose for a tailored CV. These purposes are shared by every case-study highlight.</p>
+    {message && <StatusBanner key={message} tone="error" title="CV purposes could not be saved" focus>{message}</StatusBanner>}
     {purposes.map((purpose) => <div className={styles.cvPurposeRow} key={purpose.id}>
       {editingId === purpose.id ? <><input className={adminStyles.input} aria-label="Purpose name" value={editingName} maxLength={100} onChange={(event) => setEditingName(event.target.value)} /><button type="button" className={adminStyles.secondaryButton} disabled={saving || !editingName.trim()} onClick={() => void savePurposes(purposes.map((item) => item.id === purpose.id ? { ...item, name: editingName } : item))}>Save name</button><button type="button" className={adminStyles.tertiaryButton} onClick={() => setEditingId(null)}>Cancel</button></> : <><span>{purpose.name}</span><button type="button" className={adminStyles.tertiaryButton} onClick={() => { setEditingId(purpose.id); setEditingName(purpose.name); }}>Edit</button><button type="button" className={adminStyles.tertiaryButton} disabled={saving} onClick={() => void savePurposes(purposes.filter((item) => item.id !== purpose.id))}>Remove</button></>}
     </div>)}
     <div className={styles.cvPurposeRow}><input className={adminStyles.input} aria-label="New purpose name" placeholder="Add a purpose" maxLength={100} value={newPurpose} onChange={(event) => setNewPurpose(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && newPurpose.trim() && !saving) { event.preventDefault(); void savePurposes([...purposes, { id: crypto.randomUUID(), name: newPurpose }]); } }} /><button type="button" className={adminStyles.secondaryButton} disabled={saving || !newPurpose.trim()} onClick={() => void savePurposes([...purposes, { id: crypto.randomUUID(), name: newPurpose }])}>Add purpose</button></div>
-    {message && <p className={styles.cvError} role="alert">{message}</p>}
   </section>;
 }

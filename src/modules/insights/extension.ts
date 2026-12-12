@@ -8,11 +8,12 @@ import { insightHomepageEvidence } from "./homepageEvidence";
 import { insightTagValues } from "./existingTags";
 import { insightDashboardLabels } from "./dashboardContent";
 import { insightDashboardSummary } from "./dashboardSummary";
+import { insightExtensionInventory } from "./extensionInventory";
 
 export const insightsExtension: PlatformExtension = {
   id: "insights",
   contractVersion: 1,
-  listing: { name: "Insights", description: "Articles, insights and related editorial content." },
+  listing: { name: "Insights", description: "Articles and editorial content, with topic filters and an archive.", icon: "admin-insights", manage: { label: "Manage articles", href: "/admin/insights" }, preview: "/insights", inventory: insightExtensionInventory },
   isEnabled: insightsAvailable,
   adminNavigation: [{ group: "Content", label: "Insights", href: "/admin/insights", icon: "admin-insights" }],
   homepageSections: [{ key: "latest_insights", label: "Latest Insights" }],

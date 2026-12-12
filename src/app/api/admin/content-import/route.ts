@@ -144,7 +144,7 @@ export async function POST(request: NextRequest) {
       const saveSetting = db.prepare("INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value");
       for (const record of importedSettings) {
         const key = text(record, "key").trim();
-        if (key && !key.startsWith("extension_enabled_") && !["admin_credentials", "session_secret", "shared_categories_v1", "insights_schema_v1", "insights_categories_v1"].includes(key) && !themeSettingKeys.includes(key)) saveSetting.run(key, text(record, "value"));
+        if (key && !key.startsWith("extension_enabled_") && !key.startsWith("extension_last_change_") && !["admin_credentials", "session_secret", "shared_categories_v1", "insights_schema_v1", "insights_categories_v1"].includes(key) && !themeSettingKeys.includes(key)) saveSetting.run(key, text(record, "value"));
       }
       if (importedTheme?.kind === "publish") {
         saveSetting.run("theme_config", importedTheme.config);

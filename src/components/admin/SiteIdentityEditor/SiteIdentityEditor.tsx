@@ -2,6 +2,7 @@
 
 import { Fragment, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ChangeEvent, type CSSProperties, type ReactNode } from "react";
 import { AdminContentTabs } from "@/components/admin/AdminContentTabs/AdminContentTabs";
+import { StatusBanner } from "@/components/admin/StatusBanner/StatusBanner";
 import { DEFAULT_PALETTE_ANCHORS, EDITABLE_THEME_GROUPS, generateThemePalette, isHexColor, locateThemeContrastIssues, resolveTheme, THEME_TONES, type PaletteAnchors, type ThemeOverrides, type ThemeTone } from "@/lib/themePalette";
 import adminStyles from "@/app/admin/(dashboard)/admin.module.css";
 import styles from "./SiteIdentityEditor.module.css";
@@ -150,8 +151,7 @@ export function SiteIdentityEditor({
   }
 
   const status = <>
-    {saved && <p className={styles.statusSuccess} role="status">{saved === "details" ? "Site details saved." : saved === "branding" ? "Branding saved." : saved === "reset" ? "The original site theme has been restored." : "Theme published."}</p>}
-    {error && <p className={styles.statusError} role="alert">{error}</p>}
+    {error ? <StatusBanner key={error} tone="error" title="Site identity could not be updated" focus>{error}</StatusBanner> : saved && <StatusBanner key={saved} tone="success" focus>{saved === "details" ? "Site details saved." : saved === "branding" ? "Branding saved." : saved === "reset" ? "The original site theme has been restored." : "Theme published."}</StatusBanner>}
   </>;
 
   return <AdminContentTabs header={header} initialTab={initialTab} tabs={[

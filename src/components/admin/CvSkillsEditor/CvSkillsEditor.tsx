@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { AdminIcon } from "@/components/admin/AdminIcon/AdminIcon";
 import { TagSuggestions } from "@/components/admin/TagSuggestions/TagSuggestions";
+import { StatusBanner } from "@/components/admin/StatusBanner/StatusBanner";
 import type { CvPurpose } from "@/lib/cvHighlights";
 import type { CvSkillCategory } from "@/lib/cvSkills";
 import adminStyles from "@/app/admin/(dashboard)/admin.module.css";
@@ -40,6 +41,7 @@ export function CvSkillsEditor({ initialCategories, purposes }: { initialCategor
   };
   return <div className={styles.editor}>
     <div className={styles.intro}><h2 className="heading-03">Skills</h2><p className="body-small">Group your skills into categories for the CV. This section is visible only in the admin panel.</p><p className="body-small">Select a skill to assign CV purposes. Relevant skills can then be brought forward for the selected purpose. <Link href="/admin/about/cv">Manage CV purposes</Link>.</p></div>
+    {error ? <StatusBanner key={error} tone="error" title="Skills could not be saved" focus>{error}</StatusBanner> : status === "saved" ? <StatusBanner tone="success" focus>Skills saved for the CV editor.</StatusBanner> : null}
     {categories.length === 0 && <p className="body-small">No skill categories yet.</p>}
     {categories.map((category, index) => <section className={styles.category} key={category.id} aria-label={`Skill category ${index + 1}`}>
       <div className={styles.categoryHeader}><label className={styles.categoryName}><span>Category name</span><input className={adminStyles.input} value={category.name} maxLength={100} placeholder="e.g. Design systems" onChange={(event) => update(categories.map((item) => item.id === category.id ? { ...item, name: event.target.value } : item))} /></label><button type="button" className={adminStyles.tertiaryButton} onClick={() => update(categories.filter((item) => item.id !== category.id))}>Remove category</button></div>
@@ -49,7 +51,6 @@ export function CvSkillsEditor({ initialCategories, purposes }: { initialCategor
       {category.skills.map((skill) => openSkill === skill.id && <fieldset key={skill.id} className={styles.purposes}><legend>Purposes for {skill.name}</legend>{purposes.length ? purposes.map((purpose) => <label key={purpose.id}><input type="checkbox" checked={skill.purposeIds.includes(purpose.id)} onChange={(event) => update(categories.map((item) => item.id === category.id ? { ...item, skills: item.skills.map((entry) => entry.id === skill.id ? { ...entry, purposeIds: event.target.checked ? [...entry.purposeIds, purpose.id] : entry.purposeIds.filter((id) => id !== purpose.id) } : entry) } : item))} />{purpose.name}</label>) : <p className="body-small">Add a purpose in the CV editor to assign it here.</p>}</fieldset>)}
       <small className={tagStyles.tagHint}>Separate multiple skills with commas, semicolons or new lines.</small>
     </section>)}
-    <div className={styles.actions}><button type="button" className={adminStyles.secondaryButton} onClick={() => update([...categories, { id: crypto.randomUUID(), name: "", skills: [] }])}>+ Add category</button><button type="button" className={adminStyles.submit} disabled={status === "saving"} onClick={() => void save()}>{status === "saving" ? "Saving…" : "Save skills"}</button>{status === "saved" && <span role="status">Skills saved.</span>}</div>
-    {error && <p className={styles.error} role="alert">{error}</p>}
+    <div className={styles.actions}><button type="button" className={adminStyles.secondaryButton} onClick={() => update([...categories, { id: crypto.randomUUID(), name: "", skills: [] }])}>+ Add category</button><button type="button" className={adminStyles.submit} disabled={status === "saving"} onClick={() => void save()}>{status === "saving" ? "Saving…" : "Save skills"}</button></div>
   </div>;
 }

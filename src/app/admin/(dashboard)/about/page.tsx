@@ -1,3 +1,4 @@
+import { StatusBanner } from "@/components/admin/StatusBanner/StatusBanner";
 import { Testimonials } from "@/components/Testimonials/Testimonials";
 import { getAllSections } from "@/lib/about";
 import { AdminIcon } from "@/components/admin/AdminIcon/AdminIcon";
@@ -35,7 +36,7 @@ export default async function AdminAboutPage({ searchParams }: { searchParams: P
   return (
     <>
       <AboutAdminHeader active="/admin/about" />
-      {error && <p role="alert" style={{ color: "var(--text-error)" }}>{error}</p>}
+      {error && <StatusBanner tone="error" title="The About page could not be updated" focus>{error}</StatusBanner>}
       <div className={styles.aboutTabContent}>
         <p className={`body-small ${styles.helper}`}>
           Edit section copy and visibility here, and reorder sections by dragging

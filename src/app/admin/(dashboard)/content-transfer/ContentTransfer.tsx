@@ -2,6 +2,7 @@
 
 import { useState, type ChangeEvent } from "react";
 import { TRANSFER_GROUPS, type TransferKey, type TransferGroup } from "@/lib/contentTransfer";
+import { StatusBanner } from "@/components/admin/StatusBanner/StatusBanner";
 import styles from "../admin.module.css";
 import transfer from "./ContentTransfer.module.css";
 
@@ -23,6 +24,7 @@ export default function ContentTransfer({ extensionGroups, insightsEnabled }: { 
   const [exportSelection, setExportSelection] = useState<Selection>({ content: [], images: [] });
   const [file, setFile] = useState<File | null>(null);
   const [message, setMessage] = useState("");
+  const [messageTone, setMessageTone] = useState<"success" | "error">("success");
   const [busy, setBusy] = useState(false);
 
   async function chooseFile(event: ChangeEvent<HTMLInputElement>) {
@@ -33,7 +35,7 @@ export default function ContentTransfer({ extensionGroups, insightsEnabled }: { 
       const payload = JSON.parse(await next.text()) as Record<string, unknown>;
       if (payload.format !== "conscept-content" || payload.version !== 1) throw new Error("Choose a compatible content export.");
       setFile(next);
-    } catch (error) { setMessage(error instanceof Error ? error.message : "Could not read this file."); }
+    } catch (error) { setMessageTone("error"); setMessage(error instanceof Error ? error.message : "Could not read this file."); }
   }
 
   async function exportContent() {
@@ -53,8 +55,8 @@ export default function ContentTransfer({ extensionGroups, insightsEnabled }: { 
         const blob = await response.blob();
         const url = URL.createObjectURL(blob); const anchor = document.createElement("a"); anchor.href = url; anchor.download = suggestedName; anchor.click(); URL.revokeObjectURL(url);
       }
-      setMessage("Content export saved.");
-    } catch (error) { if (!(error instanceof DOMException && error.name === "AbortError")) setMessage(error instanceof Error ? error.message : "Export failed."); }
+      setMessageTone("success"); setMessage("Content export saved.");
+    } catch (error) { if (!(error instanceof DOMException && error.name === "AbortError")) { setMessageTone("error"); setMessage(error instanceof Error ? error.message : "Export failed."); } }
     finally { setBusy(false); }
   }
 
@@ -70,16 +72,17 @@ export default function ContentTransfer({ extensionGroups, insightsEnabled }: { 
       if (!response.ok) throw new Error(result.error ?? "Import failed.");
       const pending = result.pendingCategories ? ` Category assignments for ${result.pendingCategories} missing case ${result.pendingCategories === 1 ? "study are" : "studies are"} saved and will be restored when those case studies are imported or created.` : "";
       const missing = result.missingInsightMedia?.length ? ` Article media not found: ${result.missingInsightMedia.join(", ")}. Import the missing files or replace the media.` : "";
-      setMessage(`Content imported successfully.${pending}${missing}`);
-    } catch (error) { setMessage(error instanceof Error ? error.message : "Import failed."); }
+      setMessageTone("success"); setMessage(`Content imported successfully.${pending}${missing}`);
+    } catch (error) { setMessageTone("error"); setMessage(error instanceof Error ? error.message : "Import failed."); }
     finally { setBusy(false); }
   }
 
   return <>
     <div className={`${styles.pageHeader} ${styles.pageHeaderStacked}`}><p className="label-eyebrow">CONTENT TRANSFER</p><h1 className="heading-01">Move your content</h1><p className={`body-small ${styles.helper}`}>Choose what to transfer, including images where needed. Importing updates matching content on this site.</p></div>
+    {message && <StatusBanner key={`${messageTone}:${message}`} tone={messageTone} focus>{message}</StatusBanner>}
     <div className={transfer.layout}>
       <section className={transfer.panel} aria-labelledby="export-heading"><div><h2 id="export-heading" className="heading-02">Export content</h2><p className="body-small">Download the selected content as a JSON file.</p></div><Choices selection={exportSelection} setSelection={setExportSelection} groups={groups} /><button className={styles.submit} type="button" onClick={exportContent} disabled={busy || !exportSelection.content.length}>Export content</button></section>
       <section className={transfer.panel} aria-labelledby="import-heading"><div><h2 id="import-heading" className="heading-02">Import content</h2><p className="body-small">Import everything included in an export file. Matching content will be updated.</p></div><label className={transfer.fileLabel}>Choose export file<input type="file" accept="application/json,.json" onChange={chooseFile} /></label>{file && <p className="body-small">{file.name}</p>}<button className={styles.secondaryButton} type="button" onClick={importContent} disabled={busy || !file}>Import content</button></section>
-    </div>{message && <p className={transfer.status} role="status">{message}</p>}
+    </div>
   </>;
 }

@@ -7,13 +7,14 @@ export type DashboardContentLabel = { path: string; title: string; editHref?: st
 export type DashboardContentCheck = { label: string; detail: string; href: string; group: "Publishing" | "Essentials" | "Metadata" };
 export type DashboardContentSummary = { stats: readonly { kind: "published" | "draft"; label: string; value: number; href: string }[]; checks: readonly DashboardContentCheck[] };
 export type AdminNavigationItem = { label: string; href: string; icon: string; group: "Content"; replaceHref?: string };
+export type ExtensionInventory = { rows: readonly { label: string; value: string }[]; hidden: readonly string[]; retained: readonly string[] };
 
 /** A registered extension is installed; enablement is a separate runtime decision. */
 export type PlatformExtension = {
   readonly id: string;
   readonly contractVersion: 1;
   readonly isEnabled: () => boolean;
-  readonly listing?: { readonly name: string; readonly description: string };
+  readonly listing?: { readonly name: string; readonly description: string; readonly icon?: string; readonly manage?: { label: string; href: string }; readonly preview?: string; readonly inventory?: (db: DatabaseSync, enabled: boolean) => ExtensionInventory };
   readonly homepageSections?: readonly { readonly key: string; readonly label: string; readonly groupWith?: readonly string[]; readonly groupingNote?: string }[];
   readonly aboutSections?: readonly { readonly key: string; readonly label: string }[];
   readonly heroCollageItems?: (db: DatabaseSync, now: string) => readonly HeroCollageItem[];
@@ -74,6 +75,7 @@ export type ExtensionMigrationStage = "preSchema" | "schema" | "afterCoreSchema"
 /** Preserve registration order; fail early rather than running a module twice. */
 export function createExtensionRegistry(extensions: readonly PlatformExtension[]): readonly PlatformExtension[] {
   const ids = new Set<string>();
+  const footerKeys = new Set<string>();
   for (const extension of extensions) {
     if (typeof extension.id !== "string" || !/^[a-z][a-z0-9-]*$/.test(extension.id)) throw new Error(`Invalid extension ID: ${extension.id}`);
     if (extension.contractVersion !== 1) throw new Error(`Unsupported extension contract for ${extension.id}`);
@@ -94,7 +96,11 @@ export function createExtensionRegistry(extensions: readonly PlatformExtension[]
     if (extension.aboutSections && (!Array.isArray(extension.aboutSections) || extension.aboutSections.some((section) => !section || typeof section.key !== "string" || !/^[a-z][a-z0-9_]*$/.test(section.key) || typeof section.label !== "string" || !section.label.trim()))) throw new Error(`Invalid About contribution for ${extension.id}`);
     if (extension.transfer && (!/^[a-z][a-zA-Z0-9]*$/.test(extension.transfer.key) || typeof extension.transfer.exportRecords !== "function" || typeof extension.transfer.importRecords !== "function")) throw new Error(`Invalid transfer contribution for ${extension.id}`);
     if (extension.navigation?.pageSlugs !== undefined && (!Array.isArray(extension.navigation.pageSlugs) || extension.navigation.pageSlugs.some((slug) => typeof slug !== "string" || !/^[a-z0-9-]+$/.test(slug)))) throw new Error(`Invalid navigation pages for ${extension.id}`);
-    if (extension.navigation?.footer && typeof extension.navigation.footer.links !== "function") throw new Error(`Invalid footer contribution for ${extension.id}`);
+    if (extension.navigation?.footer) {
+      const footer = extension.navigation.footer;
+      if (!/^footer_show_[a-z][a-z0-9_]*$/.test(footer.settingKey) || ["footer_show_navigation", "footer_show_contact"].includes(footer.settingKey) || footerKeys.has(footer.settingKey) || typeof footer.title !== "string" || !footer.title.trim() || typeof footer.indexLink?.label !== "string" || typeof footer.indexLink?.href !== "string" || !footer.indexLink.href.startsWith("/") || typeof footer.links !== "function") throw new Error(`Invalid footer contribution for ${extension.id}`);
+      footerKeys.add(footer.settingKey);
+    }
     for (const stage of ["preSchema", "schema", "afterCoreSchema", "beforeCategories", "afterStarterContent", "afterCategories"] as const) {
       const hook = extension.migrations?.[stage];
       if (hook !== undefined && typeof hook !== "function") throw new Error(`Invalid ${stage} migration for ${extension.id}`);

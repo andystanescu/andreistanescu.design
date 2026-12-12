@@ -1,0 +1,11 @@
+.banner { display: flex; align-items: flex-start; gap: var(--space-150); width: 100%; padding: var(--space-200); border: 1px solid; border-radius: var(--radius-md); }
+.error { background: var(--bg-error); border-color: var(--border-error); color: var(--text-error); --status-icon: url('/assets/lattice/status-error.svg'); }
+.warning { background: var(--bg-warning); border-color: var(--border-warning); color: var(--text-warning); --status-icon: url('/assets/lattice/status-warning.svg'); }
+.info { background: var(--bg-info); border-color: var(--border-info); color: var(--text-info); --status-icon: url('/assets/lattice/status-info.svg'); }
+.success { background: var(--bg-success); border-color: var(--border-success); color: var(--text-success); --status-icon: url('/assets/lattice/status-success.svg'); }
+.icon { flex: 0 0 20px; width: 20px; height: 20px; background: currentColor; mask: var(--status-icon) center / contain no-repeat; }
+.content { display: grid; flex: 1; min-width: 0; gap: var(--space-50); }
+.title { font: 500 14px/1.2 var(--font-family-body); }
+.message { font: 400 14px/1.6 var(--font-family-body); overflow-wrap: anywhere; }
+.action { padding-top: var(--space-50); font: 500 14px/1.2 var(--font-family-body); text-decoration: underline; }
+.dismiss { display: grid; place-items: center; flex: 0 0 24px; width: 24px; height: 24px; color: inherit; border: 0; background: transparent; cursor: pointer; }

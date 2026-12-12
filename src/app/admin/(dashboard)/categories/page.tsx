@@ -1,3 +1,4 @@
+import { StatusBanner } from "@/components/admin/StatusBanner/StatusBanner";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { AdminIcon } from "@/components/admin/AdminIcon/AdminIcon";
@@ -16,7 +17,7 @@ export default async function CategoriesPage({ searchParams }: { searchParams: P
   return <>
     <div className={styles.pageHeaderGroup}><div className={styles.pageHeader}><h1 className="heading-01">{contribution?.title ?? "Categories"}</h1></div>{contribution?.tabs}</div>
     <p className={`body-small ${styles.helper}`}>{contribution?.description ?? "Organise case studies using categories for your capabilities and areas of expertise."}</p>
-    {error && <p role="alert" style={{ color: "var(--border-error)" }}>{error}</p>}
+    {error && <StatusBanner tone="error" title="The change could not be completed" focus>{error}</StatusBanner>}
     <form className={styles.form} action="/api/admin/categories" method="POST">
       <label className={styles.field}><span className="label-small">New category</span><input className={styles.input} name="name" required maxLength={120} /></label>
       <div className={styles.formActions}><button className={styles.submit} type="submit">Add category</button></div>

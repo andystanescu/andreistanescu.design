@@ -5,11 +5,12 @@ import { updateServiceCategory, reorderServiceCategories, prepareServiceCategory
 import { seedServices } from "./seed";
 import { exportServices, importServices } from "./contentTransfer";
 import { serviceDashboardLabels } from "./dashboardContent";
+import { servicesExtensionInventory } from "./extensionInventory";
 
 export const servicesExtension: PlatformExtension = {
   id: "services",
   contractVersion: 1,
-  listing: { name: "Services", description: "Service pages and service-specific content." },
+  listing: { name: "Services", description: "Service pages and the content specific to each service.", icon: "admin-services", manage: { label: "Manage services", href: "/admin/categories" }, preview: "/services", inventory: servicesExtensionInventory },
   isEnabled: servicesAvailable,
   adminNavigation: [{ group: "Content", label: "Services", href: "/admin/categories", icon: "admin-services", replaceHref: "/admin/categories" }],
   dashboardContentLabels: serviceDashboardLabels,

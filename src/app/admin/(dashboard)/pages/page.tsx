@@ -3,20 +3,20 @@ import { AdminIcon } from "@/components/admin/AdminIcon/AdminIcon";
 import { getGenericPages, getMainNavPages, getNavLinks, getPublishedPage, RELOCATED_PAGE_SLUGS } from "@/lib/pages";
 import { NavigationPreview } from "@/components/admin/NavigationPreview/NavigationPreview";
 import { FooterEditor } from "@/components/admin/FooterEditor/FooterEditor";
+import { StatusBanner } from "@/components/admin/StatusBanner/StatusBanner";
 import { getSettings } from "@/lib/settings";
-import { getServiceItems } from "@/lib/serviceItems";
 import styles from "../admin.module.css";
 import { insightsAvailable } from "@/lib/features";
 import { db } from "@/lib/db";
 import { installedExtensions } from "@/platform/extensions/installed";
-import { extensionPageAvailable } from "@/platform/extensions/navigation";
+import { extensionFooterControls } from "@/platform/extensions/navigation";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminPagesPage({ searchParams }: { searchParams: Promise<{ saved?: string }> }) {
   const query = await searchParams;
   const settings = getSettings();
-  const servicesEnabled = extensionPageAvailable(db, installedExtensions, "services");
+  const footerSections = extensionFooterControls(db, installedExtensions);
   const pages = getGenericPages();
   const navPages = getMainNavPages().filter((page) => page.visible && page.slug !== "approach");
   const otherPages = pages.filter((page) => !page.show_in_nav);
@@ -60,8 +60,8 @@ export default async function AdminPagesPage({ searchParams }: { searchParams: P
           </ul>
         </section>}
       </div>
-      {query.saved === "footer" && <p role="status" className="body-small">Footer settings saved.</p>}
-      <FooterEditor initial={{ message: settings.footer_message, services: servicesEnabled && settings.footer_show_services === "1", navigation: settings.footer_show_navigation === "1", contact: settings.footer_show_contact === "1", label: settings.footer_contact_label, copyright: settings.footer_copyright, contactTitle: settings.footer_contact_title, contactMessage: settings.footer_contact_message }} logoIdentity={settings.logo_identity} logoImage={settings.logo_image} services={servicesEnabled ? getServiceItems().map((item) => item.title) : []} servicesEnabled={servicesEnabled} insightsEnabled={insightsAvailable()} navigation={getNavLinks().map((item) => item.label)} legal={[...(getPublishedPage("privacy") ? ["Privacy"] : []), ...(getPublishedPage("terms") ? ["Terms"] : [])]} />
+      {query.saved === "footer" && <StatusBanner tone="success" title="Footer updated" focus>Your changes are now reflected in the website footer.</StatusBanner>}
+      <FooterEditor initial={{ message: settings.footer_message, navigation: settings.footer_show_navigation === "1", contact: settings.footer_show_contact === "1", label: settings.footer_contact_label, copyright: settings.footer_copyright, contactTitle: settings.footer_contact_title, contactMessage: settings.footer_contact_message }} logoIdentity={settings.logo_identity} logoImage={settings.logo_image} extensionSections={footerSections} insightsEnabled={insightsAvailable()} navigation={getNavLinks().map((item) => item.label)} legal={[...(getPublishedPage("privacy") ? ["Privacy"] : []), ...(getPublishedPage("terms") ? ["Terms"] : [])]} />
     </>
   );
 }

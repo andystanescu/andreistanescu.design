@@ -1,3 +1,4 @@
+import { StatusBanner } from "@/components/admin/StatusBanner/StatusBanner";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { CategoryEditor } from "@/components/admin/CategoryEditor/CategoryEditor";
@@ -15,7 +16,7 @@ export default async function EditCategoryPage({ params, searchParams }: { param
   const contribution = getCategoryEditorContribution(db, category.id);
   return <>
     <h1 className="heading-01">{contribution?.title ?? "Edit category"}</h1>
-    {error && <p role="alert" style={{ color: "var(--border-error)" }}>{error}</p>}
+    {error && <StatusBanner tone="error" title="The category could not be updated" focus>{error}</StatusBanner>}
     <CategoryEditor category={{ ...category }}>{contribution?.controls}</CategoryEditor>
     <CategoryDeleteActions id={category.id} name={category.name} hasService={contribution?.hasService ?? false} insightsEnabled={insightsAvailable()} />
   </>;
