@@ -11,7 +11,8 @@ import { getEngagementDashboardData, type EngagementRange } from "@/lib/analytic
 import { ukDateTimeValue } from "@/lib/dateUtils";
 import styles from "./dashboard-home.module.css";
 import { installedExtensions } from "@/platform/extensions/installed";
-import { dashboardContentLabels } from "@/platform/extensions/dashboardContent";
+import { dashboardContentLabels, dashboardContentSummaries } from "@/platform/extensions/dashboardContent";
+import { isValidSlug, metadataIssues, stripMarkup } from "@/lib/dashboardContentChecks";
 
 export const dynamic = "force-dynamic";
 
@@ -31,7 +32,6 @@ export default async function AdminHomePage({ searchParams }: { searchParams?: P
     : "Not started";
   const earlySample = overview.current.sessions < 20;
   const caseStudies = db.prepare("SELECT id, slug, title, description, body, tags, thumbnail_image, cover_image, published, body_draft_enabled, meta_title, meta_description, canonical_url, og_image FROM case_studies ORDER BY id DESC").all() as Array<{ id: number; slug: string; title: string; description: string; body: string; tags: string; thumbnail_image: string; cover_image: string; published: number; body_draft_enabled: number; meta_title: string; meta_description: string; canonical_url: string; og_image: string }>;
-  const insights = insightsAvailable() ? db.prepare("SELECT id, slug, title, excerpt, body, tags, thumbnail_image, cover_image, published, scheduled_at, meta_title, meta_description, canonical_url, og_image FROM insights ORDER BY id DESC").all() as Array<{ id: number; slug: string; title: string; excerpt: string; body: string; tags: string; thumbnail_image: string; cover_image: string; published: number; scheduled_at: string; meta_title: string; meta_description: string; canonical_url: string; og_image: string }> : [];
   const extensionLabels = dashboardContentLabels(db, installedExtensions);
   const contentTitles = Object.fromEntries([...caseStudies.map((item) => [`/work/${item.slug}`, item.title]), ...extensionLabels.map((item) => [item.path, item.title])]);
   const contentEditLinks = Object.fromEntries([...caseStudies.map((item) => [`/work/${item.slug}`, `/admin/case-studies/${item.id}`]), ...extensionLabels.filter((item) => item.editHref).map((item) => [item.path, item.editHref!])]);
@@ -39,10 +39,9 @@ export default async function AdminHomePage({ searchParams }: { searchParams?: P
   const recentSubmissions = submissions.slice(0, 5);
   const olderSubmissions = submissions.slice(5);
   const publishedCaseStudies = caseStudies.filter((item) => item.published).length;
-  const publishedArticles = insights.filter((item) => item.published).length;
   const draftCaseStudies = caseStudies.filter((item) => !item.published).length;
-  const draftArticles = insights.filter((item) => !item.published).length;
   const now = ukDateTimeValue();
+  const extensionSummaries = dashboardContentSummaries(db, installedExtensions, now);
   const contentChecks: Array<{ label: string; detail: string; href: string; group: "Publishing" | "Essentials" | "Metadata" }> = [];
   for (const item of caseStudies) {
     const href = `/admin/case-studies/${item.id}`;
@@ -57,19 +56,7 @@ export default async function AdminHomePage({ searchParams }: { searchParams?: P
     if (!item.tags.trim()) contentChecks.push({ label: title, detail: "No service or topic tags", href, group: "Essentials" });
     contentChecks.push(...metadataIssues({ title: item.title, metaTitle: item.meta_title, metaDescription: item.meta_description, sourceDescription: item.description, canonicalUrl: item.canonical_url, ogImage: item.og_image, thumbnail: item.thumbnail_image, cover: item.cover_image }).map((detail) => ({ label: title, detail, href, group: "Metadata" as const })));
   }
-  for (const item of insights) {
-    const href = `/admin/insights/${item.id}`;
-    const title = item.title.trim() || `Article ${item.id}`;
-    if (!item.published) contentChecks.push({ label: title, detail: "Draft · review and publish when ready", href, group: "Publishing" });
-    else if (item.scheduled_at && new Date(item.scheduled_at) > new Date(now)) contentChecks.push({ label: title, detail: `Scheduled · publishes ${item.scheduled_at.replace("T", " ")} UK time`, href, group: "Publishing" });
-    if (!item.title.trim()) contentChecks.push({ label: title, detail: "Missing title", href, group: "Essentials" });
-    if (!item.slug.trim() || !isValidSlug(item.slug)) contentChecks.push({ label: title, detail: "Missing or invalid page slug", href, group: "Essentials" });
-    if (!item.excerpt.trim()) contentChecks.push({ label: title, detail: "Missing excerpt", href, group: "Essentials" });
-    if (!stripMarkup(item.body)) contentChecks.push({ label: title, detail: "Missing article content", href, group: "Essentials" });
-    if (!item.thumbnail_image.trim()) contentChecks.push({ label: title, detail: "Missing thumbnail image", href, group: "Essentials" });
-    if (!item.tags.trim()) contentChecks.push({ label: title, detail: "No article tags", href, group: "Essentials" });
-    contentChecks.push(...metadataIssues({ title: item.title, metaTitle: item.meta_title, metaDescription: item.meta_description, sourceDescription: item.excerpt, canonicalUrl: item.canonical_url, ogImage: item.og_image, thumbnail: item.thumbnail_image, cover: item.cover_image }).map((detail) => ({ label: title, detail, href, group: "Metadata" as const })));
-  }
+  contentChecks.push(...extensionSummaries.flatMap((summary) => summary.checks));
   const visibleContentChecks = contentChecks.slice(0, 5);
   const remainingContentChecks = contentChecks.slice(5);
 
@@ -121,26 +108,11 @@ export default async function AdminHomePage({ searchParams }: { searchParams?: P
         </div>
       </div>
     </section>
-    <section className={styles.dashboardSection} aria-labelledby="general-metrics"><SectionHeading id="general-metrics" title="Content status · all time" /><div className={styles.stats}><ContentStat href="/admin/case-studies" value={publishedCaseStudies} label="Published case studies" />{insightsAvailable() && <ContentStat href="/admin/insights" value={publishedArticles} label="Published articles" />}<ContentStat href="/admin/case-studies?status=draft" value={draftCaseStudies} label="Draft case studies" />{insightsAvailable() && <ContentStat href="/admin/insights?status=draft" value={draftArticles} label="Draft articles" />}</div></section>
+    <section className={styles.dashboardSection} aria-labelledby="general-metrics"><SectionHeading id="general-metrics" title="Content status · all time" /><div className={styles.stats}><ContentStat href="/admin/case-studies" value={publishedCaseStudies} label="Published case studies" />{extensionSummaries.flatMap((summary) => summary.stats.filter((stat) => stat.kind === "published")).map((stat) => <ContentStat key={stat.href} {...stat} />)}<ContentStat href="/admin/case-studies?status=draft" value={draftCaseStudies} label="Draft case studies" />{extensionSummaries.flatMap((summary) => summary.stats.filter((stat) => stat.kind === "draft")).map((stat) => <ContentStat key={stat.href} {...stat} />)}</div></section>
   </div>;
 }
 
 function SectionHeading({ id, title }: { id: string; title: string }) { return <h2 id={id} className={styles.sectionHeading}>{title}</h2>; }
 function parsePageNumber(value?: string | string[]) { const number = Number(Array.isArray(value) ? value[0] : value); return Number.isSafeInteger(number) && number > 0 ? Math.min(number, 1_000_000) : 1; }
 function formatSubmissionDate(value: string) { const timestamp = value.includes("T") ? value : `${value.replace(" ", "T")}Z`; return new Date(timestamp).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); }
-function stripMarkup(value: string) { return value.replace(/<[^>]*>/g, " ").replace(/&nbsp;/gi, " ").replace(/\s+/g, " ").trim(); }
-function isValidSlug(value: string) { return /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value); }
-function isHttpUrl(value: string) { try { const url = new URL(value); return url.protocol === "http:" || url.protocol === "https:"; } catch { return false; } }
-function isValidImageReference(value: string) { if (value.startsWith("//")) return false; return /^[a-z][a-z0-9+.-]*:/i.test(value) ? isHttpUrl(value) : true; }
-function metadataIssues(input: { title: string; metaTitle: string; metaDescription: string; sourceDescription: string; canonicalUrl: string; ogImage: string; thumbnail: string; cover: string }) {
-  const issues: string[] = [];
-  if (input.metaTitle.length > 60) issues.push("SEO title exceeds 60 characters");
-  if (input.metaDescription.length > 160) issues.push("SEO description exceeds 160 characters");
-  if (input.canonicalUrl && !isHttpUrl(input.canonicalUrl)) issues.push("Canonical URL is invalid · use a full http(s) URL");
-  if (input.ogImage && !isValidImageReference(input.ogImage)) issues.push("Social image URL is invalid");
-  if (!input.ogImage && !input.thumbnail && !input.cover) issues.push("No social sharing image or fallback is set");
-  if (!(input.metaTitle || input.title).trim()) issues.push("Search title is missing");
-  if (!(input.metaDescription || input.sourceDescription).trim()) issues.push("Search description is missing");
-  return issues;
-}
 function ContentStat({ href, value, label, detail }: { href: string; value: number; label: string; detail?: string }) { return <Link href={href} className={styles.stat}><span className={styles.statValue}>{value}</span><span className="body-small">{label}</span>{detail && <span className={styles.statDetail}>{detail}</span>}</Link>; }

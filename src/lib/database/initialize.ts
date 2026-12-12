@@ -12,9 +12,10 @@ import { ensureMigrationTable, runCoreMigration } from "./migrationRunner";
 import { seedBeforeExtensions, seedAfterExtensions } from "./starterContent";
 
 /** The initialization transaction preserves the established extension ordering. */
-export function initializeDatabase(db: DatabaseSync, extensions: readonly PlatformExtension[]) {
+export function initializeDatabase(db: DatabaseSync, extensions: readonly PlatformExtension[], beforeExtensions?: () => void) {
   db.exec("BEGIN IMMEDIATE;");
   try {
+    beforeExtensions?.();
     const enabledModules = enabledExtensions(extensions);
     ensureMigrationTable(db);
     runCoreMigration(db, 1, "create-core-schema", createCoreSchema);

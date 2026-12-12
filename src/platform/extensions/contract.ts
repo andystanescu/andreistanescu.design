@@ -4,12 +4,16 @@ export type HeroCollageItem = { kind: string; slug: string; title: string; image
 export type RelatedReadingContent = { slug: string; title: string; body: string; thumbnail_image: string };
 export type HomepageEvidenceOption = { id: number; type: "article"; title: string; href: string };
 export type DashboardContentLabel = { path: string; title: string; editHref?: string };
+export type DashboardContentCheck = { label: string; detail: string; href: string; group: "Publishing" | "Essentials" | "Metadata" };
+export type DashboardContentSummary = { stats: readonly { kind: "published" | "draft"; label: string; value: number; href: string }[]; checks: readonly DashboardContentCheck[] };
+export type AdminNavigationItem = { label: string; href: string; icon: string; group: "Content"; replaceHref?: string };
 
 /** A registered extension is installed; enablement is a separate runtime decision. */
 export type PlatformExtension = {
   readonly id: string;
   readonly contractVersion: 1;
   readonly isEnabled: () => boolean;
+  readonly listing?: { readonly name: string; readonly description: string };
   readonly homepageSections?: readonly { readonly key: string; readonly label: string; readonly groupWith?: readonly string[]; readonly groupingNote?: string }[];
   readonly aboutSections?: readonly { readonly key: string; readonly label: string }[];
   readonly heroCollageItems?: (db: DatabaseSync, now: string) => readonly HeroCollageItem[];
@@ -17,6 +21,8 @@ export type PlatformExtension = {
   readonly homepageEvidence?: (db: DatabaseSync, now: string) => readonly HomepageEvidenceOption[];
   readonly existingTagValues?: (db: DatabaseSync) => readonly string[];
   readonly dashboardContentLabels?: (db: DatabaseSync) => readonly DashboardContentLabel[];
+  readonly dashboardContentSummary?: (db: DatabaseSync, now: string) => DashboardContentSummary;
+  readonly adminNavigation?: readonly AdminNavigationItem[];
   readonly transfer?: {
     readonly key: string;
     readonly label: string;
@@ -72,11 +78,14 @@ export function createExtensionRegistry(extensions: readonly PlatformExtension[]
     if (typeof extension.id !== "string" || !/^[a-z][a-z0-9-]*$/.test(extension.id)) throw new Error(`Invalid extension ID: ${extension.id}`);
     if (extension.contractVersion !== 1) throw new Error(`Unsupported extension contract for ${extension.id}`);
     if (typeof extension.isEnabled !== "function") throw new Error(`Missing enablement check for ${extension.id}`);
+    if (extension.listing && (typeof extension.listing.name !== "string" || !extension.listing.name.trim() || typeof extension.listing.description !== "string")) throw new Error(`Invalid extension listing for ${extension.id}`);
     if (extension.heroCollageItems !== undefined && typeof extension.heroCollageItems !== "function") throw new Error(`Invalid hero collage contribution for ${extension.id}`);
     if (extension.relatedReading && (extension.relatedReading.contentType !== "article" || typeof extension.relatedReading.list !== "function" || typeof extension.relatedReading.find !== "function")) throw new Error(`Invalid related reading contribution for ${extension.id}`);
     if (extension.homepageEvidence !== undefined && typeof extension.homepageEvidence !== "function") throw new Error(`Invalid homepage evidence contribution for ${extension.id}`);
     if (extension.existingTagValues !== undefined && typeof extension.existingTagValues !== "function") throw new Error(`Invalid tag contribution for ${extension.id}`);
     if (extension.dashboardContentLabels !== undefined && typeof extension.dashboardContentLabels !== "function") throw new Error(`Invalid dashboard content contribution for ${extension.id}`);
+    if (extension.dashboardContentSummary !== undefined && typeof extension.dashboardContentSummary !== "function") throw new Error(`Invalid dashboard summary contribution for ${extension.id}`);
+    if (extension.adminNavigation && (!Array.isArray(extension.adminNavigation) || extension.adminNavigation.some((item) => !item || item.group !== "Content" || typeof item.label !== "string" || !item.label.trim() || typeof item.href !== "string" || !item.href.startsWith("/admin/") || typeof item.icon !== "string" || !/^[a-z0-9-]+$/.test(item.icon) || (item.replaceHref !== undefined && (typeof item.replaceHref !== "string" || !item.replaceHref.startsWith("/admin/")))))) throw new Error(`Invalid admin navigation contribution for ${extension.id}`);
     if (extension.homepageSections && (!Array.isArray(extension.homepageSections) || extension.homepageSections.some((section) =>
       !section || typeof section.key !== "string" || !/^[a-z][a-z0-9_]*$/.test(section.key) ||
       typeof section.label !== "string" || !section.label.trim() ||

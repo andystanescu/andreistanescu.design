@@ -9,7 +9,9 @@ import { serviceDashboardLabels } from "./dashboardContent";
 export const servicesExtension: PlatformExtension = {
   id: "services",
   contractVersion: 1,
+  listing: { name: "Services", description: "Service pages and service-specific content." },
   isEnabled: servicesAvailable,
+  adminNavigation: [{ group: "Content", label: "Services", href: "/admin/categories", icon: "admin-services", replaceHref: "/admin/categories" }],
   dashboardContentLabels: serviceDashboardLabels,
   homepageSections: [{ key: "services", label: "Services", groupWith: ["approach"], groupingNote: "Services and Approach stay together at the position of whichever comes first in the list. Their order follows the list." }],
   transfer: {

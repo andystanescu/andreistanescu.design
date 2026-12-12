@@ -35,7 +35,7 @@ The installed extension registry supplies Insights and Services migration hooks.
 - `src/lib/db.ts` delegates Services schema, seed and category migration to its registered extension; Insights migrations use the same registry. The current site composition still statically imports both extensions.
 - Core category routes under `src/app/api/admin/categories/**` update Services, call Insights category helpers, and protect stored add-on records while a feature is disabled. `src/lib/serviceCategoryEditor.ts` and `src/lib/serviceCategoryOperations.ts` also couple the shared category editor to Services and, in places, Insights. Preserve rename, reorder, delete, alias and disabled-module safeguards.
 - Core owns the shared category form and ordered category list. Services supplies the editor fields, list status, toggle and service query when registered and enabled; Core retains a category-only save path and list without querying Services tables. The application admin composition still statically registers Services contributions and must become part of a separate distribution.
-- Dashboard content names and edit links come from enabled Services and Insights contributions. Core still queries Insights for publication counts and attention checks; those need their own contributions. `src/components/admin/AdminNav/**` and `AdminSidebar` receive feature booleans and need an installation-aware boundary.
+- Dashboard content names, edit links, article counts and article attention checks come from enabled extension contributions. Desktop and mobile admin navigation share registry-provided entries; Core retains Categories when Services is unavailable.
 
 ### Transfer and cross-feature references
 

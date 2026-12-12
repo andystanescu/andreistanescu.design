@@ -4,6 +4,9 @@ const { DatabaseSync } = require("node:sqlite");
 const fs = require("node:fs");
 const path = require("node:path");
 const ts = require("typescript");
+const preferenceDb = new DatabaseSync(":memory:");
+preferenceDb.exec("CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT)");
+globalThis.__conscept_db = preferenceDb;
 
 // Load the real initializer and its TypeScript dependencies without starting
 // the application or opening its persistent database.
@@ -17,7 +20,7 @@ function load(file) {
   const js = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText;
   const localRequire = (specifier) => {
     if (specifier.startsWith("@/")) return load(path.join(process.cwd(), "src", `${specifier.slice(2)}.ts`));
-    if (specifier.startsWith(".")) return load(path.join(path.dirname(filename), `${specifier}.ts`));
+    if (specifier.startsWith(".")) return load(path.join(path.dirname(filename), specifier.endsWith(".ts") ? specifier : `${specifier}.ts`));
     return require(specifier);
   };
   new Function("require", "module", "exports", js)(localRequire, loaded, loaded.exports);
@@ -157,4 +160,15 @@ test("failed initialization rolls back schema and migration markers", () => {
   initializeDatabase(db, []);
   assert.equal(db.prepare("SELECT COUNT(*) AS count FROM core_schema_migrations").get().count, 5);
   db.close();
+});
+
+test("enabling an extension rolls its preference back if migration fails", () => {
+  const db = new DatabaseSync(":memory:");
+  try {
+    initializeDatabase(db, []);
+    db.prepare("INSERT INTO settings (key, value) VALUES (?, ?)").run("extension_enabled_example", "0");
+    const extension = { id: "example", contractVersion: 1, isEnabled: () => db.prepare("SELECT value FROM settings WHERE key = ?").get("extension_enabled_example").value === "1", migrations: { schema: () => { throw new Error("migration failed"); } } };
+    assert.throws(() => initializeDatabase(db, [extension], () => db.prepare("UPDATE settings SET value = '1' WHERE key = ?").run("extension_enabled_example")), /migration failed/);
+    assert.equal(db.prepare("SELECT value FROM settings WHERE key = ?").get("extension_enabled_example").value, "0");
+  } finally { db.close(); }
 });

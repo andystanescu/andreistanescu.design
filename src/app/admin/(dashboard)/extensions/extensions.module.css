@@ -1,0 +1,15 @@
+.card {
+  width: 100%;
+  min-width: 0;
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-300);
+}
+
+.heading h2 {
+  min-width: 0;
+}
