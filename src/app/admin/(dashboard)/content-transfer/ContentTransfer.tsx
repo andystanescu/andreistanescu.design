@@ -19,8 +19,8 @@ function Choices({ selection, setSelection, groups }: { selection: Selection; se
   </div>)}</fieldset>;
 }
 
-export default function ContentTransfer({ extensionGroups, insightsEnabled }: { extensionGroups: readonly TransferGroup[]; insightsEnabled: boolean }) {
-  const groups: readonly TransferGroup[] = TRANSFER_GROUPS.filter(({ key }) => insightsEnabled || key !== "insights").flatMap((group) => group.key === "siteSettings" ? [...extensionGroups, group] : [group]);
+export default function ContentTransfer({ extensionGroups }: { extensionGroups: readonly TransferGroup[] }) {
+  const groups: readonly TransferGroup[] = TRANSFER_GROUPS.flatMap((group) => group.key === "siteSettings" ? [...extensionGroups, group] : [group]);
   const [exportSelection, setExportSelection] = useState<Selection>({ content: [], images: [] });
   const [file, setFile] = useState<File | null>(null);
   const [message, setMessage] = useState("");

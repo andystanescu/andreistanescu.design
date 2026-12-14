@@ -1,7 +1,7 @@
 import type { CategoryListProvider } from "@/platform/extensions/categoryList";
 import { AdminTabs } from "@/components/admin/AdminTabs/AdminTabs";
 import { ServiceToggle } from "@/components/admin/ServiceToggle/ServiceToggle";
-import { SERVICES_TABS } from "@/app/admin/(dashboard)/adminTabs";
+import { SERVICES_TABS } from "./adminTabs";
 import { getServiceCategoryListData } from "./categoryListData";
 
 export const servicesCategoryList: CategoryListProvider = (db, categories, insightsEnabled) => {

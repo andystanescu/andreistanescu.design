@@ -4,10 +4,9 @@ import { ArrowIcon } from "@/components/Icon/ArrowIcon";
 import { FooterLink } from "./FooterLink";
 import { db } from "@/lib/db";
 import { installedExtensions } from "@/platform/extensions/installed";
-import { extensionFooterSections } from "@/platform/extensions/navigation";
+import { extensionCompactFooterLinks, extensionFooterSections } from "@/platform/extensions/navigation";
 import { getSettings } from "@/lib/settings";
 import { getNavLinks, getPublishedPage } from "@/lib/pages";
-import { insightsAvailable } from "@/lib/features";
 import styles from "./Footer.module.css";
 
 type FooterProps = {
@@ -23,6 +22,7 @@ export function Footer({
   const settings = getSettings();
   const actionLabel = settings.footer_contact_label || "Let's talk";
   const extensionSections = extensionFooterSections(db, installedExtensions, settings);
+  const compactExtensionLinks = extensionCompactFooterLinks(db, installedExtensions);
   const privacyPage = getPublishedPage("privacy");
   const termsPage = getPublishedPage("terms");
   const resolvedContactPrompt = settings.footer_contact_message;
@@ -35,7 +35,7 @@ export function Footer({
         </div>
       )}
       {(settings.footer_show_navigation === "1" || extensionSections.length > 0) && <nav className={styles.compactLinks} aria-label="Footer navigation">
-        {settings.footer_show_navigation === "1" && <><FooterLink href="/work">Work</FooterLink>{insightsAvailable() && <FooterLink href="/insights">Articles</FooterLink>}<FooterLink href="/about">About</FooterLink></>}
+        {settings.footer_show_navigation === "1" && <><FooterLink href="/work">Work</FooterLink>{compactExtensionLinks.map((link) => <FooterLink key={link.href} href={link.href}>{link.label}</FooterLink>)}<FooterLink href="/about">About</FooterLink></>}
         {extensionSections.map(({ indexLink }) => <FooterLink key={indexLink.href} href={indexLink.href}>{indexLink.label}</FooterLink>)}
       </nav>}
       <p className={styles.compactCopyright}>© {settings.footer_copyright}</p>

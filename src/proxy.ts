@@ -1,6 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { SESSION_COOKIE_NAME, verifySessionToken } from "@/lib/auth";
-import { insightsAvailable, servicesAvailable } from "@/lib/features";
+import { db } from "@/lib/db";
+import { installedExtensions } from "@/platform/extensions/installed";
+import { extensionAdminRouteAvailable } from "@/platform/extensions/adminRoutes";
+import { homepageDestinationAvailable } from "@/platform/extensions/homepageDestinations";
+import { extensionPublicRouteExists } from "@/platform/extensions/publicSections";
 
 // Proxy (formerly "middleware") defaults to the Node.js runtime as of
 // Next 16, which is what verifySessionToken needs (node:crypto).
@@ -8,7 +12,7 @@ import { insightsAvailable, servicesAvailable } from "@/lib/features";
 // Covers both the admin pages AND the /api/admin mutation routes — the
 // route handlers themselves do not check auth, so this is the only gate.
 export const config = {
-  matcher: ["/admin/:path*", "/api/admin/:path*"],
+  matcher: ["/admin/:path*", "/api/admin/:path*", "/services/:path*"],
 };
 
 const PUBLIC_PATHS = new Set([
@@ -22,8 +26,13 @@ const PUBLIC_PATHS = new Set([
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  if (!servicesAvailable() && (/^\/admin\/services(?:\/|$)/.test(pathname) || /^\/api\/admin\/services(?:\/|$)/.test(pathname))) return new NextResponse("Not found", { status: 404 });
-  if (!insightsAvailable() && (/^\/admin\/insights(?:\/|$)/.test(pathname) || /^\/api\/admin\/insights(?:\/|$)/.test(pathname))) return new NextResponse("Not found", { status: 404 });
+  if (pathname === "/services" || pathname.startsWith("/services/")) {
+    if (!homepageDestinationAvailable(pathname, installedExtensions, db) || !extensionPublicRouteExists(db, installedExtensions, pathname)) {
+      return new NextResponse("Not found", { status: 404, headers: { "Cache-Control": "no-store" } });
+    }
+    return NextResponse.next();
+  }
+  if (!extensionAdminRouteAvailable(db, installedExtensions, pathname)) return new NextResponse("Not found", { status: 404 });
 
   if (PUBLIC_PATHS.has(pathname)) {
     return NextResponse.next();

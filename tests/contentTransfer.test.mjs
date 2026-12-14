@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { parseTransferSelection, settingTransferGroup, transferGroupSource, uploadFilenames } from "../src/lib/contentTransfer.ts";
 
 test("accepts only supported content groups", () => {
-  assert.deepEqual([...parseTransferSelection("insights,caseStudies,unknown")], ["insights", "caseStudies"]);
+  assert.deepEqual([...parseTransferSelection("insights,caseStudies,unknown", ["insights"])], ["insights", "caseStudies"]);
+  assert.deepEqual([...parseTransferSelection("insights,caseStudies,unknown")], ["caseStudies"]);
   assert.deepEqual([...parseTransferSelection("categories")], ["categories"]);
 });
 

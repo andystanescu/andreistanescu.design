@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 export default async function CategoriesPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const { error } = await searchParams;
   const categories = db.prepare("SELECT id, name FROM categories ORDER BY position, id").all() as Array<{ id: number; name: string }>;
-  const contribution = getInstalledCategoryListContribution(db, categories, insightsAvailable());
+  const contribution = await getInstalledCategoryListContribution(db, categories, insightsAvailable());
   return <>
     <div className={styles.pageHeaderGroup}><div className={styles.pageHeader}><h1 className="heading-01">{contribution?.title ?? "Categories"}</h1></div>{contribution?.tabs}</div>
     <p className={`body-small ${styles.helper}`}>{contribution?.description ?? "Organise case studies using categories for your capabilities and areas of expertise."}</p>

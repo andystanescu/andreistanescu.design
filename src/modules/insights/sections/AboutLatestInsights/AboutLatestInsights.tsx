@@ -5,7 +5,7 @@ import { ArticlePreview } from "@/components/insights/ArticlePreview/ArticlePrev
 import { calculateReadingTime } from "@/lib/readingTime";
 import { getSection } from "@/lib/about";
 import { AboutSectionShell } from "@/components/about/AboutSectionShell/AboutSectionShell";
-import styles from "@/components/home/LatestInsights/LatestInsights.module.css";
+import styles from "../LatestInsights/LatestInsights.module.css";
 import aboutStyles from "./AboutLatestInsights.module.css";
 
 export function AboutLatestInsights() {

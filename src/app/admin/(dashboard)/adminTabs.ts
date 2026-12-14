@@ -13,11 +13,6 @@ export const ABOUT_TABS = [
   { label: "Page settings", href: "/admin/about/settings" },
 ];
 
-export const SERVICES_TABS = [
-  { label: "Categories & services", href: "/admin/categories" },
-  { label: "Page settings", href: "/admin/services/settings" },
-];
-
 export const APPROACH_TABS = [
   { label: "Approach steps", href: "/admin/approach-steps" },
   { label: "Page settings", href: "/admin/approach-steps/settings" },

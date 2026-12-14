@@ -13,7 +13,7 @@ import { SECTION_LAYOUT_OPTIONS, canonicalSectionLayout, getServiceSectionOrder,
 import type { ServiceItem } from "@/lib/serviceItems";
 import styles from "@/app/admin/(dashboard)/admin.module.css";
 import cardStyles from "@/components/admin/InlineSectionCard/InlineSectionCard.module.css";
-import serviceStyles from "@/app/services/[slug]/service-detail.module.css";
+import serviceStyles from "@/modules/services/pages/service-detail.module.css";
 import { FilterPill } from "@/components/FilterPill/FilterPill";
 import filterStyles from "@/components/FilterPill/FilterPill.module.css";
 import navigationStyles from "@/components/admin/NavigationPreview/NavigationPreview.module.css";

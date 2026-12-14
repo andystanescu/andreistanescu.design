@@ -12,9 +12,10 @@ export type CategoryListContribution = {
 export type CategoryListProvider = (db: DatabaseSync, categories: readonly CategoryListRow[], insightsEnabled: boolean) => CategoryListContribution;
 
 /** An unregistered or disabled extension must never run its data provider. */
-export function getCategoryListContribution(db: DatabaseSync, categories: readonly CategoryListRow[], insightsEnabled: boolean, extensions: readonly PlatformExtension[], providers: Readonly<Record<string, CategoryListProvider>>): CategoryListContribution | undefined {
+export async function getCategoryListContribution(db: DatabaseSync, categories: readonly CategoryListRow[], insightsEnabled: boolean, extensions: readonly PlatformExtension[]): Promise<CategoryListContribution | undefined> {
   for (const extension of extensions) {
-    const provider = providers[extension.id];
-    if (provider && extension.isEnabled()) return provider(db, categories, insightsEnabled);
+    if (!extension.isEnabled()) continue;
+    const loader = extension.categories?.admin?.loadList;
+    if (loader) return (await loader())(db, categories, insightsEnabled);
   }
 }

@@ -8,13 +8,15 @@ import { LatticeFormations } from "./LatticeFormations";
 import { DiagramLayout } from "./DiagramLayout";
 import { HeroCollage } from "./HeroCollage";
 import styles from "./Hero.module.css";
-import { homepageDestinationAvailable } from "@/lib/features";
+import { homepageDestinationAvailable } from "@/platform/extensions/homepageDestinations";
+import { installedExtensions } from "@/platform/extensions/installed";
+import { db } from "@/lib/db";
 
 export function Hero({ preview = false }: { preview?: boolean } = {}) {
   const section = getVisibleSection("hero")!;
   const [firstSectionKey] = getSectionOrder();
   const primaryLabel = section.cta_primary_label || "See my work";
-  const allowedHref = (href: string) => homepageDestinationAvailable(href) ? href : "";
+  const allowedHref = (href: string) => homepageDestinationAvailable(href, installedExtensions, db) ? href : "";
   const primaryHref = allowedHref(section.cta_primary_href.trim());
   const secondaryLabel = section.cta_secondary_label || "Read articles";
   const secondaryHref = allowedHref(section.cta_secondary_href.trim());

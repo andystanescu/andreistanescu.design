@@ -31,11 +31,11 @@ const { initializeDatabase } = load("src/lib/database/initialize.ts");
 test("fresh initialization records core migrations and remains repeatable", () => {
   const db = new DatabaseSync(":memory:");
   initializeDatabase(db, []);
-  assert.deepEqual(db.prepare("SELECT version FROM core_schema_migrations ORDER BY version").all().map((row) => row.version), [1, 2, 3, 4, 5]);
+  assert.deepEqual(db.prepare("SELECT version FROM core_schema_migrations ORDER BY version").all().map((row) => row.version), [1, 2, 3, 4, 5, 6, 7, 8, 9]);
   db.prepare("UPDATE homepage_sections SET headline = ? WHERE key = 'hero'").run("My saved headline");
   initializeDatabase(db, []);
   assert.equal(db.prepare("SELECT headline FROM homepage_sections WHERE key = 'hero'").get().headline, "My saved headline");
-  assert.equal(db.prepare("SELECT COUNT(*) AS count FROM core_schema_migrations").get().count, 5);
+  assert.equal(db.prepare("SELECT COUNT(*) AS count FROM core_schema_migrations").get().count, 9);
   db.close();
 });
 
@@ -47,7 +47,7 @@ test("existing unversioned database upgrades without replacing saved content", (
   initializeDatabase(db, []);
   assert.equal(db.prepare("SELECT title FROM case_studies WHERE id = 1").get().title, "Existing project");
   assert.ok(db.prepare("PRAGMA table_info(case_studies)").all().some((column) => column.name === "company_name"));
-  assert.equal(db.prepare("SELECT COUNT(*) AS count FROM core_schema_migrations").get().count, 5);
+  assert.equal(db.prepare("SELECT COUNT(*) AS count FROM core_schema_migrations").get().count, 9);
   db.close();
 });
 
@@ -68,6 +68,8 @@ test("real Services and Insights initialize together and after a core-only start
   const { servicesExtension } = load("src/modules/services/extension.ts");
   const { insightsExtension } = load("src/modules/insights/extension.ts");
   const extensions = [servicesExtension, insightsExtension];
+  assert.deepEqual(servicesExtension.homepageDestinations, { routePrefixes: ["/services"], anchors: ["services"] });
+  assert.deepEqual(insightsExtension.homepageDestinations, { routePrefixes: ["/insights"] });
   const db = new DatabaseSync(":memory:");
   const previousServices = process.env.SERVICES_ADDON_ENABLED;
   const previousInsights = process.env.INSIGHTS_ADDON_ENABLED;
@@ -83,7 +85,7 @@ test("real Services and Insights initialize together and after a core-only start
     assert.ok(db.prepare("SELECT name FROM sqlite_master WHERE name = 'insights'").get());
     assert.equal(db.prepare("SELECT headline FROM homepage_sections WHERE key = 'hero'").get().headline, "Saved before installing extensions");
     initializeDatabase(db, extensions);
-    assert.equal(db.prepare("SELECT COUNT(*) AS count FROM core_schema_migrations").get().count, 5);
+    assert.equal(db.prepare("SELECT COUNT(*) AS count FROM core_schema_migrations").get().count, 9);
   } finally {
     if (previousServices === undefined) delete process.env.SERVICES_ADDON_ENABLED; else process.env.SERVICES_ADDON_ENABLED = previousServices;
     if (previousInsights === undefined) delete process.env.INSIGHTS_ADDON_ENABLED; else process.env.INSIGHTS_ADDON_ENABLED = previousInsights;
@@ -139,6 +141,83 @@ test("extension navigation preserves saved order and hides unavailable owners", 
     initializeDatabase(db, [services]);
     assert.deepEqual(db.prepare("SELECT position, show_in_nav, nav_label FROM pages WHERE slug = ?").get("services"), before);
     assert.equal(extensionPageAvailable(db, [services], "services"), true);
+  } finally { db.close(); }
+});
+
+test("Insights navigation and compact footer respect ownership without changing saved settings", () => {
+  const { insightsExtension } = load("src/modules/insights/extension.ts");
+  const navigation = load("src/platform/extensions/navigation.ts");
+  let enabled = true;
+  const insights = { ...insightsExtension, isEnabled: () => enabled };
+  const installed = [insights];
+  const db = new DatabaseSync(":memory:");
+  try {
+    initializeDatabase(db, installed);
+    db.prepare("UPDATE pages SET position = ?, show_in_nav = ?, visible = ?, nav_label = ? WHERE slug = ?").run(17, 1, 1, "My writing", "insights");
+    const before = db.prepare("SELECT position, show_in_nav, visible, nav_label FROM pages WHERE slug = 'insights'").get();
+    const code = ts.transpileModule(fs.readFileSync("src/lib/pages.ts", "utf8"), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;
+    const loaded = { exports: {} };
+    const dependencies = { "@/lib/db": { db }, "@/platform/extensions/installed": { installedExtensions: installed }, "@/platform/extensions/navigation": navigation };
+    new Function("require", "module", "exports", code)((name) => dependencies[name] ?? require(name), loaded, loaded.exports);
+    const pages = loaded.exports;
+    assert.ok(pages.getPublishedPage("insights"));
+    assert.ok(pages.getNavLinks().some((link) => link.href === "/insights" && link.label === "My writing"));
+    assert.ok(pages.getMainNavPages().some((page) => page.slug === "insights"));
+    assert.deepEqual(navigation.extensionCompactFooterLinks(db, installed), [{ label: "Articles", href: "/insights" }]);
+    enabled = false;
+    assert.equal(pages.getPublishedPage("insights"), undefined);
+    assert.equal(pages.getNavLinks().some((link) => link.href === "/insights"), false);
+    assert.equal(pages.getMainNavPages().some((page) => page.slug === "insights"), false);
+    assert.deepEqual(navigation.extensionCompactFooterLinks(db, installed), []);
+    installed.length = 0;
+    initializeDatabase(db, installed);
+    assert.equal(pages.getPublishedPage("insights"), undefined);
+    assert.deepEqual(navigation.extensionCompactFooterLinks(db, installed), []);
+    assert.equal(pages.getGenericPages().some((page) => page.slug === "insights"), false);
+    enabled = true; installed.push(insights);
+    initializeDatabase(db, installed);
+    assert.deepEqual(db.prepare("SELECT position, show_in_nav, visible, nav_label FROM pages WHERE slug = 'insights'").get(), before);
+    assert.ok(pages.getNavLinks().some((link) => link.label === "My writing"));
+    assert.deepEqual(navigation.extensionCompactFooterLinks(db, installed), [{ label: "Articles", href: "/insights" }]);
+    db.prepare("UPDATE pages SET visible = 0 WHERE slug = 'insights'").run();
+    assert.deepEqual(navigation.extensionCompactFooterLinks(db, installed), []);
+  } finally { db.close(); }
+});
+
+test("homepage destination ownership survives extension removal and restores links after reinstall", () => {
+  const { homepageDestinationAvailable } = load("src/platform/extensions/homepageDestinations.ts");
+  const extension = { id: "example", contractVersion: 1, isEnabled: () => true, homepageDestinations: { routePrefixes: ["/examples"], anchors: ["examples"] } };
+  const db = new DatabaseSync(":memory:");
+  try {
+    initializeDatabase(db, [extension]);
+    db.prepare("UPDATE homepage_sections SET cta_primary_href = ? WHERE key = 'hero'").run("/examples/item");
+    assert.equal(homepageDestinationAvailable("/examples/item", [extension], db), true);
+    initializeDatabase(db, []);
+    assert.equal(homepageDestinationAvailable("/examples/item", [], db), false);
+    assert.equal(homepageDestinationAvailable("/#examples", [], db), false);
+    assert.equal(homepageDestinationAvailable("/work", [], db), true);
+    assert.equal(db.prepare("SELECT cta_primary_href FROM homepage_sections WHERE key = 'hero'").get().cta_primary_href, "/examples/item");
+    initializeDatabase(db, [extension]);
+    assert.equal(homepageDestinationAvailable("/examples/item", [extension], db), true);
+    assert.equal(homepageDestinationAvailable("/#examples", [extension], db), true);
+  } finally { db.close(); }
+});
+
+test("admin route claims survive an extension being removed and reinstalled", () => {
+  const { extensionAdminRouteAvailable } = load("src/platform/extensions/adminRoutes.ts");
+  const extension = { id: "example", contractVersion: 1, isEnabled: () => true, adminRoutePrefixes: ["/admin/examples", "/api/admin/examples"] };
+  const db = new DatabaseSync(":memory:");
+  try {
+    initializeDatabase(db, [extension]);
+    db.prepare("UPDATE homepage_sections SET headline = ? WHERE key = 'hero'").run("Saved content");
+    assert.equal(extensionAdminRouteAvailable(db, [extension], "/admin/examples/1"), true);
+    initializeDatabase(db, []);
+    assert.equal(extensionAdminRouteAvailable(db, [], "/admin/examples/1"), false);
+    assert.equal(extensionAdminRouteAvailable(db, [], "/api/admin/examples/1"), false);
+    assert.equal(extensionAdminRouteAvailable(db, [], "/api/admin/pages"), true);
+    assert.equal(db.prepare("SELECT headline FROM homepage_sections WHERE key = 'hero'").get().headline, "Saved content");
+    initializeDatabase(db, [extension]);
+    assert.equal(extensionAdminRouteAvailable(db, [extension], "/admin/examples/1"), true);
   } finally { db.close(); }
 });
 
@@ -203,7 +282,7 @@ test("failed initialization rolls back schema and migration markers", () => {
   assert.throws(() => initializeDatabase(db, [extension]), /failed extension/);
   assert.equal(db.prepare("SELECT COUNT(*) AS count FROM sqlite_master WHERE type='table' AND name='core_schema_migrations'").get().count, 0);
   initializeDatabase(db, []);
-  assert.equal(db.prepare("SELECT COUNT(*) AS count FROM core_schema_migrations").get().count, 5);
+  assert.equal(db.prepare("SELECT COUNT(*) AS count FROM core_schema_migrations").get().count, 9);
   db.close();
 });
 

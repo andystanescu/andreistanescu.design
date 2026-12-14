@@ -1,5 +1,1 @@
-import { redirect } from "next/navigation";
-
-export default function NewServicePage() {
-  redirect("/admin/categories");
-}
+export { default } from "@/modules/services/adminPages/NewServicePage";

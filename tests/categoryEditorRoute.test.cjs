@@ -17,7 +17,7 @@ function createLoader(overrides) {
     const localRequire = (name) => {
       if (Object.hasOwn(overrides, name)) return overrides[name];
       if (name.startsWith("@/")) return load(path.join(process.cwd(), "src", `${name.slice(2)}.ts`));
-      if (name.startsWith(".")) return load(path.join(path.dirname(filename), `${name}.ts`));
+      if (name.startsWith(".")) return load(path.join(path.dirname(filename), name.endsWith(".ts") ? name : `${name}.ts`));
       return require(name);
     };
     new Function("require", "module", "exports", js)(localRequire, loaded, loaded.exports);
@@ -90,5 +90,87 @@ test("category-only editing works on a fresh database without service tables", a
     assert.equal(response.headers.get("location"), "/admin/categories");
     assert.equal(db.prepare("SELECT description FROM categories WHERE id = ?").get(id).description, "After");
     assert.equal(db.prepare("SELECT 1 FROM sqlite_master WHERE name = 'service_items'").get(), undefined);
+  } finally { db.close(); }
+});
+
+test("Insights category hooks retain articles through renames, disablement and removal", async () => {
+  const db = new DatabaseSync(":memory:"); const installedExtensions = [];
+  let insightsEnabled = true; let servicesEnabled = true;
+  const load = createLoader({ "@/lib/db": { db }, "@/platform/extensions/installed": { installedExtensions }, "@/lib/features": { insightsAvailable: () => insightsEnabled, servicesAvailable: () => servicesEnabled }, "@/lib/relativeRedirect": { relativeRedirect: (url) => new Response(null, { status: 303, headers: { location: url } }) }, "@/lib/uploads": { resolveImageField: async (_form, _name, fallback) => fallback } });
+  try {
+    const insights = load("src/modules/insights/extension.ts").insightsExtension;
+    const services = load("src/modules/services/extension.ts").servicesExtension;
+    installedExtensions.push(insights, services);
+    const initialize = load("src/lib/database/initialize.ts").initializeDatabase;
+    initialize(db, installedExtensions);
+    db.prepare("INSERT INTO categories(name,description) VALUES (?,?)").run("Article topic", "Topic");
+    const id = db.prepare("SELECT id FROM categories WHERE name = ?").get("Article topic").id;
+    db.prepare("INSERT INTO category_legacy_names(name,category_id) VALUES (?,?)").run("Article topic", id);
+    db.prepare("INSERT INTO insights(slug,title,excerpt,published_at,category) VALUES (?,?,?,?,?)").run("article-topic-test", "Article", "Excerpt", "2026-01-01", "Article topic");
+    const articleId = db.prepare("SELECT id FROM insights WHERE slug = ?").get("article-topic-test").id;
+    db.prepare("INSERT INTO insight_categories(insight_id,category_id) VALUES (?,?)").run(articleId, id);
+    const edit = load("src/app/api/admin/categories/[id]/route.ts").POST;
+    const remove = load("src/app/api/admin/categories/[id]/delete/route.ts").POST;
+    async function rename(name) { const form = new FormData(); form.set("name", name); return edit({ formData: async () => form }, { params: Promise.resolve({ id: String(id) }) }); }
+    const deleteRequest = () => remove({}, { params: Promise.resolve({ id: String(id) }) });
+    assert.equal((await rename("Service editor rename")).headers.get("location"), "/admin/categories");
+    assert.equal(db.prepare("SELECT category FROM insights WHERE id = ?").get(articleId).category, "Service editor rename");
+    servicesEnabled = false;
+    assert.equal((await rename("Core editor rename")).headers.get("location"), "/admin/categories");
+    assert.equal(db.prepare("SELECT category FROM insights WHERE id = ?").get(articleId).category, "Core editor rename");
+    insightsEnabled = false;
+    assert.equal((await rename("Disabled rename")).status, 303);
+    assert.match((await deleteRequest()).headers.get("location"), /Enable%20Insights/);
+    installedExtensions.length = 0;
+    assert.match((await deleteRequest()).headers.get("location"), /Enable%20Insights/);
+    assert.ok(db.prepare("SELECT id FROM categories WHERE id = ?").get(id));
+    assert.ok(db.prepare("SELECT id FROM insights WHERE id = ?").get(articleId));
+    insightsEnabled = true; installedExtensions.push(insights);
+    initialize(db, installedExtensions);
+    assert.equal(db.prepare("SELECT category FROM insights WHERE id = ?").get(articleId).category, "Disabled rename");
+    assert.equal((await deleteRequest()).headers.get("location"), "/admin/categories");
+    assert.equal(db.prepare("SELECT category FROM insights WHERE id = ?").get(articleId).category, "");
+    assert.equal(db.prepare("SELECT 1 FROM insight_categories WHERE insight_id = ?").get(articleId), undefined);
+  } finally { db.close(); }
+});
+
+test("Core preserves legacy article categories if Insights is absent during upgrade", () => {
+  const db = new DatabaseSync(":memory:");
+  const load = createLoader({});
+  try {
+    db.exec("CREATE TABLE insights (id INTEGER PRIMARY KEY, category TEXT); INSERT INTO insights VALUES (1, 'Unmigrated');");
+    load("src/lib/database/initialize.ts").initializeDatabase(db, []);
+    assert.match(load("src/platform/extensions/categoryGuards.ts").protectRetainedCategoryData(db, [], 1), /Enable Insights/);
+  } finally { db.close(); }
+});
+
+test("Services category deletion remains safe across disablement, removal and reinstall", async () => {
+  const db = new DatabaseSync(":memory:");
+  const installedExtensions = [];
+  let enabled = true;
+  const load = createLoader({ "@/lib/db": { db }, "@/platform/extensions/installed": { installedExtensions }, "@/lib/features": { servicesAvailable: () => enabled }, "@/lib/relativeRedirect": { relativeRedirect: (url) => new Response(null, { status: 303, headers: { location: url } }) } });
+  try {
+    const service = load("src/modules/services/extension.ts").servicesExtension;
+    installedExtensions.push(service);
+    const initialize = load("src/lib/database/initialize.ts").initializeDatabase;
+    initialize(db, installedExtensions);
+    db.prepare("INSERT INTO categories(name, description) VALUES (?, ?)").run("Guarded service", "");
+    db.prepare("INSERT INTO categories(name, description) VALUES (?, ?)").run("Unrelated category", "");
+    const id = db.prepare("SELECT id FROM categories WHERE name = ?").get("Guarded service").id;
+    const other = db.prepare("SELECT id FROM categories WHERE name = ?").get("Unrelated category").id;
+    db.prepare("INSERT INTO service_items(slug, title, description, category_id) VALUES (?, ?, ?, ?)").run("guarded-test", "Guarded service", "", id);
+    const remove = load("src/app/api/admin/categories/[id]/delete/route.ts").POST;
+    const deleteId = (categoryId) => remove({}, { params: Promise.resolve({ id: String(categoryId) }) });
+    enabled = false;
+    assert.match((await deleteId(id)).headers.get("location"), /Enable%20Services/);
+    assert.equal((await deleteId(other)).headers.get("location"), "/admin/categories");
+    installedExtensions.length = 0;
+    assert.match((await deleteId(id)).headers.get("location"), /Enable%20Services/);
+    assert.ok(db.prepare("SELECT 1 FROM service_items WHERE category_id = ?").get(id));
+    enabled = true;
+    installedExtensions.push(service);
+    initialize(db, installedExtensions);
+    assert.equal((await deleteId(id)).headers.get("location"), "/admin/categories");
+    assert.equal(db.prepare("SELECT 1 FROM service_items WHERE category_id = ?").get(id), undefined);
   } finally { db.close(); }
 });

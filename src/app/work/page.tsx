@@ -2,7 +2,7 @@ import { Nav } from "@/components/Nav/Nav";
 import { notFound } from "next/navigation";
 import { Footer } from "@/components/Footer/Footer";
 import { RichContent } from "@/components/RichContent/RichContent";
-import { LatestInsights } from "@/components/home/LatestInsights/LatestInsights";
+import { ExtensionPublicSection } from "@/platform/extensions/ExtensionPublicSection";
 import { WorkListing } from "@/components/work/WorkListing/WorkListing";
 import { EmptyState } from "@/components/EmptyState/EmptyState";
 import { PageHero } from "@/components/PageHero/PageHero";
@@ -52,7 +52,7 @@ export default function WorkPage() {
           </div>
         </section>
       </main>
-      <LatestInsights />
+      <ExtensionPublicSection section="latest_insights" />
       <Footer />
     </>
   );

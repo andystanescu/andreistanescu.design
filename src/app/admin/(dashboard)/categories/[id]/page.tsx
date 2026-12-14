@@ -13,7 +13,7 @@ export default async function EditCategoryPage({ params, searchParams }: { param
   const { error } = await searchParams;
   const category = db.prepare("SELECT id, name, description FROM categories WHERE id = ?").get(id) as { id: number; name: string; description: string } | undefined;
   if (!category) notFound();
-  const contribution = getCategoryEditorContribution(db, category.id);
+  const contribution = await getCategoryEditorContribution(db, category.id);
   return <>
     <h1 className="heading-01">{contribution?.title ?? "Edit category"}</h1>
     {error && <StatusBanner tone="error" title="The category could not be updated" focus>{error}</StatusBanner>}

@@ -1,28 +1,32 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
-import { homepageDestinationAvailable } from "../src/lib/features.ts";
+import { homepageDestinationAvailable, registerHomepageDestinations } from "../src/platform/extensions/homepageDestinations.ts";
+import { createExtensionDestinationOwnership } from "../src/lib/database/migrations/0006-extension-destination-ownership.ts";
 
-test("homepage links respect independently disabled Services and Insights", () => {
-  const previousDb = globalThis.__conscept_db;
+test("homepage destinations follow each registered extension's availability", () => {
   const db = new DatabaseSync(":memory:");
-  db.exec("CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT)");
-  globalThis.__conscept_db = db;
-  const services = process.env.SERVICES_ADDON_ENABLED;
-  const insights = process.env.INSIGHTS_ADDON_ENABLED;
-  try {
-    process.env.SERVICES_ADDON_ENABLED = "false";
-    process.env.INSIGHTS_ADDON_ENABLED = "true";
-    for (const href of ["/services", "/services/design?from=home", "#services", "/#services"]) assert.equal(homepageDestinationAvailable(href), false, href);
-    for (const href of ["/work", "/services-other", "/insights", "https://example.com/services"]) assert.equal(homepageDestinationAvailable(href), true, href);
-    process.env.SERVICES_ADDON_ENABLED = "true";
-    process.env.INSIGHTS_ADDON_ENABLED = "false";
-    assert.equal(homepageDestinationAvailable("/services"), true);
-    assert.equal(homepageDestinationAvailable("/insights/article"), false);
-  } finally {
-    globalThis.__conscept_db = previousDb;
-    db.close();
-    if (services === undefined) delete process.env.SERVICES_ADDON_ENABLED; else process.env.SERVICES_ADDON_ENABLED = services;
-    if (insights === undefined) delete process.env.INSIGHTS_ADDON_ENABLED; else process.env.INSIGHTS_ADDON_ENABLED = insights;
-  }
+  createExtensionDestinationOwnership(db);
+  let servicesOn = false; let insightsOn = true;
+  const services = { id: "services", contractVersion: 1, isEnabled: () => servicesOn, homepageDestinations: { routePrefixes: ["/services"], anchors: ["services"] } };
+  const insights = { id: "insights", contractVersion: 1, isEnabled: () => insightsOn, homepageDestinations: { routePrefixes: ["/insights"] } };
+  registerHomepageDestinations(db, [services, insights]);
+  const available = (href) => homepageDestinationAvailable(href, [services, insights], db);
+  for (const href of ["/services", "/SERVICES/design?from=home", "#services", "/?ref=home#SERVICES"]) assert.equal(available(href), false, href);
+  for (const href of ["/work", "/services-other", "/insights", "https://example.com/services", "//example.com/services", "/about#services", "#approach", "mailto:hello@example.com", ""]) assert.equal(available(href), true, href);
+  servicesOn = true; insightsOn = false;
+  assert.equal(available("/services"), true);
+  assert.equal(available("/insights/article"), false);
+  assert.equal(available("/insights-other"), true);
+  assert.equal(homepageDestinationAvailable("/services", [], db), false);
+  assert.equal(homepageDestinationAvailable("/#services", [], db), false);
+  assert.equal(homepageDestinationAvailable("/work", [], db), true);
+  assert.equal(homepageDestinationAvailable("/services", [services], db), true);
+  const other = { id: "other", contractVersion: 1, isEnabled: () => false, homepageDestinations: { routePrefixes: ["/courses"], anchors: ["courses"] } };
+  registerHomepageDestinations(db, [other]);
+  assert.equal(homepageDestinationAvailable("/#courses", [other], db), false);
+  assert.equal(homepageDestinationAvailable("/courses/one", [other], db), false);
+  assert.throws(() => registerHomepageDestinations(db, [{ ...other, id: "competing", homepageDestinations: { routePrefixes: ["/services/child"] } }]), /already owned/);
+  assert.throws(() => registerHomepageDestinations(db, [{ ...other, id: "competing", homepageDestinations: { anchors: ["SERVICES"] } }]), /already owned/);
+  db.close();
 });

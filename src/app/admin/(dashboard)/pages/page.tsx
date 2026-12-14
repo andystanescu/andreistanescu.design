@@ -6,10 +6,9 @@ import { FooterEditor } from "@/components/admin/FooterEditor/FooterEditor";
 import { StatusBanner } from "@/components/admin/StatusBanner/StatusBanner";
 import { getSettings } from "@/lib/settings";
 import styles from "../admin.module.css";
-import { insightsAvailable } from "@/lib/features";
 import { db } from "@/lib/db";
 import { installedExtensions } from "@/platform/extensions/installed";
-import { extensionFooterControls } from "@/platform/extensions/navigation";
+import { extensionCompactFooterLinks, extensionFooterControls } from "@/platform/extensions/navigation";
 
 export const dynamic = "force-dynamic";
 
@@ -61,7 +60,7 @@ export default async function AdminPagesPage({ searchParams }: { searchParams: P
         </section>}
       </div>
       {query.saved === "footer" && <StatusBanner tone="success" title="Footer updated" focus>Your changes are now reflected in the website footer.</StatusBanner>}
-      <FooterEditor initial={{ message: settings.footer_message, navigation: settings.footer_show_navigation === "1", contact: settings.footer_show_contact === "1", label: settings.footer_contact_label, copyright: settings.footer_copyright, contactTitle: settings.footer_contact_title, contactMessage: settings.footer_contact_message }} logoIdentity={settings.logo_identity} logoImage={settings.logo_image} extensionSections={footerSections} insightsEnabled={insightsAvailable()} navigation={getNavLinks().map((item) => item.label)} legal={[...(getPublishedPage("privacy") ? ["Privacy"] : []), ...(getPublishedPage("terms") ? ["Terms"] : [])]} />
+      <FooterEditor initial={{ message: settings.footer_message, navigation: settings.footer_show_navigation === "1", contact: settings.footer_show_contact === "1", label: settings.footer_contact_label, copyright: settings.footer_copyright, contactTitle: settings.footer_contact_title, contactMessage: settings.footer_contact_message }} logoIdentity={settings.logo_identity} logoImage={settings.logo_image} extensionSections={footerSections} compactExtensionLinks={extensionCompactFooterLinks(db, installedExtensions)} navigation={getNavLinks().map((item) => item.label)} legal={[...(getPublishedPage("privacy") ? ["Privacy"] : []), ...(getPublishedPage("terms") ? ["Terms"] : [])]} />
     </>
   );
 }

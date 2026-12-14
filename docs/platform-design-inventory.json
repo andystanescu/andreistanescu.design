@@ -561,14 +561,14 @@
         "selector": [
           ".collaborationDelivery .deliverables"
         ],
-        "source": "src/app/services/[slug]/service-detail.module.css"
+        "source": "src/modules/services/pages/service-detail.module.css"
       },
       "--collaboration-work-gap": {
         "value": "var(--space-800)",
         "selector": [
           ".collaborationDelivery .deliverables"
         ],
-        "source": "src/app/services/[slug]/service-detail.module.css"
+        "source": "src/modules/services/pages/service-detail.module.css"
       },
       "--editor-sticky-header-offset": {
         "value": "250px",
@@ -1159,14 +1159,14 @@
       },
       {
         "name": "AboutLatestInsights",
-        "source": "src/components/about/AboutLatestInsights/AboutLatestInsights.tsx",
+        "source": "src/modules/insights/sections/AboutLatestInsights/AboutLatestInsights.tsx",
         "area": "public-or-shared",
         "clientComponent": false,
         "exports": [
           "AboutLatestInsights"
         ],
         "stylesheets": [
-          "src/components/about/AboutLatestInsights/AboutLatestInsights.module.css"
+          "src/modules/insights/sections/AboutLatestInsights/AboutLatestInsights.module.css"
         ],
         "usedBy": [
           "src/app/about/page.tsx",
@@ -1207,7 +1207,7 @@
           "src/components/about/AboutDrivesMe/AboutDrivesMe.tsx",
           "src/components/about/AboutHighlights/AboutHighlights.tsx",
           "src/components/about/AboutHowIWork/AboutHowIWork.tsx",
-          "src/components/about/AboutLatestInsights/AboutLatestInsights.tsx",
+          "src/modules/insights/sections/AboutLatestInsights/AboutLatestInsights.tsx",
           "src/components/about/AboutPhilosophy/AboutPhilosophy.tsx"
         ],
         "tokensReferenced": [
@@ -2052,14 +2052,14 @@
       },
       {
         "name": "LatestInsights",
-        "source": "src/components/home/LatestInsights/LatestInsights.tsx",
+        "source": "src/modules/insights/sections/LatestInsights/LatestInsights.tsx",
         "area": "public-or-shared",
         "clientComponent": false,
         "exports": [
           "LatestInsights"
         ],
         "stylesheets": [
-          "src/components/home/LatestInsights/LatestInsights.module.css"
+          "src/modules/insights/sections/LatestInsights/LatestInsights.module.css"
         ],
         "usedBy": [
           "src/app/admin/(dashboard)/homepage/page.tsx",
@@ -2099,9 +2099,9 @@
         "usedBy": [
           "src/components/Testimonials/Testimonials.tsx",
           "src/components/home/Approach/Approach.tsx",
-          "src/components/home/LatestInsights/LatestInsights.tsx",
+          "src/modules/insights/sections/LatestInsights/LatestInsights.tsx",
           "src/components/home/SelectedImpact/SelectedImpact.tsx",
-          "src/components/home/Services/Services.tsx",
+          "src/modules/services/sections/Services/Services.tsx",
           "src/components/home/Value/Value.tsx"
         ],
         "tokensReferenced": [
@@ -2152,14 +2152,14 @@
       },
       {
         "name": "Services",
-        "source": "src/components/home/Services/Services.tsx",
+        "source": "src/modules/services/sections/Services/Services.tsx",
         "area": "public-or-shared",
         "clientComponent": false,
         "exports": [
           "Services"
         ],
         "stylesheets": [
-          "src/components/home/Services/Services.module.css"
+          "src/modules/services/sections/Services/Services.module.css"
         ],
         "usedBy": [
           "src/app/admin/(dashboard)/homepage/page.tsx",
@@ -2232,11 +2232,11 @@
           "src/components/Footer/Footer.tsx",
           "src/components/Nav/NavClient.tsx",
           "src/components/RelatedInsightCard/RelatedInsightCard.tsx",
-          "src/components/about/AboutLatestInsights/AboutLatestInsights.tsx",
+          "src/modules/insights/sections/AboutLatestInsights/AboutLatestInsights.tsx",
           "src/components/admin/DesignSystem/DesignSystem.tsx",
           "src/components/home/CtaBand/CtaBand.tsx",
           "src/components/home/Hero/Hero.tsx",
-          "src/components/home/LatestInsights/LatestInsights.tsx",
+          "src/modules/insights/sections/LatestInsights/LatestInsights.tsx",
           "src/components/work/FeaturedCaseStudyCard/FeaturedCaseStudyCard.tsx",
           "src/components/work/MoreWorkGrid/MoreWorkGrid.tsx",
           "src/components/work/ProjectCard/ProjectCard.tsx"
@@ -2376,9 +2376,9 @@
         ],
         "usedBy": [
           "src/app/insights/[slug]/page.tsx",
-          "src/components/about/AboutLatestInsights/AboutLatestInsights.tsx",
+          "src/modules/insights/sections/AboutLatestInsights/AboutLatestInsights.tsx",
           "src/components/admin/DesignSystem/DesignSystem.tsx",
-          "src/components/home/LatestInsights/LatestInsights.tsx",
+          "src/modules/insights/sections/LatestInsights/LatestInsights.tsx",
           "src/components/insights/InsightsListing/InsightsListing.tsx"
         ],
         "tokensReferenced": [
@@ -5339,7 +5339,7 @@
           "src/components/about/AboutDrivesMe/AboutDrivesMe.tsx",
           "src/components/about/AboutPhilosophy/AboutPhilosophy.tsx",
           "src/components/about/AboutHighlights/AboutHighlights.tsx",
-          "src/components/about/AboutLatestInsights/AboutLatestInsights.tsx",
+          "src/modules/insights/sections/AboutLatestInsights/AboutLatestInsights.tsx",
           "src/components/about/AboutHowIWork/AboutHowIWork.tsx",
           "src/components/about/AboutBeforeConScept/AboutBeforeConScept.tsx"
         ]
@@ -5355,7 +5355,7 @@
           "src/components/home/Hero/LatticeDiagram.tsx",
           "src/components/home/Hero/LatticeInteractive.tsx",
           "src/components/home/SelectedImpact/SelectedImpact.tsx",
-          "src/components/home/LatestInsights/LatestInsights.tsx"
+          "src/modules/insights/sections/LatestInsights/LatestInsights.tsx"
         ]
       },
       {
@@ -5416,10 +5416,10 @@
           "src/components/Testimonials/Testimonials.tsx",
           "src/components/Nav/Nav.tsx",
           "src/components/home/Hero/Hero.tsx",
-          "src/components/home/Services/Services.tsx",
+          "src/modules/services/sections/Services/Services.tsx",
           "src/components/home/Approach/Approach.tsx",
           "src/components/home/SelectedImpact/SelectedImpact.tsx",
-          "src/components/home/LatestInsights/LatestInsights.tsx",
+          "src/modules/insights/sections/LatestInsights/LatestInsights.tsx",
           "src/components/home/Value/Value.tsx",
           "src/components/Footer/Footer.tsx"
         ]
@@ -5444,7 +5444,7 @@
           "src/components/Footer/Footer.tsx",
           "src/components/RichContent/RichContent.tsx",
           "src/components/home/SelectedImpact/SelectedImpact.tsx",
-          "src/components/home/LatestInsights/LatestInsights.tsx",
+          "src/modules/insights/sections/LatestInsights/LatestInsights.tsx",
           "src/components/services/ServiceIndexItem/ServiceIndexItem.tsx"
         ]
       },
@@ -5489,7 +5489,7 @@
           "src/components/Nav/Nav.tsx",
           "src/components/Footer/Footer.tsx",
           "src/components/RichContent/RichContent.tsx",
-          "src/components/home/LatestInsights/LatestInsights.tsx",
+          "src/modules/insights/sections/LatestInsights/LatestInsights.tsx",
           "src/components/work/WorkListing/WorkListing.tsx",
           "src/components/EmptyState/EmptyState.tsx"
         ]
@@ -5538,7 +5538,7 @@
           "src/components/about/AboutDrivesMe/AboutDrivesMe.tsx",
           "src/components/about/AboutPhilosophy/AboutPhilosophy.tsx",
           "src/components/about/AboutHighlights/AboutHighlights.tsx",
-          "src/components/about/AboutLatestInsights/AboutLatestInsights.tsx",
+          "src/modules/insights/sections/AboutLatestInsights/AboutLatestInsights.tsx",
           "src/components/about/AboutBeforeConScept/AboutBeforeConScept.tsx"
         ]
       },
@@ -5773,10 +5773,10 @@
           "src/components/Testimonials/Testimonials.tsx",
           "src/components/admin/AdminIcon/AdminIcon.tsx",
           "src/components/home/Hero/Hero.tsx",
-          "src/components/home/Services/Services.tsx",
+          "src/modules/services/sections/Services/Services.tsx",
           "src/components/home/Approach/Approach.tsx",
           "src/components/home/SelectedImpact/SelectedImpact.tsx",
-          "src/components/home/LatestInsights/LatestInsights.tsx",
+          "src/modules/insights/sections/LatestInsights/LatestInsights.tsx",
           "src/components/home/Value/Value.tsx",
           "src/components/admin/LayoutEditor/LayoutEditor.tsx",
           "src/components/admin/MetadataFields/MetadataFields.tsx",
@@ -5952,15 +5952,15 @@
           "src/components/Nav/Nav.tsx",
           "src/components/Footer/Footer.tsx",
           "src/components/home/Hero/Hero.tsx",
-          "src/components/home/Services/Services.tsx",
+          "src/modules/services/sections/Services/Services.tsx",
           "src/components/home/Approach/Approach.tsx",
           "src/components/home/SelectedImpact/SelectedImpact.tsx",
-          "src/components/home/LatestInsights/LatestInsights.tsx",
+          "src/modules/insights/sections/LatestInsights/LatestInsights.tsx",
           "src/components/about/AboutHero/AboutHero.tsx",
           "src/components/about/AboutDrivesMe/AboutDrivesMe.tsx",
           "src/components/about/AboutPhilosophy/AboutPhilosophy.tsx",
           "src/components/about/AboutHighlights/AboutHighlights.tsx",
-          "src/components/about/AboutLatestInsights/AboutLatestInsights.tsx",
+          "src/modules/insights/sections/AboutLatestInsights/AboutLatestInsights.tsx",
           "src/components/about/AboutBeforeConScept/AboutBeforeConScept.tsx",
           "src/components/about/AboutHowIWork/AboutHowIWork.tsx"
         ]
@@ -6079,11 +6079,11 @@
       "--space-250": [
         "src/components/about/AboutBeforeConScept/AboutBeforeConScept.module.css",
         "src/components/EmptyState/EmptyState.module.css",
-        "src/components/home/LatestInsights/LatestInsights.module.css",
+        "src/modules/insights/sections/LatestInsights/LatestInsights.module.css",
         "src/components/PageLoading/PageLoading.module.css"
       ],
       "--space-500": [
-        "src/app/services/[slug]/service-detail.module.css",
+        "src/modules/services/pages/service-detail.module.css",
         "src/app/work/[slug]/case-study.module.css",
         "src/components/about/AboutHero/AboutHero.module.css",
         "src/components/BeforeAfterComparison/BeforeAfterComparison.module.css",

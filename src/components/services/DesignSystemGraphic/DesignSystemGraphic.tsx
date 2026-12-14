@@ -1,4 +1,4 @@
-import styles from "@/app/services/[slug]/service-detail.module.css";
+import styles from "@/modules/services/pages/service-detail.module.css";
 
 const legend = [
   ["Guidance", "How to use it well"],

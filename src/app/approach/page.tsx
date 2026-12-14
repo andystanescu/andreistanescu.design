@@ -5,7 +5,7 @@ import { RichContent } from "@/components/RichContent/RichContent";
 import { LatticeDiagram } from "@/components/home/Hero/LatticeDiagram";
 import { LatticeInteractive } from "@/components/home/Hero/LatticeInteractive";
 import { SelectedImpact } from "@/components/home/SelectedImpact/SelectedImpact";
-import { LatestInsights } from "@/components/home/LatestInsights/LatestInsights";
+import { ExtensionPublicSection } from "@/platform/extensions/ExtensionPublicSection";
 import { getPublishedPage } from "@/lib/pages";
 import { pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
@@ -66,7 +66,7 @@ export default function ApproachPage() {
           <div className={styles.audienceGrid}>{audienceCards.map(([title, description]) => <article key={title} className={styles.audienceCard}><h3 className="heading-03">{title}</h3><p className="body-small" style={{ color: "var(--text-secondary)" }}>{description}</p></article>)}</div>
         </section>
         <SelectedImpact />
-        <LatestInsights />
+        <ExtensionPublicSection section="latest_insights" />
       </main>
       <Footer />
     </>

@@ -141,3 +141,51 @@ test("a Core-only installation rejects legacy Services data before changing asse
     assert.equal(db.prepare("SELECT name FROM sqlite_master WHERE name = 'service_items'").get(), undefined);
   } finally { db.close(); rmSync(dir, { recursive: true, force: true }); }
 });
+
+test("Insights version-1 transfer preserves articles, category links and images", async () => {
+  const dir = mkdtempSync(path.join(os.tmpdir(), "insight-transfer-"));
+  const sourceUploads = path.join(dir, "source"); const targetUploads = path.join(dir, "target");
+  mkdirSync(sourceUploads); mkdirSync(targetUploads);
+  const sourceDb = new DatabaseSync(":memory:"); const targetDb = new DatabaseSync(":memory:");
+  let enabled = true;
+  function makeApp(db, uploadsDir) {
+    const installedExtensions = [];
+    const load = createLoader({ "@/lib/db": { db }, "@/platform/extensions/installed": { installedExtensions }, "@/lib/uploads": { getUploadsDir: () => uploadsDir }, "@/lib/features": { insightsAvailable: () => enabled, servicesAvailable: () => false }, "next/server": { NextResponse: { json: (body, options) => ({ body, status: options?.status ?? 200 }) } } });
+    installedExtensions.push(load("src/modules/insights/extension.ts").insightsExtension);
+    load("src/lib/database/initialize.ts").initializeDatabase(db, installedExtensions);
+    return { load, installedExtensions };
+  }
+  try {
+    const source = makeApp(sourceDb, sourceUploads); const target = makeApp(targetDb, targetUploads);
+    sourceDb.prepare("INSERT INTO categories(name, description, position) VALUES (?, '', 99)").run("Transfer topic");
+    const category = sourceDb.prepare("SELECT id FROM categories WHERE name = ?").get("Transfer topic").id;
+    sourceDb.prepare("INSERT INTO category_legacy_names(name, category_id) VALUES (?, ?)").run("Transfer topic", category);
+    sourceDb.prepare("INSERT INTO insights(slug,title,excerpt,body,published_at,category,cover_image,published) VALUES (?,?,?,?,?,?,?,?)").run("transfer-article", "Transfer article", "Excerpt", "Body", "2026-01-01", "Transfer topic", "/uploads/article.png", 0);
+    writeFileSync(path.join(sourceUploads, "article.png"), "article-image");
+    const get = source.load("src/app/api/admin/content-export/route.ts").GET;
+    const response = await get({ nextUrl: new URL("http://localhost/api/admin/content-export?content=insights,categories&images=insights") });
+    const payload = await response.json();
+    assert.equal(response.status, 200);
+    assert.ok(payload.insights.some((item) => item.slug === "transfer-article"));
+    assert.equal(payload.assets.find((item) => item.filename === "article.png").content, Buffer.from("article-image").toString("base64"));
+    const post = target.load("src/app/api/admin/content-import/route.ts").POST;
+    const send = async (data) => { const form = new FormData(); form.set("file", new File([JSON.stringify(data)], "export.json")); return post({ formData: async () => form }); };
+    assert.equal((await send(payload)).status, 200);
+    assert.equal(targetDb.prepare("SELECT category FROM insights WHERE slug = ?").get("transfer-article").category, "Transfer topic");
+    assert.ok(targetDb.prepare("SELECT 1 FROM insight_categories ic JOIN insights i ON i.id = ic.insight_id JOIN categories c ON c.id = ic.category_id WHERE i.slug = ? AND c.name = ?").get("transfer-article", "Transfer topic"));
+    assert.equal(readFileSync(path.join(targetUploads, "article.png"), "utf8"), "article-image");
+    const missingMedia = await send({ format: "conscept-content", version: 1, insights: [{ slug: "missing-media", title: "Missing media", cover_image: "/uploads/missing.png" }] });
+    assert.equal(missingMedia.status, 200);
+    assert.deepEqual(missingMedia.body.missingInsightMedia, ["missing.png"]);
+    const broken = { ...payload, insights: [{ slug: "rollback-article", title: "Rollback", category: "Missing category" }], assets: [{ filename: "article.png", content: Buffer.from("changed").toString("base64") }] };
+    assert.equal((await send(broken)).status, 400);
+    assert.equal(targetDb.prepare("SELECT 1 FROM insights WHERE slug = ?").get("rollback-article"), undefined);
+    assert.equal(readFileSync(path.join(targetUploads, "article.png"), "utf8"), "article-image");
+    enabled = false;
+    assert.match((await send(payload)).body.error, /Enable Insights/);
+    assert.equal((await get({ nextUrl: new URL("http://localhost/api/admin/content-export?content=insights") })).status, 400);
+    target.installedExtensions.length = 0;
+    assert.match((await send(payload)).body.error, /Enable Insights/);
+    assert.equal(targetDb.prepare("SELECT COUNT(*) AS n FROM insights WHERE slug = ?").get("transfer-article").n, 1);
+  } finally { sourceDb.close(); targetDb.close(); rmSync(dir, { recursive: true, force: true }); }
+});

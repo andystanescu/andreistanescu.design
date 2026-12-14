@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { selectEvidence, type EvidenceCandidate } from "@/lib/evidenceSelection";
-import styles from "@/app/services/[slug]/service-detail.module.css";
+import styles from "@/modules/services/pages/service-detail.module.css";
 
 export type EvidenceItem = EvidenceCandidate & { title: string; description: string; metadata: string };
 

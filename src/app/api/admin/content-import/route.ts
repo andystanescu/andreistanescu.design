@@ -4,9 +4,8 @@ import { existsSync } from "fs";
 import { basename, join } from "path";
 import { getUploadsDir } from "@/lib/uploads";
 import { createPublishedTheme, DEFAULT_PALETTE_ANCHORS, isHexColor, parsePublishedTheme, type PaletteAnchors } from "@/lib/themePalette";
-import { insightsAvailable } from "@/lib/features";
 import { installedExtensions } from "@/platform/extensions/installed";
-import { unavailableTransferImport } from "@/platform/extensions/transfer";
+import { activeEvidenceTransfer, activeTransferForKey, extensionTransferGroups, unavailableTransferImport } from "@/platform/extensions/transfer";
 import { applyPendingCategoryAssignments } from "@/lib/pendingCategoryAssignments";
 import { importCategoryAssignments, importCoreCategories } from "@/lib/coreCategoryTransfer";
 import { uploadFilenames } from "@/lib/contentTransfer";
@@ -40,7 +39,6 @@ export async function POST(request: NextRequest) {
       format?: string;
       version?: number;
       caseStudies?: ContentRecord[];
-      insights?: ContentRecord[];
       pages?: ContentRecord[];
       pageConfiguration?: ContentRecord[];
       experiences?: ContentRecord[];
@@ -64,7 +62,6 @@ export async function POST(request: NextRequest) {
 
 
     const caseStudies = Array.isArray(payload.caseStudies) ? payload.caseStudies : [];
-    const insights = Array.isArray(payload.insights) ? payload.insights : [];
     const pages = Array.isArray(payload.pages)
       ? payload.pages
       : Array.isArray(payload.pageConfiguration)
@@ -74,8 +71,7 @@ export async function POST(request: NextRequest) {
     const analyticsEvents = Array.isArray(payload.analyticsEvents) ? payload.analyticsEvents : [];
     const testimonials = Array.isArray(payload.testimonials) ? payload.testimonials : [];
     const configuration = payload.configuration ?? {};
-    if (!insightsAvailable() && insights.length) return NextResponse.json({ error: "This file contains articles. Enable Insights before importing it; no content was imported." }, { status: 400 });
-    const unavailableExtension = unavailableTransferImport(configuration, installedExtensions);
+    const unavailableExtension = unavailableTransferImport(configuration, installedExtensions, payload as Record<string, unknown>);
     if (unavailableExtension) return NextResponse.json({ error: unavailableExtension }, { status: 400 });
     const assignments = Array.isArray(configuration.categoryAssignments) ? configuration.categoryAssignments : [];
     for (const record of assignments) {
@@ -137,8 +133,9 @@ export async function POST(request: NextRequest) {
     const assets = validateImportAssets(payload.assets);
     const uploadsDir = getUploadsDir();
     const incomingAssets = new Set(assets.map((asset) => asset.filename));
-    const missingInsightMedia = [...uploadFilenames(insights)].filter((filename) => !incomingAssets.has(filename) && !existsSync(join(uploadsDir, basename(filename))));
-    const insightMigration = insightsAvailable() ? await import("@/modules/insights/migration") : null;
+    const rootTransfers = extensionTransferGroups(installedExtensions).map(({ key }) => activeTransferForKey(installedExtensions, key)!).filter((transfer) => transfer.location === "root");
+    const importedExtensionCounts = Object.fromEntries(rootTransfers.map((transfer) => [transfer.key, Array.isArray((payload as Record<string, unknown>)[transfer.key]) ? ((payload as Record<string, unknown>)[transfer.key] as unknown[]).length : 0]));
+    const missingMediaReports = Object.fromEntries(rootTransfers.filter((transfer) => transfer.missingMediaResultKey).map((transfer) => [transfer.missingMediaResultKey!, [...uploadFilenames((payload as Record<string, unknown>)[transfer.key])].filter((filename) => !incomingAssets.has(filename) && !existsSync(join(uploadsDir, basename(filename))))]));
 
     runContentImport(db, uploadsDir, assets, () => {
       const saveSetting = db.prepare("INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value");
@@ -164,7 +161,7 @@ export async function POST(request: NextRequest) {
 
       const homepageSections = Array.isArray(configuration.homepageSections) ? configuration.homepageSections : [];
       importCoreCategories(db, Array.isArray(configuration.categories) ? configuration.categories : []);
-      if (insightMigration && Array.isArray(configuration.categories)) insightMigration.migrateInsightsCategories(db);
+      if (Array.isArray(configuration.categories)) for (const extension of installedExtensions) if (extension.isEnabled()) extension.transfer?.afterCategoriesImport?.(db);
       const saveHomepageSection = db.prepare(`INSERT OR REPLACE INTO homepage_sections
         (key, eyebrow, headline, description, position, fixed, cta_primary_label,
          cta_primary_href, cta_secondary_label, cta_secondary_href, visible, content)
@@ -177,7 +174,7 @@ export async function POST(request: NextRequest) {
       for (const extension of installedExtensions) {
         const transfer = extension.transfer;
         const records = transfer && (configuration as Record<string, unknown>)[transfer.key];
-        if (transfer && extension.isEnabled() && Array.isArray(records)) transfer.importRecords(db, records);
+        if (transfer && transfer.location !== "root" && extension.isEnabled() && Array.isArray(records)) transfer.importRecords(db, records);
       }
 
       const approachSteps = Array.isArray(configuration.approachSteps) ? configuration.approachSteps : [];
@@ -279,38 +276,10 @@ export async function POST(request: NextRequest) {
 
       importCategoryAssignments(db, assignments);
 
-      if (insightMigration) {
-      const upsertInsight = db.prepare(
-        `INSERT INTO insights
-          (slug, title, excerpt, body, published_at, scheduled_at, position, published,
-           cover_image, thumbnail_image, category, author, tags, meta_title,
-           meta_description, meta_keywords, canonical_url, og_image, no_index)
-         VALUES (${Array(19).fill("?").join(",")})
-         ON CONFLICT(slug) DO UPDATE SET
-          title=excluded.title, excerpt=excluded.excerpt, body=excluded.body,
-          published_at=excluded.published_at, scheduled_at=excluded.scheduled_at, position=excluded.position,
-          published=excluded.published, cover_image=excluded.cover_image,
-          thumbnail_image=excluded.thumbnail_image, category=excluded.category,
-          author=excluded.author, tags=excluded.tags, meta_title=excluded.meta_title,
-          meta_description=excluded.meta_description, meta_keywords=excluded.meta_keywords,
-          canonical_url=excluded.canonical_url, og_image=excluded.og_image,
-          no_index=excluded.no_index`
-      );
-      for (const record of insights) {
-        const slug = text(record, "slug").trim();
-        const title = text(record, "title").trim();
-        if (!slug || !title) continue;
-        upsertInsight.run(
-          slug, title, text(record, "excerpt"), text(record, "body"),
-          text(record, "published_at"), text(record, "scheduled_at"), integer(record, "position"), integer(record, "published", 1),
-          text(record, "cover_image"), text(record, "thumbnail_image"), text(record, "category"),
-          text(record, "author", "Andrei Stanescu"), text(record, "tags"),
-          text(record, "meta_title"), text(record, "meta_description"), text(record, "meta_keywords"),
-          text(record, "canonical_url"), text(record, "og_image"), integer(record, "no_index")
-        );
-        const importedInsight = db.prepare("SELECT id FROM insights WHERE slug = ?").get(slug) as { id: number };
-        insightMigration.setInsightCategory(db, importedInsight.id, text(record, "category"));
-      }
+      for (const extension of installedExtensions) {
+        const transfer = extension.transfer;
+        const records = transfer?.location === "root" ? (payload as Record<string, unknown>)[transfer.key] : undefined;
+        if (transfer && extension.isEnabled() && Array.isArray(records)) transfer.importRecords(db, records);
       }
 
       // Database IDs differ between installations. Reconnect exported value
@@ -321,10 +290,11 @@ export async function POST(request: NextRequest) {
           const content = JSON.parse(text(importedValue, "content", "{}")) as { propositions?: Array<{ evidence?: { type?: string; slug?: string; id?: number } | null }> };
           for (const proposition of content.propositions ?? []) {
             const evidence = proposition.evidence;
-            if (evidence?.type === "article" && !insightsAvailable()) continue;
-            const table = evidence?.type === "case_study" ? "case_studies" : evidence?.type === "article" ? "insights" : null;
-            const item = table && evidence?.slug ? db.prepare(`SELECT id FROM ${table} WHERE slug = ?`).get(evidence.slug) as { id: number } | undefined : undefined;
-            proposition.evidence = item && evidence ? { type: evidence.type, id: item.id } : null;
+            if (!evidence?.slug || !evidence.type) continue;
+            const contribution = activeEvidenceTransfer(installedExtensions, evidence.type);
+            if (evidence.type !== "case_study" && !contribution) continue;
+            const id = evidence.type === "case_study" ? (db.prepare("SELECT id FROM case_studies WHERE slug = ?").get(evidence.slug) as { id: number } | undefined)?.id : contribution?.idForSlug(db, evidence.slug);
+            proposition.evidence = id ? { type: evidence.type, id } : null;
           }
           db.prepare("UPDATE homepage_sections SET content = ? WHERE key = 'value'").run(JSON.stringify(content));
         } catch { /* Preserve malformed content for correction in the editor. */ }
@@ -410,7 +380,7 @@ export async function POST(request: NextRequest) {
     });
 
     const pendingCategories = (db.prepare("SELECT COUNT(DISTINCT study_slug) AS count FROM pending_case_study_categories").get() as { count: number }).count;
-    return NextResponse.json({ imported: { caseStudies: caseStudies.length, insights: insights.length, pages: pages.length, experiences: experiences.length, analyticsEvents: analyticsEvents.length }, pendingCategories, missingInsightMedia });
+    return NextResponse.json({ imported: { caseStudies: caseStudies.length, ...importedExtensionCounts, pages: pages.length, experiences: experiences.length, analyticsEvents: analyticsEvents.length }, pendingCategories, ...missingMediaReports });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Import failed.";
     return NextResponse.json({ error: `Import failed: ${message}` }, { status: 400 });

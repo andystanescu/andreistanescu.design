@@ -1,5 +1,4 @@
 import { db } from "@/lib/db";
-import { insightsAvailable } from "@/lib/features";
 import { installedExtensions } from "@/platform/extensions/installed";
 import { extensionPageAvailable, extensionPageOwned } from "@/platform/extensions/navigation";
 
@@ -28,7 +27,6 @@ export function getPage(slug: string): Page | undefined {
 
 export function getPublishedPage(slug: string): Page | undefined {
   if (!extensionPageAvailable(db, installedExtensions, slug)) return undefined;
-  if (slug === "insights" && !insightsAvailable()) return undefined;
   return db.prepare("SELECT * FROM pages WHERE slug = ? AND visible = 1").get(slug) as
     | Page
     | undefined;
@@ -46,7 +44,6 @@ export function getAllPages(): Page[] {
 export const RELOCATED_PAGE_SLUGS = new Set([
   "work",
   "approach",
-  "insights",
   "about",
   "contact",
   "privacy",
@@ -67,7 +64,7 @@ export function getGenericPages(): Page[] {
 // this as the shared source for the admin ordering screen so the order shown
 // there is exactly the order visitors receive.
 export function getMainNavPages(): Page[] {
-  return getAllPages().filter((p) => p.show_in_nav === 1 && extensionPageAvailable(db, installedExtensions, p.slug) && (p.slug !== "insights" || insightsAvailable()));
+  return getAllPages().filter((p) => p.show_in_nav === 1 && extensionPageAvailable(db, installedExtensions, p.slug));
 }
 
 export function updatePage(
@@ -136,7 +133,7 @@ export function getNavLinks(): NavLink[] {
       "SELECT slug, title, nav_label FROM pages WHERE show_in_nav = 1 AND visible = 1 ORDER BY position ASC"
     )
     .all() as Pick<Page, "slug" | "title" | "nav_label">[];
-  return pages.filter((p) => p.slug !== "approach" && extensionPageAvailable(db, installedExtensions, p.slug) && (p.slug !== "insights" || insightsAvailable())).map((p) => ({
+  return pages.filter((p) => p.slug !== "approach" && extensionPageAvailable(db, installedExtensions, p.slug)).map((p) => ({
     label: p.nav_label || p.title,
     href: `/${p.slug}`,
   }));

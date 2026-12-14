@@ -1,6 +1,6 @@
 import { ServiceSection, ServiceSectionHeader } from "@/components/services/ServiceSection/ServiceSection";
 import { GovernanceRecognition } from "@/components/services/GovernanceRecognition/GovernanceRecognition";
-import styles from "@/app/services/[slug]/service-detail.module.css";
+import styles from "@/modules/services/pages/service-detail.module.css";
 
 export function ServiceRecognition({ template, title, signals, onTitleChange, onSignalChange }: { template: string; title: string; signals: string[]; onTitleChange?: (value: string) => void; onSignalChange?: (index: number, value: string) => void }) {
   if (template === "governance-scale") return <GovernanceRecognition title={title} signals={signals} onTitleChange={onTitleChange} onSignalChange={onSignalChange} />;

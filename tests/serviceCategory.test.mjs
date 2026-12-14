@@ -4,7 +4,10 @@ import { DatabaseSync } from "node:sqlite";
 import { migrateCategoryFoundation } from "../src/lib/categoryMigration.ts";
 import { migrateServiceCategories } from "../src/modules/services/migration.ts";
 import { setDedicatedService } from "../src/lib/serviceCategoryOperations.ts";
-import { deleteCategory, protectUnmanagedServiceCategory } from "../src/lib/categoryDeletion.ts";
+import { deleteCategory } from "../src/lib/categoryDeletion.ts";
+import { createExtensionCategoryGuards } from "../src/lib/database/migrations/0008-extension-category-guards.ts";
+import { preserveLegacyServicesCategoryGuard } from "../src/lib/database/migrations/0009-legacy-services-category-guard.ts";
+import { protectRetainedCategoryData } from "../src/platform/extensions/categoryGuards.ts";
 import { createExtensionRegistry, notifyCategoryUpdated, notifyCategoriesReordered, prepareCategoryDeletion } from "../src/platform/extensions/contract.ts";
 import { updateServiceCategory, reorderServiceCategories, prepareServiceCategoryDeletion } from "../src/modules/services/categoryHooks.ts";
 import { migrateInsightsCategories, unlinkInsightsCategory } from "../src/modules/insights/migration.ts";
@@ -132,11 +135,13 @@ test("category callbacks work with no installed extensions", () => {
 
 test("Core protects retained Services data when the extension is absent", () => {
   const db = fixture();
+  createExtensionCategoryGuards(db);
+  preserveLegacyServicesCategoryGuard(db);
   const linked = db.prepare("SELECT id FROM categories WHERE name = 'Design Systems'").get().id;
   db.prepare("INSERT INTO categories(name, position) VALUES ('Unrelated', 2)").run();
   const unrelated = db.prepare("SELECT id FROM categories WHERE name = 'Unrelated'").get().id;
-  assert.match(protectUnmanagedServiceCategory(db, linked, false), /Enable Services/);
-  assert.equal(protectUnmanagedServiceCategory(db, unrelated, false), undefined);
+  assert.match(protectRetainedCategoryData(db, [], linked), /Enable Services/);
+  assert.equal(protectRetainedCategoryData(db, [], unrelated), undefined);
   assert.throws(() => deleteCategory(db, linked), /Enable Services/);
   assert.equal(db.prepare("SELECT COUNT(*) AS n FROM service_items WHERE category_id = ?").get(linked).n, 1);
   assert.equal(db.prepare("SELECT COUNT(*) AS n FROM categories WHERE id = ?").get(linked).n, 1);
@@ -147,12 +152,17 @@ test("Core protects retained Services data when the extension is absent", () => 
 test("Core conservatively protects legacy service tables with no category link", () => {
   const db = new DatabaseSync(":memory:");
   db.exec("CREATE TABLE service_items(id INTEGER PRIMARY KEY, title TEXT); INSERT INTO service_items VALUES (1, 'Legacy')");
-  assert.match(protectUnmanagedServiceCategory(db, 1, false), /Enable Services/);
+  createExtensionCategoryGuards(db);
+  preserveLegacyServicesCategoryGuard(db);
+  assert.match(protectRetainedCategoryData(db, [], 1), /Enable Services/);
+  assert.match(prepareServiceCategoryDeletion(db, 1, true), /Enable Services/);
   db.close();
 });
 
 test("Core allows deletion when no Services table exists", () => {
   const db = new DatabaseSync(":memory:");
-  assert.equal(protectUnmanagedServiceCategory(db, 1, false), undefined);
+  createExtensionCategoryGuards(db);
+  preserveLegacyServicesCategoryGuard(db);
+  assert.equal(protectRetainedCategoryData(db, [], 1), undefined);
   db.close();
 });

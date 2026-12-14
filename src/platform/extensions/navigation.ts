@@ -22,6 +22,17 @@ export function extensionPageOwned(db: DatabaseSync, slug: string): boolean {
   return Boolean(db.prepare("SELECT 1 FROM extension_page_owners WHERE slug = ?").get(slug));
 }
 
+/** Compact navigation only includes links to visible pages of enabled extensions. */
+export function extensionCompactFooterLinks(db: DatabaseSync, extensions: readonly PlatformExtension[]) {
+  const page = db.prepare("SELECT visible FROM pages WHERE slug = ?");
+  return extensions.flatMap((extension) => {
+    const link = extension.navigation?.compactFooterLink;
+    if (!link || !extension.isEnabled() || !extensionPageAvailable(db, extensions, link.pageSlug)) return [];
+    const record = page.get(link.pageSlug) as { visible: number } | undefined;
+    return record?.visible === 1 ? [{ label: link.label, href: link.href }] : [];
+  });
+}
+
 export function extensionFooterSections(db: DatabaseSync, extensions: readonly PlatformExtension[], settings: Record<string, string>) {
   const setting = db.prepare("SELECT value FROM settings WHERE key = ?");
   return extensions.flatMap((extension) => {

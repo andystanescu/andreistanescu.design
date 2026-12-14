@@ -4,10 +4,9 @@ import { createContentExportStream } from "@/lib/contentExportStream";
 import { basename } from "path";
 import { getUploadsDir } from "@/lib/uploads";
 import { parseTransferSelection, settingTransferGroup, TRANSFER_GROUPS, transferGroupSource, uploadFilenames } from "@/lib/contentTransfer";
-import { insightsAvailable } from "@/lib/features";
 import { exportCategoryAssignments } from "@/lib/coreCategoryTransfer";
 import { installedExtensions } from "@/platform/extensions/installed";
-import { activeTransferForKey, extensionTransferGroups, extensionTransferKeyInfo } from "@/platform/extensions/transfer";
+import { activeEvidenceTransfer, activeTransferForKey, extensionTransferGroups, extensionTransferKeyInfo } from "@/platform/extensions/transfer";
 
 export const dynamic = "force-dynamic";
 
@@ -18,8 +17,6 @@ export async function GET(request: NextRequest) {
   const activeGroups = extensionTransferGroups(installedExtensions);
   const selected = hasSelection ? parseTransferSelection(request.nextUrl.searchParams.get("content"), [...transferInfo.keys()]) : new Set<string>([...TRANSFER_GROUPS.map(({ key }) => key), ...activeGroups.map(({ key }) => key)]);
   for (const [key, info] of transferInfo) if (selected.has(key) && !activeTransferForKey(installedExtensions, key)) return Response.json({ error: info.exportError }, { status: 400 });
-  if (!insightsAvailable() && hasSelection && selected.has("insights")) return Response.json({ error: "Insights is not available on this installation." }, { status: 400 });
-  if (!insightsAvailable()) selected.delete("insights");
   const imageGroups = hasSelection ? parseTransferSelection(request.nextUrl.searchParams.get("images"), [...transferInfo.keys()]) : new Set(includeAssets ? selected : []);
   if (!selected.size) return Response.json({ error: "Select at least one content type." }, { status: 400 });
   const testimonials = selected.has("testimonials") ? db.prepare("SELECT testimonial, name, title_company, source, published, position FROM testimonials ORDER BY position, id").all() : [];
@@ -37,14 +34,6 @@ export async function GET(request: NextRequest) {
       ...study,
       category_names: (db.prepare(`SELECT c.name FROM case_study_categories sc JOIN categories c ON c.id = sc.category_id JOIN case_studies s ON s.id = sc.case_study_id WHERE s.slug = ? ORDER BY sc.position, c.name`).all(study.slug as string) as Array<{ name: string }>).map((category) => category.name),
     })) : [];
-  const insights = selected.has("insights") && insightsAvailable() ? db
-    .prepare(
-      `SELECT slug, title, excerpt, body, published_at, scheduled_at, position, published,
-              cover_image, thumbnail_image, category, author, tags
-              , meta_title, meta_description, meta_keywords, canonical_url, og_image, no_index
-       FROM insights ORDER BY position, id`
-    )
-    .all() : [];
   const pages = selected.has("pages") || selected.has("navigation") ? db.prepare(
     `SELECT slug, eyebrow, title, body, show_in_nav, visible, nav_label, position,
             meta_title, meta_description, meta_keywords, canonical_url, og_image, no_index
@@ -70,8 +59,11 @@ export async function GET(request: NextRequest) {
         for (const proposition of content.propositions ?? []) {
           const evidence = proposition.evidence;
           if (!evidence || !Number.isSafeInteger(evidence.id)) continue;
-          const table = evidence.type === "case_study" ? "case_studies" : evidence.type === "article" ? "insights" : null;
-          if (table && (table !== "insights" || insightsAvailable())) evidence.slug = (db.prepare(`SELECT slug FROM ${table} WHERE id = ?`).get(evidence.id!) as { slug: string } | undefined)?.slug;
+          if (evidence.type === "case_study") evidence.slug = (db.prepare("SELECT slug FROM case_studies WHERE id = ?").get(evidence.id!) as { slug: string } | undefined)?.slug;
+          else if (evidence.type) {
+            const contribution = activeEvidenceTransfer(installedExtensions, evidence.type);
+            if (contribution) evidence.slug = contribution.slugForId(db, evidence.id!);
+          }
         }
         return { ...section, content: JSON.stringify(content) };
       } catch { return section; }
@@ -81,7 +73,9 @@ export async function GET(request: NextRequest) {
     aboutPhilosophyItems: selected.has("pages") ? db.prepare("SELECT * FROM about_philosophy_items ORDER BY position, id").all() : [],
     aboutHighlightItems: selected.has("pages") ? db.prepare("SELECT * FROM about_highlight_items ORDER BY position, id").all() : [],
   };
-  const extensionRecords = Object.fromEntries(activeGroups.filter(({ key }) => selected.has(key)).map(({ key }) => [key, activeTransferForKey(installedExtensions, key)!.exportRecords(db)]));
+  const extensionEntries = activeGroups.filter(({ key }) => selected.has(key)).map(({ key }) => ({ key, transfer: activeTransferForKey(installedExtensions, key)! }));
+  const extensionRecords = Object.fromEntries(extensionEntries.filter(({ transfer }) => transfer.location !== "root").map(({ key, transfer }) => [key, transfer.exportRecords(db)]));
+  const rootExtensionRecords = Object.fromEntries(extensionEntries.filter(({ transfer }) => transfer.location === "root").map(({ key, transfer }) => [key, transfer.exportRecords(db)]));
   const pageConfiguration = (pages as Array<Record<string, unknown>>).map((page) => ({
     slug: page.slug,
     visible: page.visible,
@@ -100,7 +94,7 @@ export async function GET(request: NextRequest) {
 
   let filenames: string[] | undefined;
   if (imageGroups.size) {
-    const all = { caseStudies, insights, pages: { pages: pageContent, experiences, settings: groupedSettings.filter(({ key }) => settingTransferGroup(key) === "pages"), homepageSections: configuration.homepageSections, approachSteps: configuration.approachSteps, aboutSections: configuration.aboutSections, aboutPhilosophyItems: configuration.aboutPhilosophyItems, aboutHighlightItems: configuration.aboutHighlightItems }, siteIdentity: groupedSettings.filter(({ key }) => settingTransferGroup(key) === "siteIdentity"), ...extensionRecords, siteSettings: groupedSettings.filter(({ key }) => settingTransferGroup(key) === "siteSettings"), analyticsEvents };
+    const all = { caseStudies, ...rootExtensionRecords, pages: { pages: pageContent, experiences, settings: groupedSettings.filter(({ key }) => settingTransferGroup(key) === "pages"), homepageSections: configuration.homepageSections, approachSteps: configuration.approachSteps, aboutSections: configuration.aboutSections, aboutPhilosophyItems: configuration.aboutPhilosophyItems, aboutHighlightItems: configuration.aboutHighlightItems }, siteIdentity: groupedSettings.filter(({ key }) => settingTransferGroup(key) === "siteIdentity"), ...extensionRecords, siteSettings: groupedSettings.filter(({ key }) => settingTransferGroup(key) === "siteSettings"), analyticsEvents };
     filenames = [...new Set([...imageGroups].filter((key) => selected.has(key)).flatMap((key) => [...uploadFilenames(transferGroupSource(all, key))]).map((name) => basename(name)))];
   }
 
@@ -112,7 +106,7 @@ export async function GET(request: NextRequest) {
         exportedAt: new Date().toISOString(),
         ...(selected.has("testimonials") ? { testimonials } : {}),
         ...(selected.has("caseStudies") ? { caseStudies } : {}),
-        ...(selected.has("insights") ? { insights } : {}),
+        ...rootExtensionRecords,
         ...(selected.has("pages") ? { pages: pageContent, experiences } : {}),
         ...(selected.has("navigation") ? { pageConfiguration } : {}),
         ...(selected.has("analyticsEvents") ? { analyticsEvents } : {}),

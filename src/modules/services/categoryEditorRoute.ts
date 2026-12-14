@@ -2,7 +2,6 @@ import { installedExtensions } from "@/platform/extensions/installed";
 import { notifyCategoryUpdated } from "@/platform/extensions/contract";
 import { db } from "@/lib/db";
 import { relativeRedirect } from "@/lib/relativeRedirect";
-import { insightsAvailable } from "@/lib/features";
 import { setDedicatedService } from "@/lib/serviceCategoryOperations";
 import { resolveImageField } from "@/lib/uploads";
 import { SERVICE_TEMPLATES } from "@/lib/serviceItems";
@@ -29,10 +28,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     db.exec("BEGIN IMMEDIATE");
     db.prepare("UPDATE categories SET name = ?, description = ? WHERE id = ?").run(name, description, Number(id));
     db.prepare("INSERT OR IGNORE INTO category_legacy_names(name, category_id) VALUES (?, ?)").run(name, Number(id));
-    // Legacy display fields remain in use until Insights and Services migrate.
+    // Keep the Core-owned legacy case-study display field in sync.
     db.prepare("UPDATE case_studies SET category = ? WHERE category = ? COLLATE NOCASE").run(name, previous.name);
-    if (insightsAvailable()) { const { renameInsightCategory } = await import("@/modules/insights/migration"); renameInsightCategory(db, previous.name, name); }
-    notifyCategoryUpdated(installedExtensions, db, { id: Number(id), name, description });
+    notifyCategoryUpdated(installedExtensions, db, { id: Number(id), name, previousName: previous.name, description });
     if (isEditor) {
       setDedicatedService(db, Number(id), enabled);
       if (enabled) {

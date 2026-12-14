@@ -8,7 +8,7 @@ import previewStyles from "./FooterEditor.module.css";
 
 type FooterDraft = { message: string; navigation: boolean; contact: boolean; label: string; copyright: string; contactTitle: string; contactMessage: string };
 type FooterSection = { settingKey: string; title: string; visible: boolean; indexLink: { label: string; href: string }; links: readonly { label: string; href: string }[] };
-type Props = { initial: FooterDraft; logoIdentity: "personal" | "business"; logoImage: string; extensionSections: FooterSection[]; navigation: string[]; legal: string[]; insightsEnabled?: boolean };
+type Props = { initial: FooterDraft; logoIdentity: "personal" | "business"; logoImage: string; extensionSections: FooterSection[]; compactExtensionLinks: { label: string; href: string }[]; navigation: string[]; legal: string[] };
 
 function InlineText({ label, value, onChange, multiline = false }: { label: string; value: string; onChange: (value: string) => void; multiline?: boolean }) {
   const [editing, setEditing] = useState(false);
@@ -24,7 +24,7 @@ function InlineText({ label, value, onChange, multiline = false }: { label: stri
   </span>;
 }
 
-export function FooterEditor({ initial, logoIdentity, logoImage, extensionSections, navigation, legal, insightsEnabled = true }: Props) {
+export function FooterEditor({ initial, logoIdentity, logoImage, extensionSections, compactExtensionLinks, navigation, legal }: Props) {
   const [draft, setDraft] = useState(initial);
   const [sectionVisibility, setSectionVisibility] = useState(() => Object.fromEntries(extensionSections.map((section) => [section.settingKey, section.visible])));
   const [device, setDevice] = useState<"desktop" | "mobile">("desktop");
@@ -54,7 +54,7 @@ export function FooterEditor({ initial, logoIdentity, logoImage, extensionSectio
             <div className={footerStyles.divider} /><div className={footerStyles.bottom}><div className={`body-small ${previewStyles.copyright}`}><span>©</span>{field("copyright", "Copyright text")}</div><div className={footerStyles.legal}>{legal.map((item) => <span className="body-small" key={item}>{item}</span>)}</div></div>
           </> : <>
             {draft.contact && <div className={footerStyles.compactPrompt}><div className="body-large">{field("contactMessage", "Contact message", true)}</div><div className={footerStyles.compactCta}>{field("label", "Contact CTA label")} <span aria-hidden="true">→</span></div></div>}
-            {(draft.navigation || extensionSections.some((section) => sectionVisibility[section.settingKey])) && <div className={footerStyles.compactLinks}>{draft.navigation && <><span>Work</span>{insightsEnabled && <span>Articles</span>}<span>About</span></>}{extensionSections.filter((section) => sectionVisibility[section.settingKey]).map((section) => <span key={section.settingKey}>{section.indexLink.label}</span>)}</div>}
+            {(draft.navigation || extensionSections.some((section) => sectionVisibility[section.settingKey])) && <div className={footerStyles.compactLinks}>{draft.navigation && <><span>Work</span>{compactExtensionLinks.map((link) => <span key={link.href}>{link.label}</span>)}<span>About</span></>}{extensionSections.filter((section) => sectionVisibility[section.settingKey]).map((section) => <span key={section.settingKey}>{section.indexLink.label}</span>)}</div>}
             <div className={`${footerStyles.compactCopyright} ${previewStyles.copyright}`}><span>©</span>{field("copyright", "Copyright text")}</div>
           </>}
         </div>
