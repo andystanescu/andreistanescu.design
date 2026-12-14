@@ -5,10 +5,10 @@ import { RichContent } from "@/components/RichContent/RichContent";
 import { getPublishedPage } from "@/lib/pages";
 import { pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
-import { getServiceCapabilities, getServiceItems } from "@/lib/serviceItems";
+import { getServiceCapabilities, getServiceItems } from "@/modules/services/serviceItems";
 import { SelectedImpact } from "@/components/home/SelectedImpact/SelectedImpact";
 import { ExtensionPublicSection } from "@/platform/extensions/ExtensionPublicSection";
-import { ServiceIndexItem } from "@/components/services/ServiceIndexItem/ServiceIndexItem";
+import { ServiceIndexItem } from "@/modules/services/components/ServiceIndexItem/ServiceIndexItem";
 import { PageHero } from "@/components/PageHero/PageHero";
 import styles from "./services.module.css";
 

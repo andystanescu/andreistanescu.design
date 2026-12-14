@@ -12,7 +12,7 @@ import { extensionPublicRouteExists } from "@/platform/extensions/publicSections
 // Covers both the admin pages AND the /api/admin mutation routes — the
 // route handlers themselves do not check auth, so this is the only gate.
 export const config = {
-  matcher: ["/admin/:path*", "/api/admin/:path*", "/services/:path*"],
+  matcher: ["/admin/:path*", "/api/admin/:path*", "/services/:path*", "/insights/:path*"],
 };
 
 const PUBLIC_PATHS = new Set([
@@ -26,8 +26,9 @@ const PUBLIC_PATHS = new Set([
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  if (pathname === "/services" || pathname.startsWith("/services/")) {
-    if (!homepageDestinationAvailable(pathname, installedExtensions, db) || !extensionPublicRouteExists(db, installedExtensions, pathname)) {
+  if (pathname === "/services" || pathname.startsWith("/services/") || pathname === "/insights" || pathname.startsWith("/insights/")) {
+    const authenticatedPreview = pathname.startsWith("/insights/") && request.nextUrl.searchParams?.get("preview") === "1" && Boolean(verifySessionToken(request.cookies.get(SESSION_COOKIE_NAME)?.value));
+    if (!homepageDestinationAvailable(pathname, installedExtensions, db) || !extensionPublicRouteExists(db, installedExtensions, pathname, { authenticatedPreview })) {
       return new NextResponse("Not found", { status: 404, headers: { "Cache-Control": "no-store" } });
     }
     return NextResponse.next();

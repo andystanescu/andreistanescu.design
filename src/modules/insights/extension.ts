@@ -1,7 +1,7 @@
 import type { PlatformExtension } from "@/platform/extensions/contract";
 import { insightsAvailable } from "@/lib/features";
 import { migrateInsightsSchema, migrateInsightsCategories } from "./migration";
-import { seedInsights, backfillInsightsContent } from "./starterContent";
+import { migrateInsightsNavigation, seedInsightsPageContent, backfillInsightsContent } from "./starterContent";
 import { insightHeroCollageItems } from "./heroCollage";
 import { findRelatedArticle, listRelatedArticles } from "./relatedReading";
 import { insightHomepageEvidence } from "./homepageEvidence";
@@ -12,15 +12,17 @@ import { insightExtensionInventory } from "./extensionInventory";
 import { insightSitemapPaths } from "./sitemap";
 import { insightsTransfer } from "./contentTransfer";
 import { insightsCategoryGuard, prepareInsightCategoryDeletion, updateInsightCategory } from "./categoryHooks";
+import { insightServiceEvidence } from "./serviceEvidence";
+import { insightPublicRouteExists } from "./publicRoute";
 
 export const insightsExtension: PlatformExtension = {
   id: "insights",
   contractVersion: 1,
   designSystem: {
     sources: {
-      cards: ["src/components/insights/ArticlePreview/ArticlePreview.tsx", "src/components/insights/ArticlePreview/ArticlePreview.module.css", "src/components/insights/ArticleEditorialCard/ArticleEditorialCard.tsx", "src/components/insights/ArticleEditorialCard/ArticleEditorialCard.module.css"],
-      layouts: ["src/components/insights/ArticleHero/ArticleHero.tsx", "src/components/insights/ArticleHero/ArticleHero.module.css"],
-      "admin-editors": ["src/components/admin/InsightEditor/InsightEditor.tsx"],
+      cards: ["src/modules/insights/components/ArticlePreview/ArticlePreview.tsx", "src/modules/insights/components/ArticlePreview/ArticlePreview.module.css", "src/modules/insights/components/ArticleEditorialCard/ArticleEditorialCard.tsx", "src/modules/insights/components/ArticleEditorialCard/ArticleEditorialCard.module.css"],
+      layouts: ["src/modules/insights/components/ArticleHero/ArticleHero.tsx", "src/modules/insights/components/ArticleHero/ArticleHero.module.css"],
+      "admin-editors": ["src/modules/insights/components/InsightEditor/InsightEditor.tsx"],
     },
     examples: async (section) => (await import("./designSystem")).insightDesignSystemExamples(section),
   },
@@ -28,6 +30,7 @@ export const insightsExtension: PlatformExtension = {
   isEnabled: insightsAvailable,
   adminRoutePrefixes: ["/admin/insights", "/api/admin/insights"],
   homepageDestinations: { routePrefixes: ["/insights"] },
+  publicRouteExists: insightPublicRouteExists,
   sitemapPaths: insightSitemapPaths,
   transfer: insightsTransfer,
   adminNavigation: [{ group: "Content", label: "Insights", href: "/admin/insights", icon: "admin-insights" }],
@@ -41,9 +44,10 @@ export const insightsExtension: PlatformExtension = {
   heroCollageItems: insightHeroCollageItems,
   relatedReading: { contentType: "article", list: listRelatedArticles, find: findRelatedArticle },
   homepageEvidence: insightHomepageEvidence,
+  serviceEvidence: insightServiceEvidence,
   existingTagValues: insightTagValues,
   dashboardContentLabels: insightDashboardLabels,
   dashboardContentSummary: insightDashboardSummary,
   categories: { updated: updateInsightCategory, beforeDelete: prepareInsightCategoryDeletion, retainedDataGuard: insightsCategoryGuard },
-  migrations: { schema: migrateInsightsSchema, beforeCategories: seedInsights, afterStarterContent: backfillInsightsContent, afterCategories: migrateInsightsCategories },
+  migrations: { schema: migrateInsightsSchema, afterCoreSchema: migrateInsightsNavigation, afterStarterContent: (db) => { seedInsightsPageContent(db); backfillInsightsContent(db); }, afterCategories: migrateInsightsCategories },
 };

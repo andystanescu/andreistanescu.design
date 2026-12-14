@@ -20,7 +20,7 @@ test("Services admin handlers preserve legacy redirects, edits and ordering", as
   const overrides = {
     "@/lib/db": { db },
     "@/lib/relativeRedirect": { relativeRedirect: (url) => new Response(null, { status: 303, headers: { location: url } }) },
-    "@/lib/serviceItems": { SERVICE_TEMPLATES: [["custom", "Custom"]] },
+    "@/modules/services/serviceItems": { SERVICE_TEMPLATES: [["custom", "Custom"]] },
     "@/lib/uploads": { resolveImageField: async (_form, _field, existing) => existing },
     "@/lib/headingAccents": { applyHeadingAccents: (value) => value },
     "@/lib/reorder": { reorderByIds: (_table, _key, order) => order.forEach((id, position) => db.prepare("UPDATE service_items SET position=? WHERE id=?").run(position, id)) },

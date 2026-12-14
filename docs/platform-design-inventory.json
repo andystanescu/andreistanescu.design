@@ -981,7 +981,7 @@
       "iconComponents": [
         "src/components/admin/AdminIcon/AdminIcon.tsx",
         "src/components/Icon/ArrowIcon.tsx",
-        "src/components/services/LatticeBenefitIcon/LatticeBenefitIcon.tsx"
+        "src/modules/services/components/LatticeBenefitIcon/LatticeBenefitIcon.tsx"
       ],
       "assets": [
         "public/assets/lattice/action-check.svg",
@@ -1290,7 +1290,7 @@
           "src/components/AuthorAvatar/AuthorAvatar.module.css"
         ],
         "usedBy": [
-          "src/components/insights/ArticleHero/ArticleHero.tsx",
+          "src/modules/insights/components/ArticleHero/ArticleHero.tsx",
           "src/components/work/CaseStudyHero/CaseStudyHero.tsx"
         ],
         "tokensReferenced": []
@@ -1628,7 +1628,7 @@
           "src/app/insights/page.tsx",
           "src/app/work/page.tsx",
           "src/components/admin/DesignSystem/DesignSystem.tsx",
-          "src/components/insights/InsightsListing/InsightsListing.tsx"
+          "src/modules/insights/components/InsightsListing/InsightsListing.tsx"
         ],
         "tokensReferenced": [
           "--accent-foundation",
@@ -2327,14 +2327,14 @@
       },
       {
         "name": "ArticleHero",
-        "source": "src/components/insights/ArticleHero/ArticleHero.tsx",
+        "source": "src/modules/insights/components/ArticleHero/ArticleHero.tsx",
         "area": "public-or-shared",
         "clientComponent": false,
         "exports": [
           "ArticleHero"
         ],
         "stylesheets": [
-          "src/components/insights/ArticleHero/ArticleHero.module.css"
+          "src/modules/insights/components/ArticleHero/ArticleHero.module.css"
         ],
         "usedBy": [
           "src/app/insights/[slug]/page.tsx",
@@ -2365,21 +2365,21 @@
       },
       {
         "name": "ArticlePreview",
-        "source": "src/components/insights/ArticlePreview/ArticlePreview.tsx",
+        "source": "src/modules/insights/components/ArticlePreview/ArticlePreview.tsx",
         "area": "public-or-shared",
         "clientComponent": false,
         "exports": [
           "ArticlePreview"
         ],
         "stylesheets": [
-          "src/components/insights/ArticlePreview/ArticlePreview.module.css"
+          "src/modules/insights/components/ArticlePreview/ArticlePreview.module.css"
         ],
         "usedBy": [
           "src/app/insights/[slug]/page.tsx",
           "src/modules/insights/sections/AboutLatestInsights/AboutLatestInsights.tsx",
           "src/components/admin/DesignSystem/DesignSystem.tsx",
           "src/modules/insights/sections/LatestInsights/LatestInsights.tsx",
-          "src/components/insights/InsightsListing/InsightsListing.tsx"
+          "src/modules/insights/components/InsightsListing/InsightsListing.tsx"
         ],
         "tokensReferenced": [
           "--accent-foundation",
@@ -2403,17 +2403,17 @@
       },
       {
         "name": "ArticleTagFilters",
-        "source": "src/components/insights/InsightsListing/ArticleTagFilters.tsx",
+        "source": "src/modules/insights/components/InsightsListing/ArticleTagFilters.tsx",
         "area": "public-or-shared",
         "clientComponent": true,
         "exports": [
           "ArticleTagFilters"
         ],
         "stylesheets": [
-          "src/components/insights/InsightsListing/InsightsListing.module.css"
+          "src/modules/insights/components/InsightsListing/InsightsListing.module.css"
         ],
         "usedBy": [
-          "src/components/insights/InsightsListing/InsightsListing.tsx"
+          "src/modules/insights/components/InsightsListing/InsightsListing.tsx"
         ],
         "tokensReferenced": [
           "--accent-foundation",
@@ -2447,14 +2447,14 @@
       },
       {
         "name": "InsightsListing",
-        "source": "src/components/insights/InsightsListing/InsightsListing.tsx",
+        "source": "src/modules/insights/components/InsightsListing/InsightsListing.tsx",
         "area": "public-or-shared",
         "clientComponent": true,
         "exports": [
           "InsightsListing"
         ],
         "stylesheets": [
-          "src/components/insights/InsightsListing/InsightsListing.module.css"
+          "src/modules/insights/components/InsightsListing/InsightsListing.module.css"
         ],
         "usedBy": [
           "src/app/insights/page.tsx"
@@ -2504,7 +2504,7 @@
           "src/app/services/[slug]/page.tsx",
           "src/components/RichContent/RichContent.tsx",
           "src/components/admin/CaseStudyEditor/CaseStudyEditor.tsx",
-          "src/components/admin/CategoryServiceEditor/CategoryServiceEditor.tsx",
+          "src/modules/services/adminComponents/CategoryServiceEditor/CategoryServiceEditor.tsx",
           "src/components/admin/RichTextEditor/RichTextEditor.tsx",
           "src/components/work/CaseStudyHero/HeroInteractiveVisual.tsx"
         ],
@@ -2675,7 +2675,7 @@
         "usedBy": [
           "src/components/MediaFigure/MediaFigure.tsx",
           "src/components/RichContent/RichContent.tsx",
-          "src/components/insights/ArticleHero/ArticleHero.tsx"
+          "src/modules/insights/components/ArticleHero/ArticleHero.tsx"
         ],
         "tokensReferenced": [
           "--layout-gutter-narrative",
@@ -3097,14 +3097,14 @@
       },
       {
         "name": "AiOperationsApproach",
-        "source": "src/components/services/AiOperationsApproach/AiOperationsApproach.tsx",
+        "source": "src/modules/services/components/AiOperationsApproach/AiOperationsApproach.tsx",
         "area": "public-or-shared",
         "clientComponent": false,
         "exports": [
           "AiOperationsApproach"
         ],
         "stylesheets": [
-          "src/components/services/AiOperationsApproach/AiOperationsApproach.module.css"
+          "src/modules/services/components/AiOperationsApproach/AiOperationsApproach.module.css"
         ],
         "usedBy": [
           "src/app/services/[slug]/page.tsx"
@@ -3130,7 +3130,7 @@
       },
       {
         "name": "AiOperationsGraphic",
-        "source": "src/components/services/AiOperationsGraphic/AiOperationsGraphic.tsx",
+        "source": "src/modules/services/components/AiOperationsGraphic/AiOperationsGraphic.tsx",
         "area": "public-or-shared",
         "clientComponent": false,
         "exports": [
@@ -3145,7 +3145,7 @@
       },
       {
         "name": "DesignSystemGraphic",
-        "source": "src/components/services/DesignSystemGraphic/DesignSystemGraphic.tsx",
+        "source": "src/modules/services/components/DesignSystemGraphic/DesignSystemGraphic.tsx",
         "area": "public-or-shared",
         "clientComponent": false,
         "exports": [
@@ -3159,14 +3159,14 @@
       },
       {
         "name": "GovernanceApproach",
-        "source": "src/components/services/GovernanceApproach/GovernanceApproach.tsx",
+        "source": "src/modules/services/components/GovernanceApproach/GovernanceApproach.tsx",
         "area": "public-or-shared",
         "clientComponent": false,
         "exports": [
           "GovernanceApproach"
         ],
         "stylesheets": [
-          "src/components/services/GovernanceApproach/GovernanceApproach.module.css"
+          "src/modules/services/components/GovernanceApproach/GovernanceApproach.module.css"
         ],
         "usedBy": [
           "src/app/services/[slug]/page.tsx"
@@ -3192,14 +3192,14 @@
       },
       {
         "name": "GovernanceChangeModel",
-        "source": "src/components/services/GovernanceChangeModel/GovernanceChangeModel.tsx",
+        "source": "src/modules/services/components/GovernanceChangeModel/GovernanceChangeModel.tsx",
         "area": "public-or-shared",
         "clientComponent": false,
         "exports": [
           "GovernanceChangeModel"
         ],
         "stylesheets": [
-          "src/components/services/GovernanceChangeModel/GovernanceChangeModel.module.css"
+          "src/modules/services/components/GovernanceChangeModel/GovernanceChangeModel.module.css"
         ],
         "usedBy": [
           "src/app/services/[slug]/page.tsx"
@@ -3225,17 +3225,17 @@
       },
       {
         "name": "GovernanceRecognition",
-        "source": "src/components/services/GovernanceRecognition/GovernanceRecognition.tsx",
+        "source": "src/modules/services/components/GovernanceRecognition/GovernanceRecognition.tsx",
         "area": "public-or-shared",
         "clientComponent": false,
         "exports": [
           "GovernanceRecognition"
         ],
         "stylesheets": [
-          "src/components/services/GovernanceRecognition/GovernanceRecognition.module.css"
+          "src/modules/services/components/GovernanceRecognition/GovernanceRecognition.module.css"
         ],
         "usedBy": [
-          "src/components/services/ServiceRecognition/ServiceRecognition.tsx"
+          "src/modules/services/components/ServiceRecognition/ServiceRecognition.tsx"
         ],
         "tokensReferenced": [
           "--border-default",
@@ -3257,7 +3257,7 @@
       },
       {
         "name": "GovernanceScaleGraphic",
-        "source": "src/components/services/GovernanceScaleGraphic/GovernanceScaleGraphic.tsx",
+        "source": "src/modules/services/components/GovernanceScaleGraphic/GovernanceScaleGraphic.tsx",
         "area": "public-or-shared",
         "clientComponent": false,
         "exports": [
@@ -3269,14 +3269,14 @@
       },
       {
         "name": "GovernanceTension",
-        "source": "src/components/services/GovernanceTension/GovernanceTension.tsx",
+        "source": "src/modules/services/components/GovernanceTension/GovernanceTension.tsx",
         "area": "public-or-shared",
         "clientComponent": false,
         "exports": [
           "GovernanceTension"
         ],
         "stylesheets": [
-          "src/components/services/GovernanceTension/GovernanceTension.module.css"
+          "src/modules/services/components/GovernanceTension/GovernanceTension.module.css"
         ],
         "usedBy": [
           "src/app/services/[slug]/page.tsx"
@@ -3305,7 +3305,7 @@
       },
       {
         "name": "LatticeBenefitIcon",
-        "source": "src/components/services/LatticeBenefitIcon/LatticeBenefitIcon.tsx",
+        "source": "src/modules/services/components/LatticeBenefitIcon/LatticeBenefitIcon.tsx",
         "area": "public-or-shared",
         "clientComponent": false,
         "exports": [
@@ -3314,7 +3314,7 @@
         "stylesheets": [],
         "usedBy": [
           "src/app/services/[slug]/page.tsx",
-          "src/components/admin/CategoryServiceEditor/CategoryServiceEditor.tsx",
+          "src/modules/services/adminComponents/CategoryServiceEditor/CategoryServiceEditor.tsx",
           "src/components/admin/DesignSystem/DesignSystem.tsx"
         ],
         "tokensReferenced": [
@@ -3325,7 +3325,7 @@
       },
       {
         "name": "ServiceEvidenceGrid",
-        "source": "src/components/services/ServiceEvidenceGrid.tsx",
+        "source": "src/modules/services/components/ServiceEvidenceGrid.tsx",
         "area": "public-or-shared",
         "clientComponent": true,
         "exports": [
@@ -3340,14 +3340,14 @@
       },
       {
         "name": "ServiceIndexItem",
-        "source": "src/components/services/ServiceIndexItem/ServiceIndexItem.tsx",
+        "source": "src/modules/services/components/ServiceIndexItem/ServiceIndexItem.tsx",
         "area": "public-or-shared",
         "clientComponent": false,
         "exports": [
           "ServiceIndexItem"
         ],
         "stylesheets": [
-          "src/components/services/ServiceIndexItem/ServiceIndexItem.module.css"
+          "src/modules/services/components/ServiceIndexItem/ServiceIndexItem.module.css"
         ],
         "usedBy": [
           "src/app/services/page.tsx",
@@ -3376,7 +3376,7 @@
       },
       {
         "name": "ServiceRecognition",
-        "source": "src/components/services/ServiceRecognition/ServiceRecognition.tsx",
+        "source": "src/modules/services/components/ServiceRecognition/ServiceRecognition.tsx",
         "area": "public-or-shared",
         "clientComponent": false,
         "exports": [
@@ -3385,13 +3385,13 @@
         "stylesheets": [],
         "usedBy": [
           "src/app/services/[slug]/page.tsx",
-          "src/components/admin/CategoryServiceEditor/CategoryServiceEditor.tsx"
+          "src/modules/services/adminComponents/CategoryServiceEditor/CategoryServiceEditor.tsx"
         ],
         "tokensReferenced": []
       },
       {
         "name": "ServiceSection",
-        "source": "src/components/services/ServiceSection/ServiceSection.tsx",
+        "source": "src/modules/services/components/ServiceSection/ServiceSection.tsx",
         "area": "public-or-shared",
         "clientComponent": false,
         "exports": [
@@ -3400,18 +3400,18 @@
           "ServiceSectionHeader"
         ],
         "stylesheets": [
-          "src/components/services/ServiceSection/ServiceSection.module.css"
+          "src/modules/services/components/ServiceSection/ServiceSection.module.css"
         ],
         "usedBy": [
           "src/app/services/[slug]/page.tsx",
           "src/components/admin/DesignSystem/DesignSystem.tsx",
-          "src/components/services/AiOperationsApproach/AiOperationsApproach.tsx",
-          "src/components/services/AiOperationsGraphic/AiOperationsGraphic.tsx",
-          "src/components/services/GovernanceApproach/GovernanceApproach.tsx",
-          "src/components/services/GovernanceChangeModel/GovernanceChangeModel.tsx",
-          "src/components/services/GovernanceRecognition/GovernanceRecognition.tsx",
-          "src/components/services/GovernanceTension/GovernanceTension.tsx",
-          "src/components/services/ServiceRecognition/ServiceRecognition.tsx"
+          "src/modules/services/components/AiOperationsApproach/AiOperationsApproach.tsx",
+          "src/modules/services/components/AiOperationsGraphic/AiOperationsGraphic.tsx",
+          "src/modules/services/components/GovernanceApproach/GovernanceApproach.tsx",
+          "src/modules/services/components/GovernanceChangeModel/GovernanceChangeModel.tsx",
+          "src/modules/services/components/GovernanceRecognition/GovernanceRecognition.tsx",
+          "src/modules/services/components/GovernanceTension/GovernanceTension.tsx",
+          "src/modules/services/components/ServiceRecognition/ServiceRecognition.tsx"
         ],
         "tokensReferenced": [
           "--layout-content-width",
@@ -3436,7 +3436,7 @@
           "src/components/ShareArticle/ShareArticle.module.css"
         ],
         "usedBy": [
-          "src/components/insights/ArticleHero/ArticleHero.tsx",
+          "src/modules/insights/components/ArticleHero/ArticleHero.tsx",
           "src/components/work/CaseStudyHero/CaseStudyHero.tsx"
         ],
         "tokensReferenced": [
@@ -4002,14 +4002,14 @@
           "src/components/admin/CaseStudyEditor/CaseStudyEditor.tsx",
           "src/components/admin/CaseStudyEditor/CvHighlightsEditor.tsx",
           "src/components/admin/CategoryDeleteActions/CategoryDeleteActions.tsx",
-          "src/components/admin/CategoryServiceEditor/CategoryServiceEditor.tsx",
+          "src/modules/services/adminComponents/CategoryServiceEditor/CategoryServiceEditor.tsx",
           "src/components/admin/ContentPerformance/ContentPerformance.tsx",
           "src/components/admin/CvSkillsEditor/CvSkillsEditor.tsx",
           "src/components/admin/CvUpload/CvUpload.tsx",
           "src/components/admin/DesignSystem/DesignSystem.tsx",
           "src/components/admin/InlineSectionCard/InlineSectionCard.tsx",
           "src/components/admin/InlineSectionCard/SectionLivePreview.tsx",
-          "src/components/admin/InsightEditor/InsightEditor.tsx",
+          "src/modules/insights/components/InsightEditor/InsightEditor.tsx",
           "src/components/admin/LayoutEditor/LayoutEditor.tsx",
           "src/components/admin/RichTextEditor/RichTextEditor.tsx",
           "src/components/admin/SiteIdentityEditor/LogoColorEditor.tsx",
@@ -4246,7 +4246,7 @@
       },
       {
         "name": "CategoryServiceEditor",
-        "source": "src/components/admin/CategoryServiceEditor/CategoryServiceEditor.tsx",
+        "source": "src/modules/services/adminComponents/CategoryServiceEditor/CategoryServiceEditor.tsx",
         "area": "admin",
         "clientComponent": true,
         "exports": [
@@ -4620,10 +4620,10 @@
           "src/app/admin/(dashboard)/approach-steps/[id]/page.tsx",
           "src/app/admin/(dashboard)/approach-steps/new/page.tsx",
           "src/components/admin/CaseStudyEditor/CaseStudyEditor.tsx",
-          "src/components/admin/CategoryServiceEditor/CategoryServiceEditor.tsx",
+          "src/modules/services/adminComponents/CategoryServiceEditor/CategoryServiceEditor.tsx",
           "src/components/admin/DesignSystem/DesignSystem.tsx",
           "src/components/admin/InlineSectionCard/InlineSectionCard.tsx",
-          "src/components/admin/InsightEditor/InsightEditor.tsx"
+          "src/modules/insights/components/InsightEditor/InsightEditor.tsx"
         ],
         "tokensReferenced": [
           "--accent-foundation",
@@ -4717,7 +4717,7 @@
       },
       {
         "name": "InsightEditor",
-        "source": "src/components/admin/InsightEditor/InsightEditor.tsx",
+        "source": "src/modules/insights/components/InsightEditor/InsightEditor.tsx",
         "area": "admin",
         "clientComponent": true,
         "exports": [
@@ -4811,7 +4811,7 @@
           "src/app/admin/(dashboard)/pages/[slug]/page.tsx",
           "src/components/admin/CaseStudyEditor/CaseStudyEditor.tsx",
           "src/components/admin/DesignSystem/DesignSystem.tsx",
-          "src/components/admin/InsightEditor/InsightEditor.tsx",
+          "src/modules/insights/components/InsightEditor/InsightEditor.tsx",
           "src/components/admin/PageSettingsForm/PageSettingsForm.tsx"
         ],
         "tokensReferenced": []
@@ -4925,7 +4925,7 @@
           "src/app/admin/(dashboard)/pages/[slug]/page.tsx",
           "src/components/admin/CaseStudyEditor/CaseStudyEditor.tsx",
           "src/components/admin/DesignSystem/DesignSystem.tsx",
-          "src/components/admin/InsightEditor/InsightEditor.tsx",
+          "src/modules/insights/components/InsightEditor/InsightEditor.tsx",
           "src/components/admin/PageSettingsForm/PageSettingsForm.tsx"
         ],
         "tokensReferenced": [
@@ -4981,7 +4981,7 @@
       },
       {
         "name": "ServiceToggle",
-        "source": "src/components/admin/ServiceToggle/ServiceToggle.tsx",
+        "source": "src/modules/services/adminComponents/ServiceToggle/ServiceToggle.tsx",
         "area": "admin",
         "clientComponent": true,
         "exports": [
@@ -5123,7 +5123,7 @@
           "src/components/admin/CaseStudyEditor/CaseStudyEditor.tsx",
           "src/components/admin/CvSkillsEditor/CvSkillsEditor.tsx",
           "src/components/admin/DesignSystem/DesignSystem.tsx",
-          "src/components/admin/InsightEditor/InsightEditor.tsx"
+          "src/modules/insights/components/InsightEditor/InsightEditor.tsx"
         ],
         "tokensReferenced": []
       },
@@ -5377,7 +5377,7 @@
           "src/components/Nav/Nav.tsx",
           "src/components/Footer/Footer.tsx",
           "src/components/RichContent/RichContent.tsx",
-          "src/components/insights/InsightsListing/InsightsListing.tsx",
+          "src/modules/insights/components/InsightsListing/InsightsListing.tsx",
           "src/components/EmptyState/EmptyState.tsx"
         ]
       },
@@ -5389,11 +5389,11 @@
           "src/components/Nav/Nav.tsx",
           "src/components/Footer/Footer.tsx",
           "src/components/RichContent/RichContent.tsx",
-          "src/components/insights/ArticlePreview/ArticlePreview.tsx",
+          "src/modules/insights/components/ArticlePreview/ArticlePreview.tsx",
           "src/components/TableOfContents/TableOfContents.tsx",
           "src/components/ContentViewTracker/ContentViewTracker.tsx",
           "src/components/RelatedReadingList/RelatedReadingList.tsx",
-          "src/components/insights/ArticleHero/ArticleHero.tsx"
+          "src/modules/insights/components/ArticleHero/ArticleHero.tsx"
         ]
       },
       {
@@ -5445,7 +5445,7 @@
           "src/components/RichContent/RichContent.tsx",
           "src/components/home/SelectedImpact/SelectedImpact.tsx",
           "src/modules/insights/sections/LatestInsights/LatestInsights.tsx",
-          "src/components/services/ServiceIndexItem/ServiceIndexItem.tsx"
+          "src/modules/services/components/ServiceIndexItem/ServiceIndexItem.tsx"
         ]
       },
       {
@@ -5456,16 +5456,16 @@
           "src/components/Nav/Nav.tsx",
           "src/components/Footer/Footer.tsx",
           "src/components/BackButton/BackButton.tsx",
-          "src/components/services/LatticeBenefitIcon/LatticeBenefitIcon.tsx",
-          "src/components/services/DesignSystemGraphic/DesignSystemGraphic.tsx",
-          "src/components/services/AiOperationsGraphic/AiOperationsGraphic.tsx",
-          "src/components/services/AiOperationsApproach/AiOperationsApproach.tsx",
-          "src/components/services/GovernanceChangeModel/GovernanceChangeModel.tsx",
-          "src/components/services/GovernanceTension/GovernanceTension.tsx",
-          "src/components/services/GovernanceApproach/GovernanceApproach.tsx",
-          "src/components/services/ServiceRecognition/ServiceRecognition.tsx",
-          "src/components/services/ServiceSection/ServiceSection.tsx",
-          "src/components/services/ServiceEvidenceGrid.tsx",
+          "src/modules/services/components/LatticeBenefitIcon/LatticeBenefitIcon.tsx",
+          "src/modules/services/components/DesignSystemGraphic/DesignSystemGraphic.tsx",
+          "src/modules/services/components/AiOperationsGraphic/AiOperationsGraphic.tsx",
+          "src/modules/services/components/AiOperationsApproach/AiOperationsApproach.tsx",
+          "src/modules/services/components/GovernanceChangeModel/GovernanceChangeModel.tsx",
+          "src/modules/services/components/GovernanceTension/GovernanceTension.tsx",
+          "src/modules/services/components/GovernanceApproach/GovernanceApproach.tsx",
+          "src/modules/services/components/ServiceRecognition/ServiceRecognition.tsx",
+          "src/modules/services/components/ServiceSection/ServiceSection.tsx",
+          "src/modules/services/components/ServiceEvidenceGrid.tsx",
           "src/components/LiveComponentBlock/LiveComponentBlock.tsx",
           "src/components/RichContent/RichContent.tsx"
         ]
@@ -5724,7 +5724,7 @@
           "src/components/admin/AdminIcon/AdminIcon.tsx",
           "src/components/admin/AdminTabs/AdminTabs.tsx",
           "src/components/admin/ReorderableList/ReorderableList.tsx",
-          "src/components/admin/ServiceToggle/ServiceToggle.tsx",
+          "src/modules/services/adminComponents/ServiceToggle/ServiceToggle.tsx",
           "src/components/admin/CategoryDeleteActions/CategoryDeleteActions.tsx"
         ]
       },
@@ -5733,7 +5733,7 @@
         "area": "admin",
         "kind": "page",
         "componentImports": [
-          "src/components/admin/CategoryServiceEditor/CategoryServiceEditor.tsx",
+          "src/modules/services/adminComponents/CategoryServiceEditor/CategoryServiceEditor.tsx",
           "src/components/admin/CategoryDeleteActions/CategoryDeleteActions.tsx"
         ]
       },
@@ -5796,7 +5796,7 @@
         "area": "admin",
         "kind": "page",
         "componentImports": [
-          "src/components/admin/InsightEditor/InsightEditor.tsx"
+          "src/modules/insights/components/InsightEditor/InsightEditor.tsx"
         ]
       },
       {
@@ -5824,7 +5824,7 @@
         "area": "admin",
         "kind": "page",
         "componentImports": [
-          "src/components/admin/InsightEditor/InsightEditor.tsx"
+          "src/modules/insights/components/InsightEditor/InsightEditor.tsx"
         ]
       },
       {
@@ -6062,7 +6062,7 @@
       ],
       "--shadow-level-1": [
         "src/app/admin/(dashboard)/dashboard.module.css",
-        "src/app/insights/[slug]/insight.module.css",
+        "src/modules/insights/pages/insight.module.css",
         "src/app/work/[slug]/case-study.module.css",
         "src/components/admin/CaseStudyEditor/CaseStudyEditor.module.css",
         "src/components/RelatedInsightCard/RelatedInsightCard.module.css",
@@ -6071,7 +6071,7 @@
         "src/components/work/ProjectCard/ProjectCard.module.css"
       ],
       "--shadow-level-2": [
-        "src/components/insights/InsightsListing/InsightsListing.module.css"
+        "src/modules/insights/components/InsightsListing/InsightsListing.module.css"
       ],
       "--space-1000": [
         "src/app/work/[slug]/case-study.module.css"
@@ -6091,7 +6091,7 @@
         "src/components/CaseStudyPasswordGate/CaseStudyPasswordGate.module.css",
         "src/components/EmbedWrapper/EmbedWrapper.module.css",
         "src/components/ImpactMetrics/ImpactMetrics.module.css",
-        "src/components/insights/ArticleHero/ArticleHero.module.css",
+        "src/modules/insights/components/ArticleHero/ArticleHero.module.css",
         "src/components/LiveComponentBlock/LiveComponentBlock.module.css",
         "src/components/MediaFigure/MediaFigure.module.css",
         "src/components/PageLoading/PageLoading.module.css",

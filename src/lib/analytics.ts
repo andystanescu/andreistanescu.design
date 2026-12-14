@@ -3,6 +3,8 @@ import { createHmac, randomUUID } from "crypto";
 import { getSessionSecret } from "@/lib/auth";
 import { hasHumanEvidence, MEASUREMENT_VERSION } from "@/lib/engagementMeasurement";
 import { normalizeJourneyCountry, normalizeJourneySource } from "@/lib/journeyContext";
+import { extensionEngagement, readEngagementRules } from "@/platform/extensions/engagementRules";
+import type { ExtensionEngagementRule } from "@/platform/extensions/contract";
 
 export type AnalyticsContentType = "case_study" | "article" | "cv";
 
@@ -28,7 +30,6 @@ export const ENGAGEMENT_RULES = {
   exploreAttentionSeconds: 20,
   article: { engagedAttention: 60, engagedDepth: 50, deepAttention: 180, deepDepth: 90 },
   case_study: { engagedAttention: 90, engagedChapters: 3, deepAttention: 180, deepChapters: 4 },
-  service: { engagedAttention: 45, engagedDepth: 60, deepAttention: 120, deepDepth: 75 },
   page: { engagedAttention: 45, engagedDepth: 50, deepAttention: 120, deepDepth: 75 },
 } as const;
 
@@ -37,27 +38,24 @@ const VERIFIED_BOT_UA = /googlebot|googleother|google-extended|bingbot|duckduckb
 function levelRank(level: string) { return level === "deep" ? 3 : level === "engaged" ? 2 : level === "explored" ? 1 : 0; }
 function maxLevel(...levels: string[]) { return levels.reduce((best, level) => levelRank(level) > levelRank(best) ? level : best, "visited"); }
 
-function pageEngagement(page: { content_type: string; active_seconds: number; max_depth: number; chapter_count: number; interaction_count: number }, version = 1, meaningfulAction = false, attendedSection = false) {
+function pageEngagement(page: { content_type: string; active_seconds: number; max_depth: number; chapter_count: number; interaction_count: number }, version = 1, meaningfulAction = false, attendedSection = false, extensionRules: ReadonlyMap<string, ExtensionEngagementRule> = new Map()) {
   const type = page.content_type;
   const isCase = type === "case_study";
   const isArticle = type === "article";
-  const isService = type === "service";
-  const rules: { engagedAttention: number; engagedDepth?: number; engagedChapters?: number; deepAttention: number; deepDepth?: number; deepChapters?: number } = isArticle ? ENGAGEMENT_RULES.article : isCase ? ENGAGEMENT_RULES.case_study : isService ? ENGAGEMENT_RULES.service : ENGAGEMENT_RULES.page;
+  const contribution = extensionRules.get(type);
+  const extensionResult = contribution ? extensionEngagement(contribution, page) : undefined;
+  const rules: { engagedAttention: number; engagedDepth?: number; engagedChapters?: number; deepAttention: number; deepDepth?: number; deepChapters?: number } = isArticle ? ENGAGEMENT_RULES.article : isCase ? ENGAGEMENT_RULES.case_study : ENGAGEMENT_RULES.page;
   const explored = version >= MEASUREMENT_VERSION ? page.active_seconds >= ENGAGEMENT_RULES.exploreAttentionSeconds || meaningfulAction || attendedSection : page.active_seconds >= ENGAGEMENT_RULES.exploreAttentionSeconds || page.max_depth >= 25 || page.interaction_count >= 1 || page.chapter_count >= 1;
   const engaged = isCase
     ? (page.active_seconds >= rules.engagedAttention && page.chapter_count >= (rules.engagedChapters ?? 0)) || (page.active_seconds >= 120 && page.max_depth >= 50)
     : isArticle
       ? (page.active_seconds >= rules.engagedAttention && page.max_depth >= (rules.engagedDepth ?? 0)) || (page.active_seconds >= 90 && page.max_depth >= 25)
-      : isService
-        ? (page.active_seconds >= rules.engagedAttention && page.max_depth >= (rules.engagedDepth ?? 0)) || (page.active_seconds >= 90 && page.interaction_count >= 1)
-        : page.active_seconds >= rules.engagedAttention && page.max_depth >= (rules.engagedDepth ?? 0);
+      : extensionResult?.engaged ?? (page.active_seconds >= rules.engagedAttention && page.max_depth >= (rules.engagedDepth ?? 0));
   const deep = isCase
     ? page.active_seconds >= rules.deepAttention && page.chapter_count >= (rules.deepChapters ?? 0)
     : isArticle
       ? page.active_seconds >= rules.deepAttention && page.max_depth >= (rules.deepDepth ?? 0)
-      : isService
-        ? page.active_seconds >= rules.deepAttention && page.max_depth >= (rules.deepDepth ?? 0) && page.interaction_count >= 1
-        : page.active_seconds >= rules.deepAttention && page.max_depth >= (rules.deepDepth ?? 0);
+      : extensionResult?.deep ?? (page.active_seconds >= rules.deepAttention && page.max_depth >= (rules.deepDepth ?? 0));
   return deep ? "deep" : engaged ? "engaged" : explored ? "explored" : "visited";
 }
 
@@ -75,6 +73,7 @@ export function recordEngagementBatch(sessionId: string, events: EngagementInput
   const safeCountry = normalizeJourneyCountry(country);
   db.exec("BEGIN IMMEDIATE;");
   try {
+    const extensionRules = readEngagementRules(db);
     db.prepare("INSERT OR IGNORE INTO engagement_sessions(session_id, actor_class, source, country, measurement_version) VALUES (?, ?, ?, ?, ?)").run(sessionId, verifiedBot ? "verified_bot" : "uncertain", safeSource, safeCountry, measurementVersion === MEASUREMENT_VERSION ? MEASUREMENT_VERSION : 1);
     if (safeCountry) db.prepare("UPDATE engagement_sessions SET country = ? WHERE session_id = ? AND country = ''").run(safeCountry, sessionId);
     const insertEvent = db.prepare(`INSERT OR IGNORE INTO engagement_events(event_key, session_id, page_key, event_type, content_type, content_id, detail, value)
@@ -114,7 +113,7 @@ export function recordEngagementBatch(sessionId: string, events: EngagementInput
       const page = db.prepare("SELECT content_type, active_seconds, max_depth, chapter_count, interaction_count FROM engagement_pages WHERE session_id = ? AND page_key = ?").get(sessionId, pageKey) as { content_type: string; active_seconds: number; max_depth: number; chapter_count: number; interaction_count: number };
       const meaningfulAction = version >= MEASUREMENT_VERSION && Boolean(db.prepare("SELECT 1 FROM engagement_events WHERE session_id=? AND page_key=? AND event_type='action' AND detail IN ('category_filter','evidence_open','related_open','chapter_navigation','contact_cta','cv_download','contact_submission') LIMIT 1").get(sessionId, pageKey));
       const attendedSection = version >= MEASUREMENT_VERSION && Boolean(db.prepare("SELECT 1 FROM engagement_events WHERE session_id=? AND page_key=? AND event_type='exposure_attended' LIMIT 1").get(sessionId, pageKey));
-      updatePage.run(event.type === "attention" ? value : 0, event.type === "depth" ? value : 0, chapter, interaction, pageEngagement({ ...page, active_seconds: page.active_seconds + (event.type === "attention" ? value : 0), max_depth: Math.max(page.max_depth, event.type === "depth" ? value : 0), chapter_count: page.chapter_count + chapter, interaction_count: page.interaction_count + interaction }, version, meaningfulAction, attendedSection), sessionId, pageKey);
+      updatePage.run(event.type === "attention" ? value : 0, event.type === "depth" ? value : 0, chapter, interaction, pageEngagement({ ...page, active_seconds: page.active_seconds + (event.type === "attention" ? value : 0), max_depth: Math.max(page.max_depth, event.type === "depth" ? value : 0), chapter_count: page.chapter_count + chapter, interaction_count: page.interaction_count + interaction }, version, meaningfulAction, attendedSection, extensionRules), sessionId, pageKey);
       if (event.type === "page_view") db.prepare("UPDATE engagement_sessions SET page_count = (SELECT COUNT(*) FROM engagement_pages WHERE session_id = ?), last_seen_at = datetime('now') WHERE session_id = ?").run(sessionId, sessionId);
       else db.prepare("UPDATE engagement_sessions SET last_seen_at = datetime('now'), interaction_count = interaction_count + ?, active_seconds = active_seconds + ? WHERE session_id = ?").run(interaction, event.type === "attention" ? value : 0, sessionId);
     }
@@ -188,6 +187,7 @@ export function getEngagementDashboardData(range: EngagementRange, options: { co
     WHERE s.actor_class IN ('likely_human','uncertain')${filter.clause}
   ), aggregated AS (
     SELECT item_key AS key, content_type AS type, MAX(content_id) AS id,
+      MAX(CASE WHEN newest_rank=1 THEN page_key END) AS pageKey,
       MAX(CASE WHEN newest_rank=1 THEN COALESCE(NULLIF(title,''), page_key) END) AS title,
       COUNT(*) AS humans,
       SUM(CASE WHEN engagement_level IN ('explored','engaged','deep') THEN 1 ELSE 0 END) AS explored,
@@ -201,19 +201,16 @@ export function getEngagementDashboardData(range: EngagementRange, options: { co
       SUM(CASE WHEN max_depth >= 90 THEN 1 ELSE 0 END) AS depth90,
       ROUND(AVG(CASE WHEN attention_rank IN (CAST((item_count+1)/2 AS INTEGER), CAST((item_count+2)/2 AS INTEGER)) THEN active_seconds END)) AS medianAttention
     FROM ranked GROUP BY item_key, content_type, COALESCE(NULLIF(content_id,''), page_key)
-  ) SELECT * FROM aggregated ORDER BY humans DESC, title ASC LIMIT ? OFFSET ?`).all(...filter.params, contentPageSize, contentOffset) as Array<{ key: string; type: string; id: string; title: string; humans: number; explored: number; engaged: number; deep: number; maxDepth: number; reachedEnd: number; depth25: number; depth50: number; depth75: number; depth90: number; medianAttention: number | null; onward: number; evidenceOpened: number }>;
+  ) SELECT * FROM aggregated ORDER BY humans DESC, title ASC LIMIT ? OFFSET ?`).all(...filter.params, contentPageSize, contentOffset) as Array<{ key: string; type: string; id: string; pageKey: string; title: string; humans: number; explored: number; engaged: number; deep: number; maxDepth: number; reachedEnd: number; depth25: number; depth50: number; depth75: number; depth90: number; medianAttention: number | null; onward: number; evidenceOpened: number }>;
   for (const item of content) { item.onward = 0; item.evidenceOpened = 0; }
   for (const item of content) {
-    const separator = item.key.indexOf(":");
-    const pageKey = item.id
-      ? `/${item.type === "case_study" ? "work" : item.type === "article" ? "insights" : item.type === "service" ? "services" : ""}/${item.id}`
-      : separator >= 0 ? item.key.slice(separator + 1) : item.key;
+    const pageKey = item.pageKey;
     const filterClause = filter.clause.replace("s.started_at", "s.started_at");
     item.onward = (db.prepare(`SELECT COUNT(DISTINCT e.session_id) AS count FROM engagement_events e JOIN engagement_sessions s USING(session_id)
       WHERE s.actor_class IN ('likely_human','uncertain')${filterClause} AND e.event_type='page_view' AND e.page_key = ? AND EXISTS
       (SELECT 1 FROM engagement_events next WHERE next.session_id=e.session_id AND next.event_type='page_view' AND next.id>e.id AND next.page_key<>e.page_key)`).get(...filter.params, pageKey) as { count: number }).count;
-    if (item.type === "service") item.evidenceOpened = (db.prepare(`SELECT COUNT(DISTINCT e.session_id) AS count FROM engagement_events e JOIN engagement_sessions s USING(session_id)
-      WHERE s.actor_class IN ('likely_human','uncertain')${filterClause} AND e.event_type='action' AND e.detail='evidence_open' AND e.page_key = ?`).get(...filter.params, `/services/${item.id}`) as { count: number }).count;
+    item.evidenceOpened = (db.prepare(`SELECT COUNT(DISTINCT e.session_id) AS count FROM engagement_events e JOIN engagement_sessions s USING(session_id)
+      WHERE s.actor_class IN ('likely_human','uncertain')${filterClause} AND e.event_type='action' AND e.detail='evidence_open' AND e.page_key = ?`).get(...filter.params, pageKey) as { count: number }).count;
   }
   const journeyPageSize = 10;
   const requestedJourneyPage = Math.max(1, Math.min(1_000_000, Math.floor(options.journeyPage || 1)));

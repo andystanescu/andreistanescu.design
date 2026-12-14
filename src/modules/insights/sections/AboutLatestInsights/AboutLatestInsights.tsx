@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowIcon } from "@/components/Icon/ArrowIcon";
-import { getInsights } from "@/data/insights";
-import { ArticlePreview } from "@/components/insights/ArticlePreview/ArticlePreview";
+import { getInsights } from "@/modules/insights/insights";
+import { ArticlePreview } from "@/modules/insights/components/ArticlePreview/ArticlePreview";
 import { calculateReadingTime } from "@/lib/readingTime";
 import { getSection } from "@/lib/about";
 import { AboutSectionShell } from "@/components/about/AboutSectionShell/AboutSectionShell";

@@ -1,6 +1,6 @@
 import type { CategoryListProvider } from "@/platform/extensions/categoryList";
 import { AdminTabs } from "@/components/admin/AdminTabs/AdminTabs";
-import { ServiceToggle } from "@/components/admin/ServiceToggle/ServiceToggle";
+import { ServiceToggle } from "@/modules/services/adminComponents/ServiceToggle/ServiceToggle";
 import { SERVICES_TABS } from "./adminTabs";
 import { getServiceCategoryListData } from "./categoryListData";
 

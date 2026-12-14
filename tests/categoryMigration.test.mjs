@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import { migrateCategoryFoundation } from "../src/lib/categoryMigration.ts";
 import { migrateServiceCategories } from "../src/modules/services/migration.ts";
-import { setDedicatedService } from "../src/lib/serviceCategoryOperations.ts";
+import { setDedicatedService } from "../src/modules/services/serviceCategoryOperations.ts";
 import { deleteCategory } from "../src/lib/categoryDeletion.ts";
 import { applyPendingCategoryAssignments } from "../src/lib/pendingCategoryAssignments.ts";
 import { exportCategoryAssignments, importCategoryAssignments, importCoreCategories } from "../src/lib/coreCategoryTransfer.ts";

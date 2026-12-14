@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { canonicalSectionLayout, getServiceSectionOrder, parseServiceSectionSettings, sectionLayout, sectionVisible } from "../src/lib/serviceSectionSettings.ts";
+import { canonicalSectionLayout, getServiceSectionOrder, parseServiceSectionSettings, sectionLayout, sectionVisible } from "../src/modules/services/serviceSectionSettings.ts";
 
 test("reordered sections retain their saved order and discard the removed transformation", () => {
   const settings = parseServiceSectionSettings(JSON.stringify({ order: ["evidence", "outcomes", "evidence", "transformation", "unknown"] }));

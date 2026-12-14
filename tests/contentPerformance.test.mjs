@@ -2,9 +2,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import { readContentPerformance } from "../src/lib/contentPerformance.ts";
+import { createExtensionReporting } from "../src/lib/database/migrations/0011-extension-reporting.ts";
 
 function fixture() {
   const db = new DatabaseSync(":memory:");
+  createExtensionReporting(db);
   db.exec(`CREATE TABLE engagement_sessions (session_id TEXT, actor_class TEXT, started_at TEXT, measurement_version INTEGER DEFAULT 1);
     CREATE TABLE engagement_pages (id INTEGER PRIMARY KEY, session_id TEXT, page_key TEXT, title TEXT, content_type TEXT, content_id TEXT, active_seconds INTEGER, max_depth INTEGER, engagement_level TEXT, last_seen_at TEXT);
     CREATE TABLE engagement_events (id INTEGER PRIMARY KEY, session_id TEXT, page_key TEXT, event_type TEXT, detail TEXT, value INTEGER DEFAULT 0);

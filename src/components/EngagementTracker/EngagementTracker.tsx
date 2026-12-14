@@ -5,22 +5,11 @@ import { useEffect, useRef } from "react";
 import type { EngagementContentType, EngagementEventType } from "@/lib/analytics";
 import { advanceExposure, MEASUREMENT_VERSION, newExposureState } from "@/lib/engagementMeasurement";
 import { collectExposureSections, sectionIsVisible } from "./exposureSections";
+import { classifyPath, extensionActionFor } from "./pathClassification";
+import type { ExtensionAnalytics } from "@/platform/extensions/contract";
 
 type QueuedEvent = { eventId: string; type: EngagementEventType; pageKey: string; title?: string; contentType: EngagementContentType; contentId?: string; detail?: string; value?: number };
 const ENDPOINT = "/api/analytics";
-
-function classifyPath(path: string): { contentType: EngagementContentType; contentId: string } {
-  if (path === "/") return { contentType: "home", contentId: "" };
-  if (path === "/work") return { contentType: "work_index", contentId: "" };
-  if (path.startsWith("/work/")) return { contentType: "case_study", contentId: path.slice(6) };
-  if (path === "/insights") return { contentType: "articles_index", contentId: "" };
-  if (path.startsWith("/insights/")) return { contentType: "article", contentId: path.slice(10) };
-  if (path === "/services") return { contentType: "services_index", contentId: "" };
-  if (path.startsWith("/services/")) return { contentType: "service", contentId: path.slice(10) };
-  if (path === "/about") return { contentType: "about", contentId: "" };
-  if (path === "/contact") return { contentType: "contact", contentId: "" };
-  return { contentType: "page", contentId: "" };
-}
 
 function getSessionId() {
   try {
@@ -41,7 +30,7 @@ function acquisitionSource() {
   } catch { return "Other sources"; }
 }
 
-export function EngagementTracker() {
+export function EngagementTracker({ extensionAnalytics }: { extensionAnalytics: readonly ExtensionAnalytics[] }) {
   const pathname = usePathname();
   const sessionId = useRef("");
   const lastPage = useRef("");
@@ -51,7 +40,7 @@ export function EngagementTracker() {
     if (!pathname || pathname.startsWith("/admin") || pathname.startsWith("/api")) return;
     if (!sessionId.current) sessionId.current = getSessionId();
     const currentSession = sessionId.current;
-    const page = classifyPath(pathname);
+    const page = classifyPath(pathname, extensionAnalytics);
     const pageKey = pathname.length > 1 ? decodeURIComponent(pathname).replace(/\/$/, "") : "/";
     const title = document.title.split(/\s+[|—]\s+/)[0].slice(0, 180);
     const queue: QueuedEvent[] = [];
@@ -121,16 +110,17 @@ export function EngagementTracker() {
       if (!href) return;
       let destination: URL;
       try { destination = new URL(href, window.location.href); } catch { return; }
+      const extensionAction = extensionActionFor(page.contentType, target, extensionAnalytics);
       let detail = "internal_navigation";
       if (/cv-download/i.test(href)) detail = "cv_download";
       else if ((destination.origin === window.location.origin && destination.pathname === "/contact") || target.closest("[data-contact-cta]")) detail = "contact_cta";
-      else if (page.contentType === "service" && target.closest("[data-service-evidence]")) detail = "evidence_open";
+      else if (extensionAction) detail = extensionAction;
       else if (target.closest("[data-related-reading]")) detail = "related_open";
       else if (destination.origin !== window.location.origin && /^https?:$/.test(destination.protocol)) detail = "outbound";
       else if (destination.origin === window.location.origin && destination.pathname === window.location.pathname && destination.hash) detail = "chapter_navigation";
       if (detail === "internal_navigation") markInteraction("link_navigation");
       else { markActivity(); emit("action", detail); }
-      if (destination.origin === window.location.origin && /^\/(work|insights|services|about|contact)(\/|$)/.test(destination.pathname) && destination.pathname !== window.location.pathname) {
+      if (destination.origin === window.location.origin && (/^\/(work|insights|about|contact)(\/|$)/.test(destination.pathname) || extensionAnalytics.some(({ pathPrefix }) => destination.pathname === pathPrefix || destination.pathname.startsWith(`${pathPrefix}/`))) && destination.pathname !== window.location.pathname) {
         const path = destination.pathname.replace(/\/$/, "") || "/";
         if (/^\/[\w\-/]+$/.test(path)) emit("navigation", path);
       }
@@ -229,7 +219,7 @@ export function EngagementTracker() {
       for (const timerId of chapterTimers.values()) window.clearTimeout(timerId);
       if (scrollFrame) window.cancelAnimationFrame(scrollFrame);
     };
-  }, [pathname]);
+  }, [pathname, extensionAnalytics]);
 
   return null;
 }

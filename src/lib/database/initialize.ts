@@ -11,6 +11,11 @@ import { createExtensionDestinationOwnership } from "./migrations/0006-extension
 import { createExtensionAdminRouteOwnership } from "./migrations/0007-extension-admin-route-ownership";
 import { createExtensionCategoryGuards } from "./migrations/0008-extension-category-guards";
 import { preserveLegacyServicesCategoryGuard } from "./migrations/0009-legacy-services-category-guard";
+import { createExtensionEngagementRules } from "./migrations/0010-extension-engagement-rules";
+import { registerEngagementRules } from "@/platform/extensions/engagementRules";
+import { createExtensionReporting } from "./migrations/0011-extension-reporting";
+import { preserveLegacyInsightsOwnership } from "./migrations/0012-legacy-insights-ownership";
+import { registerReporting } from "@/platform/extensions/reporting";
 import { registerCategoryGuards } from "@/platform/extensions/categoryGuards";
 import { registerExtensionAdminRoutes } from "@/platform/extensions/adminRoutes";
 import { registerHomepageDestinations } from "@/platform/extensions/homepageDestinations";
@@ -37,10 +42,15 @@ export function initializeDatabase(db: DatabaseSync, extensions: readonly Platfo
     runCoreMigration(db, 7, "extension-admin-route-ownership", createExtensionAdminRouteOwnership);
     runCoreMigration(db, 8, "extension-category-guards", createExtensionCategoryGuards);
     runCoreMigration(db, 9, "legacy-services-category-guard", preserveLegacyServicesCategoryGuard);
+    runCoreMigration(db, 10, "extension-engagement-rules", createExtensionEngagementRules);
+    runCoreMigration(db, 11, "extension-reporting", createExtensionReporting);
+    runCoreMigration(db, 12, "legacy-insights-ownership", preserveLegacyInsightsOwnership);
     registerExtensionPages(db, extensions);
     registerHomepageDestinations(db, extensions);
     registerExtensionAdminRoutes(db, extensions);
     registerCategoryGuards(db, extensions);
+    registerEngagementRules(db, extensions);
+    registerReporting(db, extensions);
     seedBeforeExtensions(db);
     runExtensionMigrations(enabledModules, "beforeCategories", db);
     seedAfterExtensions(db);

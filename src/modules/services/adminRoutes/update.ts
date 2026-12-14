@@ -1,7 +1,7 @@
 import { relativeRedirect } from "@/lib/relativeRedirect";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { SERVICE_TEMPLATES, type ServiceItem } from "@/lib/serviceItems";
+import { SERVICE_TEMPLATES, type ServiceItem } from "@/modules/services/serviceItems";
 import { resolveImageField } from "@/lib/uploads";
 import { applyHeadingAccents } from "@/lib/headingAccents";
 

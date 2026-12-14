@@ -7,12 +7,16 @@ export type DesignSystemExample = { section: string; title: string; rule: string
 export type HeroCollageItem = { kind: string; slug: string; title: string; image: string };
 export type RelatedReadingContent = { slug: string; title: string; body: string; thumbnail_image: string };
 export type HomepageEvidenceOption = { id: number; type: "article"; title: string; href: string };
+export type ServiceEvidenceItem = { type: "article"; title: string; description: string; metadata: string; href: string };
 export type DashboardContentLabel = { path: string; title: string; editHref?: string };
 export type DashboardContentCheck = { label: string; detail: string; href: string; group: "Publishing" | "Essentials" | "Metadata" };
 export type DashboardContentSummary = { stats: readonly { kind: "published" | "draft"; label: string; value: number; href: string }[]; checks: readonly DashboardContentCheck[] };
 export type AdminNavigationItem = { label: string; href: string; icon: string; group: "Content"; replaceHref?: string };
 export type ExtensionInventory = { rows: readonly { label: string; value: string }[]; hidden: readonly string[]; retained: readonly string[] };
 export type CategoryEditorProvider = (db: DatabaseSync, categoryId: number) => { title: string; hasService: boolean; controls: ReactNode };
+export type ExtensionEngagementRule = { readonly contentType: string; readonly engagedAttention: number; readonly engagedDepth: number; readonly engagedAlternateAttention: number; readonly engagedAlternateInteractions: number; readonly deepAttention: number; readonly deepDepth: number; readonly deepInteractions: number };
+export type ExtensionReporting = { readonly contentType: string; readonly groupLabel: string; readonly singularLabel: string; readonly indexPath: string; readonly indexLabel: string; readonly actionDetail: string; readonly actionLabel: string; readonly metricLabel: string };
+export type ExtensionAnalytics = { readonly pathPrefix: string; readonly indexType: "services_index"; readonly detailType: "service"; readonly action: { readonly attribute: string; readonly detail: string }; readonly engagement?: ExtensionEngagementRule; readonly reporting?: ExtensionReporting };
 
 /** A registered extension is installed; enablement is a separate runtime decision. */
 export type PlatformExtension = {
@@ -20,6 +24,7 @@ export type PlatformExtension = {
   readonly designSystem?: { readonly sources: Readonly<Record<string, readonly string[]>>; readonly examples: (section: string) => Promise<DesignSystemExample[]> };
   readonly contractVersion: 1;
   readonly isEnabled: () => boolean;
+  readonly analytics?: ExtensionAnalytics;
   readonly listing?: { readonly name: string; readonly description: string; readonly icon?: string; readonly manage?: { label: string; href: string }; readonly preview?: string; readonly inventory?: (db: DatabaseSync, enabled: boolean) => ExtensionInventory };
   readonly homepageSections?: readonly { readonly key: string; readonly label: string; readonly groupWith?: readonly string[]; readonly groupingNote?: string }[];
   /** Optional public section components, loaded only when their owner is enabled. */
@@ -28,6 +33,8 @@ export type PlatformExtension = {
   readonly heroCollageItems?: (db: DatabaseSync, now: string) => readonly HeroCollageItem[];
   readonly relatedReading?: { readonly contentType: "article"; readonly list: (db: DatabaseSync, now: string) => readonly RelatedReadingContent[]; readonly find: (db: DatabaseSync, slug: string, now: string) => RelatedReadingContent | undefined };
   readonly homepageEvidence?: (db: DatabaseSync, now: string) => readonly HomepageEvidenceOption[];
+  /** Published article evidence that matches the supplied category names and aliases. */
+  readonly serviceEvidence?: (db: DatabaseSync, categoryNames: readonly string[], now: string) => readonly ServiceEvidenceItem[];
   readonly existingTagValues?: (db: DatabaseSync) => readonly string[];
   readonly dashboardContentLabels?: (db: DatabaseSync) => readonly DashboardContentLabel[];
   readonly dashboardContentSummary?: (db: DatabaseSync, now: string) => DashboardContentSummary;
@@ -37,7 +44,7 @@ export type PlatformExtension = {
   /** Local route prefixes and homepage anchors owned by this extension. */
   readonly homepageDestinations?: { readonly routePrefixes?: readonly string[]; readonly anchors?: readonly string[] };
   /** Validate extension-owned public paths before streaming begins. */
-  readonly publicRouteExists?: (db: DatabaseSync, pathname: string) => boolean | undefined;
+  readonly publicRouteExists?: (db: DatabaseSync, pathname: string, context?: { authenticatedPreview: boolean }) => boolean | undefined;
   /** Relative public URLs that are eligible for the sitemap at the given UK time. */
   readonly sitemapPaths?: (db: DatabaseSync, now: string) => readonly string[];
   readonly transfer?: {
@@ -75,6 +82,8 @@ export type PlatformExtension = {
     readonly admin?: { readonly loadEditor?: () => Promise<CategoryEditorProvider>; readonly loadList?: () => Promise<CategoryListProvider> };
     /** Optional full editor submission, provided by the owning extension. */
     readonly editRequest?: (request: Request, context: { params: Promise<{ id: string }> }) => Promise<Response>;
+    /** Optional category-level dedicated-page toggle, provided by its extension. */
+    readonly toggleDedicatedPageRequest?: (request: Request, context: { params: Promise<{ id: string }> }) => Promise<Response>;
     readonly updated?: (db: DatabaseSync, category: { id: number; name: string; description: string; previousName?: string }) => void;
     readonly reordered?: (db: DatabaseSync, categoryIds: readonly number[]) => void;
     /** Disabled extensions may protect stored data from deletion. */
@@ -108,10 +117,12 @@ export function createExtensionRegistry(extensions: readonly PlatformExtension[]
     if (typeof extension.id !== "string" || !/^[a-z][a-z0-9-]*$/.test(extension.id)) throw new Error(`Invalid extension ID: ${extension.id}`);
     if (extension.contractVersion !== 1) throw new Error(`Unsupported extension contract for ${extension.id}`);
     if (typeof extension.isEnabled !== "function") throw new Error(`Missing enablement check for ${extension.id}`);
+    if (extension.analytics && (!/^\/[a-z0-9-]+$/.test(extension.analytics.pathPrefix) || extension.analytics.indexType !== "services_index" || extension.analytics.detailType !== "service" || !/^data-[a-z0-9-]+$/.test(extension.analytics.action?.attribute ?? "") || !/^[a-z_]+$/.test(extension.analytics.action?.detail ?? ""))) throw new Error(`Invalid analytics contribution for ${extension.id}`);
     if (extension.listing && (typeof extension.listing.name !== "string" || !extension.listing.name.trim() || typeof extension.listing.description !== "string")) throw new Error(`Invalid extension listing for ${extension.id}`);
     if (extension.heroCollageItems !== undefined && typeof extension.heroCollageItems !== "function") throw new Error(`Invalid hero collage contribution for ${extension.id}`);
     if (extension.relatedReading && (extension.relatedReading.contentType !== "article" || typeof extension.relatedReading.list !== "function" || typeof extension.relatedReading.find !== "function")) throw new Error(`Invalid related reading contribution for ${extension.id}`);
     if (extension.homepageEvidence !== undefined && typeof extension.homepageEvidence !== "function") throw new Error(`Invalid homepage evidence contribution for ${extension.id}`);
+    if (extension.serviceEvidence !== undefined && typeof extension.serviceEvidence !== "function") throw new Error(`Invalid service evidence contribution for ${extension.id}`);
     if (extension.existingTagValues !== undefined && typeof extension.existingTagValues !== "function") throw new Error(`Invalid tag contribution for ${extension.id}`);
     if (extension.dashboardContentLabels !== undefined && typeof extension.dashboardContentLabels !== "function") throw new Error(`Invalid dashboard content contribution for ${extension.id}`);
     if (extension.dashboardContentSummary !== undefined && typeof extension.dashboardContentSummary !== "function") throw new Error(`Invalid dashboard summary contribution for ${extension.id}`);
@@ -149,7 +160,7 @@ export function createExtensionRegistry(extensions: readonly PlatformExtension[]
       const hook = extension.migrations?.[stage];
       if (hook !== undefined && typeof hook !== "function") throw new Error(`Invalid ${stage} migration for ${extension.id}`);
     }
-    for (const hook of ["updated", "reordered", "beforeDelete", "editRequest"] as const) {
+    for (const hook of ["updated", "reordered", "beforeDelete", "editRequest", "toggleDedicatedPageRequest"] as const) {
       const callback = extension.categories?.[hook];
       if (callback !== undefined && typeof callback !== "function") throw new Error(`Invalid category ${hook} callback for ${extension.id}`);
     }

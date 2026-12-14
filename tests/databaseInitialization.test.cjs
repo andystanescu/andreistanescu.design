@@ -31,23 +31,23 @@ const { initializeDatabase } = load("src/lib/database/initialize.ts");
 test("fresh initialization records core migrations and remains repeatable", () => {
   const db = new DatabaseSync(":memory:");
   initializeDatabase(db, []);
-  assert.deepEqual(db.prepare("SELECT version FROM core_schema_migrations ORDER BY version").all().map((row) => row.version), [1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  assert.deepEqual(db.prepare("SELECT version FROM core_schema_migrations ORDER BY version").all().map((row) => row.version), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
   db.prepare("UPDATE homepage_sections SET headline = ? WHERE key = 'hero'").run("My saved headline");
   initializeDatabase(db, []);
   assert.equal(db.prepare("SELECT headline FROM homepage_sections WHERE key = 'hero'").get().headline, "My saved headline");
-  assert.equal(db.prepare("SELECT COUNT(*) AS count FROM core_schema_migrations").get().count, 9);
+  assert.equal(db.prepare("SELECT COUNT(*) AS count FROM core_schema_migrations").get().count, 12);
   db.close();
 });
 
 test("existing unversioned database upgrades without replacing saved content", () => {
   const db = new DatabaseSync(":memory:");
   initializeDatabase(db, []);
-  db.prepare("UPDATE case_studies SET title = ? WHERE id = 1").run("Existing project");
+  db.prepare("INSERT INTO case_studies (slug, eyebrow, title, description) VALUES (?, ?, ?, ?)").run("existing", "", "Existing project", "Existing description");
   db.exec("DROP TABLE core_schema_migrations; ALTER TABLE case_studies DROP COLUMN company_name;");
   initializeDatabase(db, []);
   assert.equal(db.prepare("SELECT title FROM case_studies WHERE id = 1").get().title, "Existing project");
   assert.ok(db.prepare("PRAGMA table_info(case_studies)").all().some((column) => column.name === "company_name"));
-  assert.equal(db.prepare("SELECT COUNT(*) AS count FROM core_schema_migrations").get().count, 9);
+  assert.equal(db.prepare("SELECT COUNT(*) AS count FROM core_schema_migrations").get().count, 12);
   db.close();
 });
 
@@ -83,14 +83,57 @@ test("real Services and Insights initialize together and after a core-only start
     initializeDatabase(db, extensions);
     assert.ok(db.prepare("SELECT name FROM sqlite_master WHERE name = 'service_items'").get());
     assert.ok(db.prepare("SELECT name FROM sqlite_master WHERE name = 'insights'").get());
+    for (const table of ["case_studies", "service_items", "insights"]) assert.equal(db.prepare(`SELECT COUNT(*) AS n FROM ${table}`).get().n, 0);
     assert.equal(db.prepare("SELECT headline FROM homepage_sections WHERE key = 'hero'").get().headline, "Saved before installing extensions");
     initializeDatabase(db, extensions);
-    assert.equal(db.prepare("SELECT COUNT(*) AS count FROM core_schema_migrations").get().count, 9);
+    assert.equal(db.prepare("SELECT COUNT(*) AS count FROM core_schema_migrations").get().count, 12);
   } finally {
     if (previousServices === undefined) delete process.env.SERVICES_ADDON_ENABLED; else process.env.SERVICES_ADDON_ENABLED = previousServices;
     if (previousInsights === undefined) delete process.env.INSIGHTS_ADDON_ENABLED; else process.env.INSIGHTS_ADDON_ENABLED = previousInsights;
     db.close();
   }
+});
+
+test("Insights defaults belong to the extension and preserve content across removal and reinstall", () => {
+  const { insightsExtension } = load("src/modules/insights/extension.ts");
+  const { extensionPageAvailable } = load("src/platform/extensions/navigation.ts");
+  const { homepageDestinationAvailable } = load("src/platform/extensions/homepageDestinations.ts");
+  const insights = { ...insightsExtension, isEnabled: () => true };
+  const db = new DatabaseSync(":memory:");
+  try {
+    initializeDatabase(db, []);
+    assert.equal(db.prepare("SELECT 1 FROM pages WHERE slug='insights'").get(), undefined);
+    db.prepare("UPDATE homepage_sections SET cta_secondary_label='My link', cta_secondary_href='/contact' WHERE key='hero'").run();
+    initializeDatabase(db, [insights]);
+    assert.ok(db.prepare("SELECT 1 FROM pages WHERE slug='insights'").get());
+    assert.equal(db.prepare("SELECT cta_secondary_href FROM homepage_sections WHERE key='hero'").get().cta_secondary_href, "/contact");
+    db.prepare("UPDATE pages SET title='My articles', show_in_nav=0 WHERE slug='insights'").run();
+    db.prepare("UPDATE homepage_sections SET headline='My writing' WHERE key='latest_insights'").run();
+    db.prepare("INSERT INTO insights (slug,title,excerpt,published_at) VALUES ('saved','Saved','Excerpt','2026-01-01')").run();
+    initializeDatabase(db, []);
+    assert.equal(extensionPageAvailable(db, [], "insights"), false);
+    assert.equal(homepageDestinationAvailable("/insights", [], db), false);
+    initializeDatabase(db, [insights]);
+    assert.equal(db.prepare("SELECT title FROM pages WHERE slug='insights'").get().title, "My articles");
+    assert.equal(db.prepare("SELECT show_in_nav FROM pages WHERE slug='insights'").get().show_in_nav, 0);
+    assert.equal(db.prepare("SELECT headline FROM homepage_sections WHERE key='latest_insights'").get().headline, "My writing");
+    assert.equal(db.prepare("SELECT COUNT(*) AS n FROM insights").get().n, 1);
+  } finally { db.close(); }
+});
+
+test("legacy Insights ownership is preserved when upgrading without the extension", () => {
+  const { extensionPageAvailable } = load("src/platform/extensions/navigation.ts");
+  const { homepageDestinationAvailable } = load("src/platform/extensions/homepageDestinations.ts");
+  const db = new DatabaseSync(":memory:");
+  try {
+    initializeDatabase(db, []);
+    db.exec("CREATE TABLE insights(id INTEGER PRIMARY KEY, title TEXT); INSERT INTO insights VALUES (1, 'Retained'); INSERT INTO pages(slug,eyebrow,title,body) VALUES ('insights','custom','Saved page','Saved body'); DELETE FROM core_schema_migrations WHERE version = 12");
+    initializeDatabase(db, []);
+    assert.equal(extensionPageAvailable(db, [], "insights"), false);
+    assert.equal(homepageDestinationAvailable("/insights", [], db), false);
+    assert.equal(db.prepare("SELECT title FROM insights WHERE id=1").get().title, "Retained");
+    assert.equal(db.prepare("SELECT title FROM pages WHERE slug='insights'").get().title, "Saved page");
+  } finally { db.close(); }
 });
 
 test("database initialization supports all registered extension combinations", () => {
@@ -107,11 +150,18 @@ test("database initialization supports all registered extension combinations", (
       const tableExists = (name) => Boolean(db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?").get(name));
       assert.equal(tableExists("service_items"), hasServices);
       assert.equal(tableExists("insights"), hasInsights);
+      assert.equal(db.prepare("SELECT COUNT(*) AS n FROM case_studies").get().n, 0);
+      assert.equal(Boolean(db.prepare("SELECT 1 FROM pages WHERE slug = 'insights'").get()), hasInsights);
+      for (const table of ["homepage_sections", "about_sections"]) assert.equal(Boolean(db.prepare(`SELECT 1 FROM ${table} WHERE key = 'latest_insights'`).get()), hasInsights);
+      if (hasServices) assert.equal(db.prepare("SELECT COUNT(*) AS n FROM service_items").get().n, 0);
       if (hasInsights) {
-        assert.equal(db.prepare("SELECT COUNT(*) AS n FROM insights WHERE slug = ?").get("foundations-over-components").n, 1);
-        db.prepare("UPDATE insights SET body = ? WHERE slug = ?").run("Edited by the owner", "foundations-over-components");
+        assert.equal(db.prepare("SELECT COUNT(*) AS n FROM insights").get().n, 0);
+        db.prepare("INSERT INTO insights (slug, title, excerpt, published_at, body) VALUES (?, ?, ?, ?, ?)").run("owner-article", "Owner article", "Excerpt", "2026-01-01", "Edited by the owner");
         initializeDatabase(db, extensions);
-        assert.equal(db.prepare("SELECT body FROM insights WHERE slug = ?").get("foundations-over-components").body, "Edited by the owner");
+        assert.equal(db.prepare("SELECT body FROM insights WHERE slug = ?").get("owner-article").body, "Edited by the owner");
+        db.prepare("DELETE FROM insights WHERE slug = 'owner-article'").run();
+        initializeDatabase(db, extensions);
+        assert.equal(db.prepare("SELECT COUNT(*) AS n FROM insights").get().n, 0);
       }
     } finally { db.close(); }
   }
@@ -282,7 +332,7 @@ test("failed initialization rolls back schema and migration markers", () => {
   assert.throws(() => initializeDatabase(db, [extension]), /failed extension/);
   assert.equal(db.prepare("SELECT COUNT(*) AS count FROM sqlite_master WHERE type='table' AND name='core_schema_migrations'").get().count, 0);
   initializeDatabase(db, []);
-  assert.equal(db.prepare("SELECT COUNT(*) AS count FROM core_schema_migrations").get().count, 9);
+  assert.equal(db.prepare("SELECT COUNT(*) AS count FROM core_schema_migrations").get().count, 12);
   db.close();
 });
 

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getHomepageServiceItems } from "@/lib/serviceItems";
+import { getHomepageServiceItems } from "@/modules/services/serviceItems";
 import { getSection } from "@/lib/homepage";
 import { HomepageSectionHeader } from "@/components/home/SectionHeader/HomepageSectionHeader";
 import styles from "./Services.module.css";

@@ -93,6 +93,43 @@ test("category-only editing works on a fresh database without service tables", a
   } finally { db.close(); }
 });
 
+test("dedicated-page toggle retains content and assignments and is unavailable without Services", async () => {
+  const db = new DatabaseSync(":memory:");
+  const installedExtensions = [];
+  let enabled = true;
+  const load = createLoader({ "@/lib/db": { db }, "@/platform/extensions/installed": { installedExtensions }, "@/lib/features": { servicesAvailable: () => enabled }, "@/lib/relativeRedirect": { relativeRedirect: (url) => new Response(null, { status: 303, headers: { location: url } }) } });
+  try {
+    const services = load("src/modules/services/extension.ts").servicesExtension;
+    installedExtensions.push(services);
+    load("src/lib/database/initialize.ts").initializeDatabase(db, installedExtensions);
+    db.prepare("INSERT INTO categories(name, description, position) VALUES (?, ?, ?)").run("Toggle test", "Description", 99);
+    const id = db.prepare("SELECT id FROM categories WHERE name = ?").get("Toggle test").id;
+    db.prepare("INSERT INTO case_studies(slug, eyebrow, title, description, category) VALUES (?, ?, ?, ?, ?)").run("toggle-test", "Case study", "Case", "Description", "Toggle test");
+    const study = db.prepare("SELECT id FROM case_studies WHERE slug = ?").get("toggle-test").id;
+    db.prepare("INSERT INTO case_study_categories(case_study_id, category_id, position) VALUES (?, ?, 0)").run(study, id);
+    const toggle = load("src/app/api/admin/categories/[id]/service/route.ts").POST;
+    async function set(value, categoryId = id) { const form = new FormData(); if (value) form.set("enabled", "1"); return toggle({ formData: async () => form }, { params: Promise.resolve({ id: String(categoryId) }) }); }
+    assert.equal((await set(true)).status, 303);
+    db.prepare("UPDATE service_items SET hero_lead = ?, section_content = ? WHERE category_id = ?").run("Keep this", '{"custom":{"workTitle":"Saved"}}', id);
+    const original = db.prepare("SELECT id, slug FROM service_items WHERE category_id = ?").get(id);
+    assert.equal((await set(false)).status, 303);
+    assert.equal(db.prepare("SELECT service_enabled FROM service_items WHERE category_id = ?").get(id).service_enabled, 0);
+    assert.equal((await set(true)).status, 303);
+    const restored = db.prepare("SELECT id, slug, service_enabled, hero_lead, section_content FROM service_items WHERE category_id = ?").get(id);
+    assert.deepEqual({ ...restored }, { ...original, service_enabled: 1, hero_lead: "Keep this", section_content: '{"custom":{"workTitle":"Saved"}}' });
+    assert.ok(db.prepare("SELECT 1 FROM case_study_categories WHERE case_study_id = ? AND category_id = ?").get(study, id));
+    assert.equal((await set(true, "bad")).status, 400);
+    assert.equal((await set(true, 999999)).status, 404);
+    enabled = false;
+    assert.equal((await set(false)).status, 404);
+    installedExtensions.length = 0;
+    assert.equal((await set(false)).status, 404);
+    assert.equal(db.prepare("SELECT service_enabled FROM service_items WHERE category_id = ?").get(id).service_enabled, 1);
+    installedExtensions.push(services); enabled = true;
+    assert.equal((await set(false)).status, 303);
+  } finally { db.close(); }
+});
+
 test("Insights category hooks retain articles through renames, disablement and removal", async () => {
   const db = new DatabaseSync(":memory:"); const installedExtensions = [];
   let insightsEnabled = true; let servicesEnabled = true;

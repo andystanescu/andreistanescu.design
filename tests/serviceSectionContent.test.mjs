@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { getServiceSectionContent, parseServiceSectionOverrides } from "../src/lib/serviceSectionContent.ts";
+import { getServiceSectionContent, parseServiceSectionOverrides } from "../src/modules/services/serviceSectionContent.ts";
 
 test("evidence description and closing eyebrow persist independently", () => {
   const saved = parseServiceSectionOverrides(JSON.stringify({ "design-systems": { evidenceDescription: "Evidence copy", ctaEyebrow: "Get in touch" } }));

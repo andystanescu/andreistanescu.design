@@ -1,8 +1,8 @@
 import type { PlatformExtension } from "./contract";
 import type { DatabaseSync } from "node:sqlite";
 
-export function extensionPublicRouteExists(db: DatabaseSync, extensions: readonly PlatformExtension[], pathname: string): boolean {
-  return !extensions.some((extension) => extension.isEnabled() && extension.publicRouteExists?.(db, pathname) === false);
+export function extensionPublicRouteExists(db: DatabaseSync, extensions: readonly PlatformExtension[], pathname: string, context?: { authenticatedPreview: boolean }): boolean {
+  return !extensions.some((extension) => extension.isEnabled() && extension.publicRouteExists?.(db, pathname, context) === false);
 }
 
 export function findPublicSection(extensions: readonly PlatformExtension[], key: string) {

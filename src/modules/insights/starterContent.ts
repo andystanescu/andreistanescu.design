@@ -1,24 +1,31 @@
 import type { DatabaseSync } from "node:sqlite";
 
-/** Preserve the legacy seed guard so existing installations are never reseeded. */
-export function seedInsights(db: DatabaseSync) {
-const insightCount = db.prepare("SELECT COUNT(*) AS n FROM insights").get() as {
-  n: number;
-};
-if (insightCount.n === 0 && !db.prepare("SELECT 1 FROM settings WHERE key = 'shared_categories_v1'").get()) {
-  db.prepare(
-    `INSERT INTO insights (slug, title, excerpt, body, published_at, position, published, category, author)
-     VALUES (?, ?, ?, ?, ?, 0, 1, ?, ?)`
-  ).run(
-    "foundations-over-components",
-    "Foundations over components: Why design systems fail without them",
-    "Why most design systems struggle to scale — and what strong foundations look like in practice.",
-    "",
-    "August 2026",
-    "Design Systems",
-    "Andrei Stanescu"
-  );
+/** Preserve the legacy navigation update before Core records its migration marker. */
+export function migrateInsightsNavigation(db: DatabaseSync) {
+  if (!db.prepare("SELECT 1 FROM settings WHERE key = '_migrated_legacy_nav_pages'").get()) {
+    db.prepare("UPDATE pages SET show_in_nav = 1, position = 3 WHERE slug = 'insights'").run();
+  }
 }
+
+/** Add extension-owned page and section defaults without changing saved content. */
+export function seedInsightsPageContent(db: DatabaseSync) {
+  db.prepare(`INSERT OR IGNORE INTO pages (slug, eyebrow, title, body, show_in_nav, position)
+    VALUES ('insights', 'insights', 'Insights', ?, 1, 3)`)
+    .run('<p>Writing on design systems, product architecture, and AI-enabled design operations.</p>');
+  for (const table of ["homepage_sections", "about_sections"]) {
+    db.prepare(`INSERT OR IGNORE INTO ${table} (key, eyebrow, headline, description, position, fixed)
+      VALUES ('latest_insights', 'latest insights', 'Ideas for stronger products and teams.', '', 3, 0)`).run();
+  }
+  if (!db.prepare("SELECT 1 FROM settings WHERE key = '_migrated_single_identity_hero_ctas'").get()) {
+    const identity = db.prepare("SELECT value FROM settings WHERE key = 'logo_identity'").get() as { value: string } | undefined;
+    if (identity?.value === "personal") {
+      db.prepare(`UPDATE homepage_sections SET cta_primary_label = 'See my work', cta_primary_href = '/work',
+        cta_secondary_label = 'Read articles', cta_secondary_href = '/insights'
+        WHERE key = 'hero' AND cta_primary_label = 'Explore our approach' AND cta_primary_href = '/approach'
+        AND cta_secondary_label = 'See our work' AND cta_secondary_href = '/work'`).run();
+    }
+    db.prepare("INSERT OR IGNORE INTO settings (key, value) VALUES ('_migrated_single_identity_hero_ctas', '1')").run();
+  }
 }
 
 export function backfillInsightsContent(db: DatabaseSync) {

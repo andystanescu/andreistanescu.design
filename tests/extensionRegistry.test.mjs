@@ -4,7 +4,6 @@ import { DatabaseSync } from "node:sqlite";
 import { createExtensionRegistry, enabledExtensions, runExtensionMigrations } from "../src/platform/extensions/contract.ts";
 import { migrateCategoryFoundation } from "../src/lib/categoryMigration.ts";
 import { migrateServiceCategories, migrateServicesSchema, migrateServicesColumns } from "../src/modules/services/migration.ts";
-import { seedServices } from "../src/modules/services/seed.ts";
 import { migrateInsightsSchema, migrateInsightsCategories } from "../src/modules/insights/migration.ts";
 
 test("registration is distinct from enablement and preserves stage order", () => {
@@ -55,7 +54,7 @@ test("real migration hooks support each add-on combination and retain disabled d
     let servicesEnabled = services;
     const registry = createExtensionRegistry([
       { id: "insights", contractVersion: 1, isEnabled: () => insightsEnabled, migrations: { schema: migrateInsightsSchema, afterCategories: migrateInsightsCategories } },
-      { id: "services", contractVersion: 1, isEnabled: () => servicesEnabled, migrations: { preSchema: migrateServicesSchema, afterCoreSchema: migrateServicesColumns, beforeCategories: seedServices, afterCategories: migrateServiceCategories } },
+      { id: "services", contractVersion: 1, isEnabled: () => servicesEnabled, migrations: { preSchema: migrateServicesSchema, afterCoreSchema: migrateServicesColumns, afterCategories: migrateServiceCategories } },
     ]);
     const initialize = () => {
       db.exec("BEGIN IMMEDIATE");
@@ -106,17 +105,16 @@ test("Services creates its own schema and upgrades existing rows without overwri
 });
 
 
-test("Services initialization seeds only a new installation and respects deletions", () => {
+test("Services initialization starts empty and respects deletions", () => {
   const db = new DatabaseSync(":memory:");
   db.exec("CREATE TABLE settings(key TEXT PRIMARY KEY, value TEXT NOT NULL); CREATE TABLE case_studies(id INTEGER PRIMARY KEY, category TEXT NOT NULL)");
   migrateServicesSchema(db);
   migrateServicesColumns(db);
-  seedServices(db);
-  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM service_items").get().n, 5);
+  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM service_items").get().n, 0);
   migrateCategoryFoundation(db);
   migrateServiceCategories(db);
   db.exec("DELETE FROM service_items");
-  seedServices(db);
+  migrateServicesSchema(db);
   assert.equal(db.prepare("SELECT COUNT(*) AS n FROM service_items").get().n, 0);
   db.close();
 });
@@ -127,7 +125,6 @@ test("enabling Services after Core setup does not inject default services", () =
   migrateCategoryFoundation(db);
   migrateServicesSchema(db);
   migrateServicesColumns(db);
-  seedServices(db);
   assert.equal(db.prepare("SELECT COUNT(*) AS n FROM service_items").get().n, 0);
   db.close();
 });

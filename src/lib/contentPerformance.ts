@@ -1,20 +1,22 @@
 import type { DatabaseSync } from "node:sqlite";
 import type { OverviewRange } from "./engagementOverview";
+import { readReporting } from "../platform/extensions/reporting.ts";
 
-export const CONTENT_GROUPS = ["case_study", "article", "service", "general"] as const;
-export type ContentGroup = (typeof CONTENT_GROUPS)[number];
+export type ContentGroup = string;
 export type PerformanceItem = { group: ContentGroup; pageKey: string; contentType: string; contentId: string; title: string; sessions: number; engaged: number; deep: number; medianAttention: number | null; depth25: number; depth50: number; depth75: number; depth90: number; reachedEnd: number; exposurePercent: number | null; measuredSessions: number; outcomeMeasured: number; outcomesReached: number; returns: number; trackedSessions: number; onward: number; evidenceOpened: number; relatedOpened: number; contactClicks: number; cvClicks: number; submissionSessions: number };
 export type PerformanceGroup = { group: ContentGroup; itemCount: number; sessions: number; engaged: number; medianAttention: number | null; items: PerformanceItem[] };
 export type ContentPerformanceData = { groups: PerformanceGroup[]; selectedGroup: ContentGroup | null; page: number; pageSize: number; total: number };
 
-const GROUP_CASE = `CASE WHEN p.content_type IN ('case_study','article','service') THEN p.content_type ELSE 'general' END`;
-
 /** Rank page-level engagement within each type, excluding uncertain and automated sessions. */
 export function readContentPerformance(db: DatabaseSync, range: OverviewRange, options: { group?: string; page?: number } = {}): ContentPerformanceData {
-  const selectedGroup = CONTENT_GROUPS.find((group) => group === options.group) ?? null;
+  const reporting = readReporting(db);
+  const groups = ["case_study", "article", ...reporting.map((item) => item.contentType), "general"];
+  const selectedGroup = groups.find((group) => group === options.group) ?? null;
+  // Reporting types are validated identifiers before being interpolated here.
+  const groupCase = `CASE WHEN p.content_type IN (${groups.filter((group) => group !== "general").map((group) => `'${group}'`).join(",")}) THEN p.content_type ELSE 'general' END`;
   const timeClause = range === "all" ? "" : " AND s.started_at >= datetime('now', ?)";
   const params = range === "all" ? [] : [`-${range.slice(0, -1)} days`];
-  const base = `SELECT p.session_id, p.page_key, p.title, p.content_type, p.content_id, p.active_seconds, p.max_depth, p.engagement_level, p.last_seen_at, p.id, s.measurement_version, ${GROUP_CASE} AS content_group
+  const base = `SELECT p.session_id, p.page_key, p.title, p.content_type, p.content_id, p.active_seconds, p.max_depth, p.engagement_level, p.last_seen_at, p.id, s.measurement_version, ${groupCase} AS content_group
     FROM engagement_pages p JOIN engagement_sessions s ON s.session_id=p.session_id
     WHERE s.actor_class='likely_human'${timeClause}`;
   const summaries = db.prepare(`WITH base AS (${base}), ranked AS (
@@ -67,20 +69,21 @@ export function readContentPerformance(db: DatabaseSync, range: OverviewRange, o
     ) SELECT * FROM numbered WHERE item_rank BETWEEN ? AND ? ${groupFilter.replace("content_group", "contentGroup")} ORDER BY contentGroup, item_rank`).all(...params, first, last, ...(selectedGroup ? [selectedGroup] : [])) as Array<Omit<PerformanceItem, "group" | "onward" | "evidenceOpened" | "relatedOpened" | "contactClicks" | "cvClicks" | "submissionSessions"> & { contentGroup: ContentGroup }>;
 
   const pageKeys = items.map((item) => item.pageKey);
+  const actionDetails = [...new Set(reporting.map((item) => item.actionDetail))];
   const signals = pageKeys.length ? db.prepare(`SELECT e.page_key AS pageKey,
     COUNT(DISTINCT CASE WHEN e.event_type='page_view' AND EXISTS (SELECT 1 FROM engagement_events later WHERE later.session_id=e.session_id AND later.event_type='page_view' AND later.id>e.id AND later.page_key<>e.page_key) THEN e.session_id END) AS onward,
-    COUNT(DISTINCT CASE WHEN s.measurement_version>=2 AND e.event_type='action' AND e.detail='evidence_open' THEN e.session_id END) AS evidenceOpened,
+    COUNT(DISTINCT CASE WHEN s.measurement_version>=2 AND e.event_type='action' AND e.detail IN (${actionDetails.length ? actionDetails.map(() => "?").join(",") : "NULL"}) THEN e.session_id END) AS evidenceOpened,
     COUNT(DISTINCT CASE WHEN s.measurement_version>=2 AND e.event_type='action' AND e.detail='related_open' THEN e.session_id END) AS relatedOpened,
     COUNT(DISTINCT CASE WHEN s.measurement_version>=2 AND e.event_type='navigation' AND e.detail='/contact' THEN e.session_id END) AS contactClicks,
     COUNT(DISTINCT CASE WHEN s.measurement_version>=2 AND e.event_type='action' AND e.detail='cv_download' THEN e.session_id END) AS cvClicks,
     COUNT(DISTINCT CASE WHEN s.measurement_version>=2 AND EXISTS (SELECT 1 FROM engagement_events conversion WHERE conversion.session_id=e.session_id AND conversion.event_type='action' AND conversion.detail='contact_submission') THEN e.session_id END) AS submissionSessions
-    FROM engagement_events e JOIN engagement_sessions s ON s.session_id=e.session_id WHERE s.actor_class='likely_human'${timeClause} AND e.page_key IN (${pageKeys.map(() => "?").join(",")}) GROUP BY e.page_key`).all(...params, ...pageKeys) as Array<{ pageKey: string; onward: number; evidenceOpened: number; relatedOpened: number; contactClicks: number; cvClicks: number; submissionSessions: number }> : [];
+    FROM engagement_events e JOIN engagement_sessions s ON s.session_id=e.session_id WHERE s.actor_class='likely_human'${timeClause} AND e.page_key IN (${pageKeys.map(() => "?").join(",")}) GROUP BY e.page_key`).all(...actionDetails, ...params, ...pageKeys) as Array<{ pageKey: string; onward: number; evidenceOpened: number; relatedOpened: number; contactClicks: number; cvClicks: number; submissionSessions: number }> : [];
   const byKey = new Map(signals.map((signal) => [signal.pageKey, signal]));
-  const groups = CONTENT_GROUPS.flatMap((group) => {
+  const resultGroups = groups.flatMap((group) => {
     const summary = summaries.find((entry) => entry.contentGroup === group);
     if (!summary || (selectedGroup && group !== selectedGroup)) return [];
     return [{ group, itemCount: summary.itemCount, sessions: summary.sessions, engaged: summary.engaged, medianAttention: summary.medianAttention,
       items: items.filter((item) => item.contentGroup === group).map(({ contentGroup, ...item }) => ({ ...item, group: contentGroup, onward: byKey.get(item.pageKey)?.onward ?? 0, evidenceOpened: byKey.get(item.pageKey)?.evidenceOpened ?? 0, relatedOpened: byKey.get(item.pageKey)?.relatedOpened ?? 0, contactClicks: byKey.get(item.pageKey)?.contactClicks ?? 0, cvClicks: byKey.get(item.pageKey)?.cvClicks ?? 0, submissionSessions: byKey.get(item.pageKey)?.submissionSessions ?? 0 })) }];
   });
-  return { groups, selectedGroup, page, pageSize, total };
+  return { groups: resultGroups, selectedGroup, page, pageSize, total };
 }

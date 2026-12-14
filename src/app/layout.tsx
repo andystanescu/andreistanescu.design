@@ -7,6 +7,8 @@ import { ScrollParallax } from "@/components/ScrollParallax/ScrollParallax";
 import { FaviconTheme } from "@/components/Logo/FaviconTheme";
 import { SITE_URL } from "@/lib/seo";
 import { getSettings } from "@/lib/settings";
+import { installedExtensions } from "@/platform/extensions/installed";
+import { activeAnalytics } from "@/platform/extensions/analytics";
 import "./globals.css";
 
 export const dynamic = "force-dynamic";
@@ -43,7 +45,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         }).replace(/</g, "\\u003c") }} />
         <ScrollToTop />
         <FaviconTheme />
-        <EngagementTracker />
+        <EngagementTracker extensionAnalytics={activeAnalytics(installedExtensions)} />
         <ScrollParallax />
         <PageTransition>{children}</PageTransition>
       </body>

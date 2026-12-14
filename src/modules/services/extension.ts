@@ -2,7 +2,6 @@ import type { PlatformExtension } from "@/platform/extensions/contract";
 import { servicesAvailable } from "@/lib/features";
 import { migrateServiceCategories, migrateServicesColumns, migrateServicesSchema } from "./migration";
 import { updateServiceCategory, reorderServiceCategories, prepareServiceCategoryDeletion, serviceCategoryGuard } from "./categoryHooks";
-import { seedServices } from "./seed";
 import { exportServices, importServices } from "./contentTransfer";
 import { serviceDashboardLabels } from "./dashboardContent";
 import { servicesExtensionInventory } from "./extensionInventory";
@@ -14,15 +13,16 @@ export const servicesExtension: PlatformExtension = {
   contractVersion: 1,
   designSystem: {
     sources: {
-      cards: ["src/components/services/ServiceIndexItem/ServiceIndexItem.tsx", "src/components/services/ServiceIndexItem/ServiceIndexItem.module.css"],
-      icons: ["src/components/services/LatticeBenefitIcon/LatticeBenefitIcon.tsx"],
-      layouts: ["src/components/services/ServiceSection/ServiceSection.tsx", "src/components/services/ServiceSection/ServiceSection.module.css", "src/modules/services/pages/ServiceDetailPage.tsx", "src/modules/services/pages/service-detail.module.css"],
-      "admin-editors": ["src/components/admin/CategoryServiceEditor/CategoryServiceEditor.tsx", "src/components/admin/ServiceToggle/ServiceToggle.tsx"],
+      cards: ["src/modules/services/components/ServiceIndexItem/ServiceIndexItem.tsx", "src/modules/services/components/ServiceIndexItem/ServiceIndexItem.module.css"],
+      icons: ["src/modules/services/components/LatticeBenefitIcon/LatticeBenefitIcon.tsx"],
+      layouts: ["src/modules/services/components/ServiceSection/ServiceSection.tsx", "src/modules/services/components/ServiceSection/ServiceSection.module.css", "src/modules/services/pages/ServiceDetailPage.tsx", "src/modules/services/pages/service-detail.module.css"],
+      "admin-editors": ["src/modules/services/adminComponents/CategoryServiceEditor/CategoryServiceEditor.tsx", "src/modules/services/adminComponents/ServiceToggle/ServiceToggle.tsx"],
     },
     examples: async (section) => (await import("./designSystem")).serviceDesignSystemExamples(section),
   },
   listing: { name: "Services", description: "Service pages and the content specific to each service.", icon: "admin-services", manage: { label: "Manage services", href: "/admin/categories" }, preview: "/services", inventory: servicesExtensionInventory },
   isEnabled: servicesAvailable,
+  analytics: { pathPrefix: "/services", indexType: "services_index", detailType: "service", action: { attribute: "data-service-evidence", detail: "evidence_open" }, engagement: { contentType: "service", engagedAttention: 45, engagedDepth: 60, engagedAlternateAttention: 90, engagedAlternateInteractions: 1, deepAttention: 120, deepDepth: 75, deepInteractions: 1 }, reporting: { contentType: "service", groupLabel: "Services", singularLabel: "Service", indexPath: "/services", indexLabel: "Services", actionDetail: "evidence_open", actionLabel: "Evidence selected", metricLabel: "Supporting evidence selected" } },
   adminRoutePrefixes: ["/admin/services", "/api/admin/services"],
   homepageDestinations: { routePrefixes: ["/services"], anchors: ["services"] },
   publicRouteExists: servicePublicRouteExists,
@@ -56,6 +56,7 @@ export const servicesExtension: PlatformExtension = {
       loadList: async () => (await import("./adminCategoryList")).servicesCategoryList,
     },
     updated: updateServiceCategory, reordered: reorderServiceCategories, beforeDelete: prepareServiceCategoryDeletion, retainedDataGuard: serviceCategoryGuard, editRequest: async (request, context) => (await import("./categoryEditorRoute")).POST(request, context),
+    toggleDedicatedPageRequest: async (request, context) => (await import("./categoryToggleRoute")).POST(request, context),
   },
-  migrations: { preSchema: migrateServicesSchema, afterCoreSchema: migrateServicesColumns, beforeCategories: seedServices, afterCategories: migrateServiceCategories },
+  migrations: { preSchema: migrateServicesSchema, afterCoreSchema: migrateServicesColumns, afterCategories: migrateServiceCategories },
 };

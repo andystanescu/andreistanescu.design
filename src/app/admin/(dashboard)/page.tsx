@@ -12,6 +12,7 @@ import { ukDateTimeValue } from "@/lib/dateUtils";
 import styles from "./dashboard-home.module.css";
 import { installedExtensions } from "@/platform/extensions/installed";
 import { dashboardContentLabels, dashboardContentSummaries } from "@/platform/extensions/dashboardContent";
+import { readReporting } from "@/platform/extensions/reporting";
 import { isValidSlug, metadataIssues, stripMarkup } from "@/lib/dashboardContentChecks";
 
 export const dynamic = "force-dynamic";
@@ -33,6 +34,7 @@ export default async function AdminHomePage({ searchParams }: { searchParams?: P
   const earlySample = overview.current.sessions < 20;
   const caseStudies = db.prepare("SELECT id, slug, title, description, body, tags, thumbnail_image, cover_image, published, body_draft_enabled, meta_title, meta_description, canonical_url, og_image FROM case_studies ORDER BY id DESC").all() as Array<{ id: number; slug: string; title: string; description: string; body: string; tags: string; thumbnail_image: string; cover_image: string; published: number; body_draft_enabled: number; meta_title: string; meta_description: string; canonical_url: string; og_image: string }>;
   const extensionLabels = dashboardContentLabels(db, installedExtensions);
+  const reporting = readReporting(db);
   const contentTitles = Object.fromEntries([...caseStudies.map((item) => [`/work/${item.slug}`, item.title]), ...extensionLabels.map((item) => [item.path, item.title])]);
   const contentEditLinks = Object.fromEntries([...caseStudies.map((item) => [`/work/${item.slug}`, `/admin/case-studies/${item.id}`]), ...extensionLabels.filter((item) => item.editHref).map((item) => [item.path, item.editHref!])]);
   const submissions = listSubmissions();
@@ -86,8 +88,8 @@ export default async function AdminHomePage({ searchParams }: { searchParams?: P
         </div>
       </details>
     </section>
-    <ContentPerformance data={contentPerformance} range={range} titles={contentTitles} editLinks={contentEditLinks} journeyPage={engagement.journeyPage} />
-    <VisitorJourneys journeys={engagement.journeys} total={engagement.journeyTotal} page={engagement.journeyPage} pageSize={engagement.journeyPageSize} range={range} contentType={contentPerformance.selectedGroup} contentPage={contentPerformance.page} titles={contentTitles} />
+    <ContentPerformance data={contentPerformance} range={range} titles={contentTitles} editLinks={contentEditLinks} journeyPage={engagement.journeyPage} reporting={reporting} />
+    <VisitorJourneys journeys={engagement.journeys} total={engagement.journeyTotal} page={engagement.journeyPage} pageSize={engagement.journeyPageSize} range={range} contentType={contentPerformance.selectedGroup} contentPage={contentPerformance.page} titles={contentTitles} reporting={reporting} />
     <section className={`${styles.panel} ${styles.actionQueue}`} aria-labelledby="action-queue">
       <div className={styles.panelHeader}><h2 id="action-queue" className="heading-03">Needs attention</h2><span className={styles.panelNote}>Publishing, content quality, metadata and incoming submissions</span></div>
       <div className={styles.actionQueueGrid}>

@@ -84,3 +84,36 @@ test("extension route declarations cannot claim authentication endpoints", () =>
   for (const path of ["/admin/login", "/api/admin/setup", "/api/admin/recover/child", "/admin", "/api/admin", "/public"]) assert.throws(() => createExtensionRegistry([make(path)]), /Invalid admin route/);
   assert.equal(createExtensionRegistry([make("/admin/examples")]).length, 1);
 });
+
+test("Insights returns 404 before streaming for unavailable and unpublished pages, while allowing authenticated previews", () => {
+  const db = new DatabaseSync(":memory:");
+  const { createExtensionDestinationOwnership } = load("src/lib/database/migrations/0006-extension-destination-ownership.ts");
+  const { registerHomepageDestinations, homepageDestinationAvailable } = load("src/platform/extensions/homepageDestinations.ts");
+  const { extensionPublicRouteExists } = load("src/platform/extensions/publicSections.ts");
+  const { insightPublicRouteExists } = load("src/modules/insights/publicRoute.ts", { "@/lib/dateUtils": { ukDateTimeValue: () => "2026-01-01T12:00" } });
+  createExtensionDestinationOwnership(db);
+  db.exec("CREATE TABLE pages(slug TEXT, visible INTEGER); INSERT INTO pages VALUES ('insights', 1); CREATE TABLE insights(slug TEXT, published INTEGER, scheduled_at TEXT); INSERT INTO insights VALUES ('published', 1, ''), ('draft', 0, ''), ('future', 1, '2099-01-01T12:00'), ('café', 1, '')");
+  let enabled = true;
+  const extension = { id: "insights", isEnabled: () => enabled, homepageDestinations: { routePrefixes: ["/insights"] }, publicRouteExists: insightPublicRouteExists };
+  const installed = [extension];
+  registerHomepageDestinations(db, installed);
+  class Response { constructor(body, init) { this.status = init.status; this.headers = init.headers; } static next() { return { status: 200 }; } }
+  const { proxy, config } = load("src/proxy.ts", { "next/server": { NextResponse: Response }, "@/lib/auth": { SESSION_COOKIE_NAME: "session", verifySessionToken: (token) => token === "valid" }, "@/lib/db": { db }, "@/platform/extensions/installed": { installedExtensions: installed }, "@/platform/extensions/adminRoutes": { extensionAdminRouteAvailable: () => true }, "@/platform/extensions/homepageDestinations": { homepageDestinationAvailable }, "@/platform/extensions/publicSections": { extensionPublicRouteExists } });
+  const request = (path, token) => { const url = new URL(path, "http://localhost"); return { nextUrl: url, url: url.href, cookies: { get: () => token ? { value: token } : undefined } }; };
+  try {
+    assert.ok(config.matcher.includes("/insights/:path*"));
+    for (const path of ["/insights", "/insights/published", "/insights/caf%C3%A9"]) assert.equal(proxy(request(path)).status, 200, path);
+    for (const path of ["/insights/missing", "/insights/draft", "/insights/future", "/insights/draft?preview=1", "/insights/published/extra", "/insights/%E0%A4%A"]) assert.equal(proxy(request(path)).status, 404, path);
+    assert.equal(proxy(request("/insights/draft?preview=1", "valid")).status, 200);
+    assert.equal(proxy(request("/insights/future?preview=1", "valid")).status, 200);
+    assert.equal(proxy(request("/insights/draft", "valid")).status, 404);
+    db.exec("UPDATE pages SET visible = 0 WHERE slug = 'insights'");
+    assert.equal(proxy(request("/insights")).status, 404);
+    enabled = false;
+    for (const path of ["/insights", "/insights/published", "/insights/draft?preview=1"]) {
+      const response = proxy(request(path, "valid"));
+      assert.equal(response.status, 404);
+      assert.equal(response.headers["Cache-Control"], "no-store");
+    }
+  } finally { db.close(); }
+});

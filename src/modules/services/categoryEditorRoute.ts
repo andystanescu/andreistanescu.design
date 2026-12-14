@@ -2,11 +2,11 @@ import { installedExtensions } from "@/platform/extensions/installed";
 import { notifyCategoryUpdated } from "@/platform/extensions/contract";
 import { db } from "@/lib/db";
 import { relativeRedirect } from "@/lib/relativeRedirect";
-import { setDedicatedService } from "@/lib/serviceCategoryOperations";
+import { setDedicatedService } from "./serviceCategoryOperations";
 import { resolveImageField } from "@/lib/uploads";
-import { SERVICE_TEMPLATES } from "@/lib/serviceItems";
-import { parseServiceSectionOverrides } from "@/lib/serviceSectionContent";
-import { parseServiceSectionSettings } from "@/lib/serviceSectionSettings";
+import { SERVICE_TEMPLATES } from "@/modules/services/serviceItems";
+import { parseServiceSectionOverrides } from "@/modules/services/serviceSectionContent";
+import { parseServiceSectionSettings } from "@/modules/services/serviceSectionSettings";
 
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

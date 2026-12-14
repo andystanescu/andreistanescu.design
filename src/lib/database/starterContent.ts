@@ -26,55 +26,6 @@ for (const [key, value] of Object.entries(DEFAULT_SETTINGS)) {
   if (!getSettingStmt.get(key)) insertSettingStmt.run(key, value);
 }
 
-// One-time seed from the site's original static data files, so the admin
-// panel starts with real content instead of an empty database. Only runs
-// while those tables are still empty.
-const caseStudyCount = db
-  .prepare("SELECT COUNT(*) AS n FROM case_studies")
-  .get() as { n: number };
-if (caseStudyCount.n === 0) {
-  const insert = db.prepare(
-    `INSERT INTO case_studies (slug, eyebrow, title, description, tags, position, published)
-     VALUES (?, ?, ?, ?, ?, ?, 1)`
-  );
-  const seedCaseStudies = [
-    {
-      slug: "fintech-design-system-foundations",
-      eyebrow: "Featured case study",
-      title: "Design system foundations for a global fintech platform",
-      tags: "Strategy · Design Systems · Governance",
-      description:
-        "Created a shared product language across teams, reducing duplication and giving delivery teams a clearer path from idea to release.",
-    },
-    {
-      slug: "saas-operating-model",
-      eyebrow: "Product Architecture",
-      title: "A clearer operating model for a scaling SaaS team",
-      tags: "",
-      description:
-        "Mapped the information, flows and structures behind a fast-growing SaaS product, giving every team a shared model to build against.",
-    },
-    {
-      slug: "ai-design-ops-consistency",
-      eyebrow: "AI-Enabled Design Ops",
-      title: "More consistent decisions across a growing product org",
-      tags: "",
-      description:
-        "Introduced AI-assisted workflows on top of existing design tokens and governance, cutting review cycles without loosening quality.",
-    },
-  ];
-  seedCaseStudies.forEach((study, index) => {
-    insert.run(
-      study.slug,
-      study.eyebrow,
-      study.title,
-      study.description,
-      study.tags,
-      index
-    );
-  });
-}
-
 // Every real page on the site (excluding the homepage — a composed
 // marketing layout, not a simple eyebrow/title/body page — and case
 // study / article detail pages, which are their own CMS). Each row is
@@ -106,14 +57,6 @@ const SEED_PAGES = [
     body: "<p>A deeper look at our five-stage approach is coming soon. See the overview on the homepage.</p>",
     showInNav: 1,
     position: 2,
-  },
-  {
-    slug: "insights",
-    eyebrow: "insights",
-    title: "Insights",
-    body: "<p>Writing on design systems, product architecture, and AI-enabled design operations.</p>",
-    showInNav: 1,
-    position: 3,
   },
   {
     slug: "about",
@@ -170,7 +113,7 @@ for (const page of SEED_PAGES) {
 // nav control lived on pages) with show_in_nav still at its column
 // default (0). Give them the nav visibility/order the site originally
 // shipped with. Guarded by a migration marker rather than "is anything
-// currently in the nav" — work/insights are inserted with show_in_nav=1
+// currently in the nav" — work is inserted with show_in_nav=1
 // above on a fresh DB, which would otherwise make that check look
 // satisfied before services/approach/about ever got fixed up, and would
 // also re-apply on every restart and fight a deliberate later toggle-off.
@@ -178,8 +121,8 @@ if (!getSettingStmt.get("_migrated_legacy_nav_pages")) {
   const setNav = db.prepare(
     "UPDATE pages SET show_in_nav = 1, position = ? WHERE slug = ?"
   );
-  ["work", "services", "approach", "insights", "about"].forEach(
-    (slug, index) => setNav.run(index, slug)
+  [["work", 0], ["services", 1], ["approach", 2], ["about", 4]].forEach(
+    ([slug, position]) => setNav.run(position, slug)
   );
   insertSettingStmt.run("_migrated_legacy_nav_pages", "1");
 }
@@ -222,14 +165,6 @@ const SEED_HOMEPAGE_SECTIONS = [
     description:
       "A few examples of how stronger systems create better products and healthier teams.",
     position: 2,
-    fixed: 0,
-  },
-  {
-    key: "latest_insights",
-    eyebrow: "latest insights",
-    headline: "Ideas for stronger products and teams.",
-    description: "",
-    position: 3,
     fixed: 0,
   },
   {
@@ -284,26 +219,6 @@ if (!getSettingStmt.get("_migrated_hero_ctas")) {
   insertSettingStmt.run("_migrated_hero_ctas", "1");
 }
 
-// The personal homepage previously overrode its stored hero actions with
-// hard-coded labels and destinations. Make the stored values match that
-// visible behavior before those actions become editable for the single site
-// identity. Only rewrite the untouched legacy defaults.
-if (!getSettingStmt.get("_migrated_single_identity_hero_ctas")) {
-  const identity = getSettingStmt.get("logo_identity") as { value: string } | undefined;
-  if (identity?.value === "personal") {
-    db.prepare(
-      `UPDATE homepage_sections
-       SET cta_primary_label = ?, cta_primary_href = ?,
-           cta_secondary_label = ?, cta_secondary_href = ?
-       WHERE key = 'hero'
-         AND cta_primary_label = 'Explore our approach'
-         AND cta_primary_href = '/approach'
-         AND cta_secondary_label = 'See our work'
-         AND cta_secondary_href = '/work'`
-    ).run("See my work", "/work", "Read articles", "/insights");
-  }
-  insertSettingStmt.run("_migrated_single_identity_hero_ctas", "1");
-}
 
 
 }
@@ -391,14 +306,6 @@ const SEED_ABOUT_SECTIONS = [
     description:
       "Throughout my career, I've found that the most valuable solutions rarely come from solving the visible problem. They come from understanding the system that created it. That's why my work combines systems thinking, product design and organisational understanding to help companies solve complex challenges at their root.",
     position: 2,
-    fixed: 0,
-  },
-  {
-    key: "latest_insights",
-    eyebrow: "latest insights",
-    headline: "Ideas for stronger products and teams.",
-    description: "",
-    position: 3,
     fixed: 0,
   },
 ];

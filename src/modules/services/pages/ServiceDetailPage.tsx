@@ -4,24 +4,25 @@ import { notFound } from "next/navigation";
 import { Nav } from "@/components/Nav/Nav";
 import { Footer } from "@/components/Footer/Footer";
 import { BackButton } from "@/components/BackButton/BackButton";
-import { LatticeBenefitIcon } from "@/components/services/LatticeBenefitIcon/LatticeBenefitIcon";
-import { DesignSystemGraphic } from "@/components/services/DesignSystemGraphic/DesignSystemGraphic";
-import { AiOperationsGraphic, AiOperationalLoop } from "@/components/services/AiOperationsGraphic/AiOperationsGraphic";
-import { AiOperationsApproach } from "@/components/services/AiOperationsApproach/AiOperationsApproach";
-import { GovernanceChangeModel } from "@/components/services/GovernanceChangeModel/GovernanceChangeModel";
-import { GovernanceTension } from "@/components/services/GovernanceTension/GovernanceTension";
-import { GovernanceApproach } from "@/components/services/GovernanceApproach/GovernanceApproach";
-import { ServiceRecognition } from "@/components/services/ServiceRecognition/ServiceRecognition";
-import { ServiceSection, ServiceSectionHeader } from "@/components/services/ServiceSection/ServiceSection";
-import { ServiceEvidenceGrid, type EvidenceItem } from "@/components/services/ServiceEvidenceGrid";
+import { LatticeBenefitIcon } from "@/modules/services/components/LatticeBenefitIcon/LatticeBenefitIcon";
+import { DesignSystemGraphic } from "@/modules/services/components/DesignSystemGraphic/DesignSystemGraphic";
+import { AiOperationsGraphic, AiOperationalLoop } from "@/modules/services/components/AiOperationsGraphic/AiOperationsGraphic";
+import { AiOperationsApproach } from "@/modules/services/components/AiOperationsApproach/AiOperationsApproach";
+import { GovernanceChangeModel } from "@/modules/services/components/GovernanceChangeModel/GovernanceChangeModel";
+import { GovernanceTension } from "@/modules/services/components/GovernanceTension/GovernanceTension";
+import { GovernanceApproach } from "@/modules/services/components/GovernanceApproach/GovernanceApproach";
+import { ServiceRecognition } from "@/modules/services/components/ServiceRecognition/ServiceRecognition";
+import { ServiceSection, ServiceSectionHeader } from "@/modules/services/components/ServiceSection/ServiceSection";
+import { ServiceEvidenceGrid, type EvidenceItem } from "@/modules/services/components/ServiceEvidenceGrid";
 import { getCaseStudies } from "@/data/caseStudies";
-import { getInsights } from "@/data/insights";
-import { calculateReadingTime } from "@/lib/readingTime";
-import { getServiceItemBySlug, getServiceTemplate } from "@/lib/serviceItems";
-import { getServiceHeroCopy } from "@/lib/serviceHero";
-import { getServiceSectionOrder, parseServiceSectionSettings, sectionLayout, sectionVisible, type ServiceSectionKey } from "@/lib/serviceSectionSettings";
+import { collectServiceEvidence } from "@/platform/extensions/serviceEvidence";
+import { installedExtensions } from "@/platform/extensions/installed";
+import { ukDateTimeValue } from "@/lib/dateUtils";
+import { getServiceItemBySlug, getServiceTemplate } from "@/modules/services/serviceItems";
+import { getServiceHeroCopy } from "@/modules/services/serviceHero";
+import { getServiceSectionOrder, parseServiceSectionSettings, sectionLayout, sectionVisible, type ServiceSectionKey } from "@/modules/services/serviceSectionSettings";
 import { LiveComponentBlock } from "@/components/LiveComponentBlock/LiveComponentBlock";
-import { getServiceSectionContent, parseServiceSectionOverrides } from "@/lib/serviceSectionContent";
+import { getServiceSectionContent, parseServiceSectionOverrides } from "@/modules/services/serviceSectionContent";
 import { getCategoryNamesForLegacyName } from "@/lib/categories";
 import { db } from "@/lib/db";
 import { RichContent } from "@/components/RichContent/RichContent";
@@ -266,34 +267,18 @@ function DesignSystemEcosystem() {
   </ServiceSection>;
 }
 
-function normalizeCategory(value: string) {
-  return value.toLocaleLowerCase("en-GB").replace(/[^a-z0-9]+/g, " ").trim();
-}
-
 function ServiceEvidence({ categoryId, categoryName, title, description }: { categoryId: number; categoryName: string; title: string; description: string }) {
   const category = String(categoryId);
-  const categoryNames = new Set(getCategoryNamesForLegacyName(categoryName).map(normalizeCategory));
+  const categoryNames = getCategoryNamesForLegacyName(categoryName);
   const caseIds = new Set((db.prepare("SELECT case_study_id FROM case_study_categories WHERE category_id = ?").all(categoryId) as Array<{ case_study_id: number }>).map((row) => row.case_study_id));
-  const evidence: Array<{ publishedAt: string; id: number; item: EvidenceItem }> = [
+  const items: EvidenceItem[] = [
     ...getCaseStudies()
       .filter((study) => caseIds.has(study.id))
-      .map((study) => ({
-        publishedAt: study.published_at,
-        id: study.id,
-        item: { type: "case-study" as const, title: study.title, description: study.description, metadata: study.year, href: `/work/${encodeURIComponent(study.slug)}` },
-      })),
-    ...getInsights()
-      .filter((insight) => categoryNames.has(normalizeCategory(insight.category)))
-      .map((insight) => ({
-        publishedAt: insight.published_at,
-        id: insight.id,
-        item: { type: "article" as const, title: insight.title, description: insight.excerpt, metadata: `${calculateReadingTime(insight.body)} MIN READ`, href: `/insights/${encodeURIComponent(insight.slug)}` },
-      })),
-  ]
-    ;
+      .map((study) => ({ type: "case-study" as const, title: study.title, description: study.description, metadata: study.year, href: `/work/${encodeURIComponent(study.slug)}` })),
+    ...collectServiceEvidence(db, installedExtensions, categoryNames, ukDateTimeValue()),
+  ];
 
-  if (evidence.length === 0) return null;
-  const items = evidence.map(({ item }) => item);
+  if (items.length === 0) return null;
 
   return <ServiceSection labelledBy="service-evidence-title" className={styles.evidence}>
     <ServiceSectionHeader
