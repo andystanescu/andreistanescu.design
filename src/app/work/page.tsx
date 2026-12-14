@@ -32,7 +32,7 @@ export default function WorkPage() {
       <Nav />
       <main className={styles.main}>
         {!featured ? (
-          <><PageHero variant="index" eyebrow={page.eyebrow} title={page.title} standfirst={<RichContent html={page.body} />} /><div className="container"><EmptyState eyebrow="Selected work" title="Case studies are on their way" description="Published projects will appear here when they are ready to share." /></div></>
+          <><PageHero variant="index" subtitleBelowTitle eyebrow={page.eyebrow} title={page.title} standfirst={<RichContent html={page.body} />} /><div className="container"><EmptyState subtitleBelowTitle eyebrow="Selected work" title="Case studies are on their way" description="Published projects will appear here when they are ready to share." /></div></>
         ) : (
           <WorkListing eyebrow={page.eyebrow} title={page.title} standfirst={<RichContent html={page.body} />} categories={getCategories().map(({ id, name }) => ({ id, name }))} studies={CASE_STUDIES.map((study) => ({
             slug: study.slug, title: study.title, description: study.description,
@@ -44,9 +44,8 @@ export default function WorkPage() {
 
         <section className={`${styles.outcome} section-dark`} aria-labelledby="work-outcome-title">
           <div className="container" data-scroll-group>
-            <p className="label-eyebrow" style={{ color: "var(--text-accent)" }}>THE OUTCOME</p>
             <div className={styles.outcomeGrid}>
-              <h2 id="work-outcome-title" className="heading-02">{settings.work_outcome_title}</h2>
+              <div><h2 id="work-outcome-title" className="heading-02">{settings.work_outcome_title}</h2><p className="label-eyebrow section-subtitle" style={{ color: "var(--text-accent)" }}>The outcome</p></div>
               <p className="body-default" style={{ color: "var(--text-secondary)" }}>{settings.work_outcome_body}</p>
             </div>
           </div>

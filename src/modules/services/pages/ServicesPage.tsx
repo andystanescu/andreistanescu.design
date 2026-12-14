@@ -26,7 +26,7 @@ export default function ServicesPage() {
     <>
       <Nav />
         <main className={styles.main}>
-              <PageHero variant="index" eyebrow={page.eyebrow} title={page.title} standfirst={<RichContent html={page.body} />} />
+              <PageHero variant="index" subtitleBelowTitle eyebrow={page.eyebrow} title={page.title} standfirst={<RichContent html={page.body} />} />
 
               <section className={`container ${styles.servicesSection}`}>
                 {services.length === 0 ? (

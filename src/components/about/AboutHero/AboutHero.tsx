@@ -16,12 +16,12 @@ export function AboutHero({ preview = false }: { preview?: boolean } = {}) {
   return (
     <PageHero variant="landing" innerClassName={`${styles.hero} ${personal ? styles.personal : styles.business}`}
       copy={<div className={styles.copy}>
-        <p className="label-eyebrow" style={{ color: "var(--text-accent)" }}>
-          {section.eyebrow}
-        </p>
         <h1 className={`display-large ${styles.headline}`}>
           <AccentText text={section.headline} />
         </h1>
+        <p className="label-eyebrow section-subtitle" style={{ color: "var(--text-accent)" }}>
+          {section.eyebrow}
+        </p>
         <p className="body-large" style={{ color: "var(--text-secondary)" }}>
           {section.description}
         </p>

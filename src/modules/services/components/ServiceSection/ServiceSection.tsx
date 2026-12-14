@@ -43,7 +43,7 @@ type ServiceSectionHeaderProps = {
   titleId?: string;
 };
 
-/** Consistent eyebrow → heading → optional introduction structure. */
+/** Consistent heading, subtitle and optional introduction structure. */
 export function ServiceSectionHeader({
   eyebrow,
   title,
@@ -56,8 +56,8 @@ export function ServiceSectionHeader({
 }: ServiceSectionHeaderProps) {
   return (
     <header className={`${styles.header} ${className}`.trim()}>
-      <p className={`label-eyebrow ${styles.eyebrow} ${eyebrowClassName}`.trim()}>{eyebrow}</p>
       <h2 id={titleId} className={titleClassName}>{title}</h2>
+      <p className={`label-eyebrow section-subtitle ${styles.eyebrow} ${eyebrowClassName}`.trim()}>{eyebrow}</p>
       {description && <p className={`${styles.description} ${descriptionClassName}`.trim()}>{description}</p>}
     </header>
   );

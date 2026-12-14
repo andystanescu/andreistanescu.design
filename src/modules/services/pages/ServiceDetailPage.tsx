@@ -403,10 +403,10 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
       <section className={`container ${styles.hero} ${isProductArchitecture ? styles.heroArchitecture : ""}`}>
         <div className={styles.heroCopy}>
           <BackButton label="Back to services" fallbackHref="/services" />
-          <p className="label-eyebrow" style={{ color: "var(--text-accent)" }}>
+          <h1 className="display-small">{service.title}</h1>
+          <p className="label-eyebrow section-subtitle" style={{ color: "var(--text-accent)" }}>
             Services&nbsp; / &nbsp;{service.title}
           </p>
-          <h1 className="display-small">{service.title}</h1>
           <p className={`body-large ${styles.heroLead}`}>{service.hero_lead || defaultHero.lead}</p>
           {(service.hero_description || defaultHero.description) && <p className={`body-default ${styles.heroDescription}`}>{service.hero_description || defaultHero.description}</p>}
           <div className={styles.heroActions}><Link href="/contact" className={styles.primaryButton}>Let&apos;s talk <span aria-hidden="true">→</span></Link></div>

@@ -20,7 +20,7 @@ export function WorkListing({ studies, categories, eyebrow, title, standfirst }:
   };
 
   return <>
-    <PageHero variant="index" eyebrow={eyebrow} title={title} standfirst={standfirst} tools={<><FilterBar options={categories.map((category) => ({ value: String(category.id), label: category.name }))} selected={selected === null ? null : String(selected)} onSelect={(value) => selectCategory(value === null ? null : Number(value))} label="Filter case studies by category" moreLabel="More case study categories" /><span className={styles.count} aria-live="polite">{visibleStudies.length} {visibleStudies.length === 1 ? "case study" : "case studies"}</span></>} />
+    <PageHero variant="index" subtitleBelowTitle eyebrow={eyebrow} title={title} standfirst={standfirst} tools={<><FilterBar options={categories.map((category) => ({ value: String(category.id), label: category.name }))} selected={selected === null ? null : String(selected)} onSelect={(value) => selectCategory(value === null ? null : Number(value))} label="Filter case studies by category" moreLabel="More case study categories" /><span className={styles.count} aria-live="polite">{visibleStudies.length} {visibleStudies.length === 1 ? "case study" : "case studies"}</span></>} />
     <div className={`container ${styles.listing}`}>
     {visibleStudies.length > 0 ? <ProjectCollection studies={visibleStudies} resultClassName={filterStyles.filterResults} /> : <section key={selected} className={`${styles.empty} ${filterStyles.filterResults}`} role="status">
       <p className="label-eyebrow">NO MATCHES</p>

@@ -12,7 +12,8 @@
 .featuredLink { display:inline-flex; align-items:center; gap:var(--space-100); min-height:44px; width:max-content; margin-top:var(--space-100); padding:var(--space-150) var(--space-300); border-radius:var(--radius-md); background:var(--bg-deep); color:var(--text-on-deep-primary); font:500 14px/1.2 var(--font-family-body); }
 .featured:hover .featuredLink, .featured:focus-visible .featuredLink { color:var(--text-on-deep-primary); }
 .outcome { width:100%; padding-block:var(--space-800); background:var(--bg-deep); }
-.outcomeGrid { display:grid; grid-template-columns:1fr 1fr; gap:var(--space-800); margin-top:var(--space-300); }
+.outcomeGrid { display:grid; grid-template-columns:1fr 1fr; gap:var(--space-800); }
+.outcomeGrid > div { display:flex; flex-direction:column; gap:var(--space-200); }
 .outcomeGrid h2 { color:var(--text-on-deep-primary); }
 @media (max-width:900px) {
   .main > h1 { max-width:100%; }

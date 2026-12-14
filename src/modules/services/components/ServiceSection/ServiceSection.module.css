@@ -21,7 +21,7 @@
   min-width: 0;
 }
 
-.header > h2 {
+.header > h2 + .eyebrow {
   margin-top: var(--space-200);
 }
 

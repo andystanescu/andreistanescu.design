@@ -620,6 +620,13 @@ summary:focus-visible {
   text-transform: uppercase;
 }
 
+.label-eyebrow.section-subtitle {
+  font-size: 16px;
+  line-height: 1.5;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
 .label-tag {
   font-family: var(--font-family-body);
   font-weight: 500;

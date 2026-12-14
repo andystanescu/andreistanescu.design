@@ -49,14 +49,14 @@ export function AboutSectionShell({
     <section id={id} className={`${styles.section} ${variantClass[variant]} ${className}`.trim()}>
       <div className={`container ${styles.inner}`}>
         <header className={`${styles.header} ${widthClass[headerWidth]}`}>
-          {eyebrow && (
-            <p className="label-eyebrow" style={{ color: "var(--text-accent)" }}>
-              {eyebrow}
-            </p>
-          )}
           <h2 className={`${headingClassName} ${styles.heading}`}>
             <AccentText text={heading} />
           </h2>
+          {eyebrow && (
+            <p className="label-eyebrow section-subtitle" style={{ color: "var(--text-accent)" }}>
+              {eyebrow}
+            </p>
+          )}
           {intro && (
             <p className={`${introClassName} ${styles.intro}`}>
               {intro}

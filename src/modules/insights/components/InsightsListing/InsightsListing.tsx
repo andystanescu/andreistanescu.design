@@ -44,7 +44,7 @@ export function InsightsListing({ insights, eyebrow, title, standfirst, authorNa
 
   return (
     <>
-      <PageHero variant="index" eyebrow={eyebrow} title={title} standfirst={standfirst} tools={<><ArticleTagFilters tags={tags} selected={selectedTag} onSelect={selectTag} /><span className={styles.count} aria-live="polite">{filteredInsights.length} {filteredInsights.length === 1 ? "article" : "articles"}</span></>} />
+      <PageHero variant="index" subtitleBelowTitle eyebrow={eyebrow} title={title} standfirst={standfirst} tools={<><ArticleTagFilters tags={tags} selected={selectedTag} onSelect={selectTag} /><span className={styles.count} aria-live="polite">{filteredInsights.length} {filteredInsights.length === 1 ? "article" : "articles"}</span></>} />
       <div className="container">
       {featured && <section className={styles.featuredSection}><ArticleEditorialCard key={featured.slug} {...cardProps(featured)} variant="hero" className={filterStyles.filterResults} /></section>}
       {covers.length > 0 && <section className={styles.coverSection} aria-labelledby="featured-articles"><h2 id="featured-articles" className={`label-eyebrow ${styles.sectionLabel}`}>Featured</h2><div className={styles.coverGrid}>{covers.map((article) => <ArticleEditorialCard key={article.slug} {...cardProps(article)} variant="cover" className={filterStyles.filterResults} />)}</div></section>}

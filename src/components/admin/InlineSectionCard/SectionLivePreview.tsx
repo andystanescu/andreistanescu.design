@@ -35,13 +35,13 @@ export function SectionLivePreview({ sectionKey, page, preview, children, photoI
     rootRef.current?.querySelector<HTMLInputElement>('form [name="headline"]')?.removeAttribute("required");
     if (page === "about" || sectionKey !== "services") {
       let eyebrow = container.querySelector<HTMLElement>(".label-eyebrow");
-      if (!eyebrow) { eyebrow = document.createElement("p"); eyebrow.className = "label-eyebrow"; container.insertBefore(eyebrow, heading); }
+      if (!eyebrow) { eyebrow = document.createElement("p"); eyebrow.className = "label-eyebrow section-subtitle"; heading.insertAdjacentElement("afterend", eyebrow); }
       mark(eyebrow, "eyebrow", "Section eyebrow");
     }
     if (page === "about" || ["hero", "value", "approach", "selected_impact"].includes(sectionKey)) {
       const descriptionClass = sectionKey === "hero" || (page === "about" && sectionKey === "before_conscept") ? "body-large" : page === "about" ? "body-default" : "body-small";
       let description = container.querySelector<HTMLElement>(`p.${descriptionClass}`);
-      if (!description) { description = document.createElement("p"); description.className = descriptionClass; heading.insertAdjacentElement("afterend", description); }
+      if (!description) { description = document.createElement("p"); description.className = descriptionClass; (container.querySelector<HTMLElement>(".section-subtitle") ?? heading).insertAdjacentElement("afterend", description); }
       mark(description, "description", "Section description");
     }
     if (page === "homepage" && sectionKey === "value") {

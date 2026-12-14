@@ -26,14 +26,14 @@ export function Hero({ preview = false }: { preview?: boolean } = {}) {
   return (
     <PageHero variant="landing" className={styles.hero} innerClassName={styles.heroInner} before={<HeroCollage />}
       copy={<div className={styles.copy}>
-          {section.eyebrow && (
-            <p className={`label-eyebrow ${styles.eyebrow}`}>
-              {section.eyebrow}
-            </p>
-          )}
           <h1 className={`display-large ${styles.headline}`}>
             <AccentText text={section.headline} color="var(--accent-foundation)" />
           </h1>
+          {section.eyebrow && (
+            <p className={`label-eyebrow section-subtitle ${styles.eyebrow}`}>
+              {section.eyebrow}
+            </p>
+          )}
           <p className="body-large" style={{ color: "var(--text-secondary)" }}>
             {section.description}
           </p>
