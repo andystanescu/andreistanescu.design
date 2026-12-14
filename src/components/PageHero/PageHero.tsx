@@ -2,10 +2,10 @@ import type { ReactNode } from "react";
 import styles from "./PageHero.module.css";
 
 type IndexHeroProps = { variant: "index"; eyebrow?: string; title: string; standfirst?: ReactNode; tools?: ReactNode; subtitleBelowTitle?: boolean };
-type LandingHeroProps = { variant: "landing"; copy: ReactNode; visual: ReactNode; className?: string; innerClassName?: string; before?: ReactNode; after?: ReactNode };
+type LandingHeroProps = { variant: "landing"; copy: ReactNode; visual: ReactNode; className?: string; innerClassName?: string; before?: ReactNode; after?: ReactNode; heroStyle?: string };
 
 export function PageHero(props: IndexHeroProps | LandingHeroProps) {
-  if (props.variant === "landing") return <section className={`${styles.landing} ${props.className ?? ""}`}>
+  if (props.variant === "landing") return <section className={`${styles.landing} ${props.className ?? ""}`} data-hero-style={props.heroStyle}>
     {props.before}
     <div className={`container ${styles.landingInner} ${props.innerClassName ?? ""}`}>
       {props.copy}

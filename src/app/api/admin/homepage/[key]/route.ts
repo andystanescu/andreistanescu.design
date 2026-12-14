@@ -2,6 +2,8 @@ import { relativeRedirect } from "@/lib/relativeRedirect";
 import { NextRequest, NextResponse } from "next/server";
 import { getSection, updateSection } from "@/lib/homepage";
 import { getValueEvidenceOptions, parseValueContent } from "@/lib/homepageValue";
+import { HERO_STYLES } from "@/lib/heroStyle";
+import { personalLatticeAvailable } from "@/platform/siteFeatures";
 
 export async function POST(
   request: NextRequest,
@@ -23,6 +25,13 @@ export async function POST(
   const ctaSecondaryHref = String(form.get("cta_secondary_href") ?? getSection(key)?.cta_secondary_href ?? "").trim();
   const visible = form.get("visible") === "on";
   let content: string | undefined;
+  if (key === "hero" && form.has("hero_style")) {
+    const heroStyle = String(form.get("hero_style"));
+    if (!HERO_STYLES.some((style) => style === heroStyle) || (heroStyle === "lattice" && !personalLatticeAvailable)) return NextResponse.json({ error: "Invalid hero style." }, { status: 400 });
+    let previous: Record<string, unknown> = {};
+    try { const parsed = JSON.parse(getSection(key)?.content || "{}"); if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) previous = parsed; } catch { /* Retain a valid settings object. */ }
+    content = JSON.stringify({ ...previous, heroStyle });
+  }
   if (key === "value") {
     const previous = parseValueContent(getSection(key)?.content || "{}");
     const options = getValueEvidenceOptions();

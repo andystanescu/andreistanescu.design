@@ -3,3 +3,8 @@
   flex-direction: column;
   min-height: calc(100svh - var(--nav-height));
 }
+
+.heroWrap:has(> [data-hero-style="showcase"]),
+.heroWrap:has(> [data-hero-style="two-tone"]) {
+  min-height: 0;
+}

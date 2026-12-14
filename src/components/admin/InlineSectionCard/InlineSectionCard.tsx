@@ -8,6 +8,9 @@ import { SectionCard } from "./SectionCard";
 import { SectionLivePreview } from "./SectionLivePreview";
 import { CvUpload } from "@/components/admin/CvUpload/CvUpload";
 import { getValueEvidenceOptions, parseValueContent } from "@/lib/homepageValue";
+import { readHeroStyle } from "@/lib/heroStyle";
+import { personalLatticeAvailable } from "@/platform/siteFeatures";
+import { HeroStylePicker } from "@/components/home/Hero/HeroStylePicker";
 
 type Props = {
   section: HomepageSection | AboutSection;
@@ -50,6 +53,7 @@ export function InlineSectionCard({ section, label, parent, fixed = false, reord
             </div>;
           })}</>}
           {parent === "homepage" && section.key === "hero" && <>
+            <HeroStylePicker initial={readHeroStyle((section as HomepageSection).content, personalLatticeAvailable)} latticeAvailable={personalLatticeAvailable} />
             <p className="body-small">Edit button labels in the preview and set their destinations here. Leave a destination empty to hide that button.</p>
             <label className={adminStyles.field}><span className="label-small">Primary button destination</span><input name="cta_primary_href" defaultValue={(section as HomepageSection).cta_primary_href} className={adminStyles.input} /></label>
             <label className={adminStyles.field}><span className="label-small">Secondary button destination</span><input name="cta_secondary_href" defaultValue={(section as HomepageSection).cta_secondary_href} className={adminStyles.input} /></label>

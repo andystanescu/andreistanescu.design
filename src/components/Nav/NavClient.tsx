@@ -168,12 +168,12 @@ export function NavClient({ links, logoIdentity, logoImage, logoIconImage, navig
           <div className={styles.menuFirstControls}>
             <div className={styles.menuFirstDesktopTheme}><ThemeSwitch horizontal /></div>
             <button ref={menuToggleRef} className={styles.menuFirstToggle} type="button" aria-expanded={menuOpen} aria-controls="menu-first-panel" onClick={() => setMenuOpen((open) => !open)}>{menuOpen ? "Close" : "Menu"}<span aria-hidden="true">{menuOpen ? "×" : "☰"}</span></button>
-            {!isContactPage && <div className={styles.menuFirstDesktopAction}><Button href="/contact" onClick={closeMenu} icon={<ArrowIcon size={16} />}>Let&apos;s talk</Button></div>}
+            {!isContactPage && <div className={styles.menuFirstDesktopAction}><Button variant="tertiary" href="/contact" onClick={closeMenu} icon={<ArrowIcon size={16} />}>Let&apos;s talk</Button></div>}
           </div>
         </div>
         <div id="menu-first-panel" className={`${styles.menuFirstPanel} ${menuOpen ? styles.menuFirstPanelOpen : ""}`} aria-hidden={!menuOpen} inert={!menuOpen}>
           <nav className={styles.menuFirstLinks} aria-label="Primary">{links.map((link, index) => <Link key={link.href} href={link.href} onClick={closeMenu} aria-current={isActive(link.href) ? "page" : undefined}><span>{String(index + 1).padStart(2, "0")}</span><strong>{link.label}</strong></Link>)}</nav>
-          <div className={styles.menuFirstMobileActions}>{!isContactPage && <Button href="/contact" onClick={closeMenu} icon={<ArrowIcon size={16} />}>Let&apos;s talk</Button>}<ThemeSwitch horizontal /></div>
+          <div className={styles.menuFirstMobileActions}>{!isContactPage && <Button variant="tertiary" href="/contact" onClick={closeMenu} icon={<ArrowIcon size={16} />}>Let&apos;s talk</Button>}<ThemeSwitch horizontal /></div>
         </div>
       </div>
     </header>;
@@ -185,9 +185,9 @@ export function NavClient({ links, logoIdentity, logoImage, logoIconImage, navig
         <Link className={styles.islandsBrand} href="/" aria-label="Home"><Logo variant="compact" identity={logoIdentity} imageUrl={logoImage} navMobile="responsive" /></Link>
         <div className={`${styles.islandsDock} ${readingNavHidden ? styles.islandsDockHidden : ""}`}>
           <nav className={styles.islandsLinks} aria-label="Primary">{links.map((link) => <Link key={link.href} href={link.href} aria-label={link.label} aria-current={isActive(link.href) ? "page" : undefined} className={isActive(link.href) ? styles.islandsActive : undefined}><span className={styles.islandsIcon}><NavigationIcon page={link.href} custom /></span><span className={styles.islandsLabel}>{link.label}</span></Link>)}</nav>
-          {!isContactPage && <div className={styles.islandsMobileAction}><Button href="/contact">Let&apos;s talk</Button></div>}
+          {!isContactPage && <div className={styles.islandsMobileAction}><Button variant="tertiary" href="/contact">Let&apos;s talk</Button></div>}
         </div>
-        <div className={styles.islandsActions}>{!isContactPage && <Button href="/contact" icon={<ArrowIcon size={16} />}>Let&apos;s talk</Button>}<ThemeSwitch horizontal /></div>
+        <div className={styles.islandsActions}>{!isContactPage && <Button variant="tertiary" href="/contact" icon={<ArrowIcon size={16} />}>Let&apos;s talk</Button>}<ThemeSwitch horizontal /></div>
       </div>
     </header>;
   }
@@ -197,7 +197,7 @@ export function NavClient({ links, logoIdentity, logoImage, logoIconImage, navig
       <div className={styles.mastheadBrandRow}>
         <div className={styles.mastheadTheme}><ThemeSwitch horizontal /></div>
         <Link className={styles.mastheadLogo} href="/" aria-label="Home"><Logo variant="compact" identity={logoIdentity} imageUrl={logoImage} navMobile="responsive" /></Link>
-        <div className={styles.mastheadAction}>{!isContactPage && <Button href="/contact" icon={<ArrowIcon size={16} />}>Let&apos;s talk</Button>}</div>
+        <div className={styles.mastheadAction}>{!isContactPage && <Button variant="tertiary" href="/contact" icon={<ArrowIcon size={16} />}>Let&apos;s talk</Button>}</div>
       </div>
       <nav className={styles.mastheadLinks} aria-label="Primary">{links.map((link) => <Link key={link.href} href={link.href} aria-current={isActive(link.href) ? "page" : undefined} className={isActive(link.href) ? styles.mastheadActive : undefined}>{link.label}</Link>)}</nav>
     </header>;
@@ -228,7 +228,7 @@ export function NavClient({ links, logoIdentity, logoImage, logoIconImage, navig
         ))}
       </nav>
       {!isContactPage && (
-        <Button href="/contact" onClick={closeMenu} icon={<ArrowIcon size={16} />}>
+        <Button variant="tertiary" href="/contact" onClick={closeMenu} icon={<ArrowIcon size={16} />}>
           Let&apos;s talk
         </Button>
       )}
@@ -260,7 +260,7 @@ export function NavClient({ links, logoIdentity, logoImage, logoIconImage, navig
             <div className={styles.controls}>
               {!isContactPage && (
                 <div className={styles.desktopCta}>
-                  <Button href="/contact" icon={<ArrowIcon size={16} />}>
+                  <Button variant="tertiary" href="/contact" icon={<ArrowIcon size={16} />}>
                     Let&apos;s talk
                   </Button>
                 </div>

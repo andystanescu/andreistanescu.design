@@ -11,9 +11,17 @@ import styles from "./Hero.module.css";
 import { homepageDestinationAvailable } from "@/platform/extensions/homepageDestinations";
 import { installedExtensions } from "@/platform/extensions/installed";
 import { db } from "@/lib/db";
+import { getCaseStudies } from "@/data/caseStudies";
+import { readHeroStyle } from "@/lib/heroStyle";
+import { personalLatticeAvailable } from "@/platform/siteFeatures";
+import { HeroCaseStudies } from "./HeroCaseStudies";
+import { getCategories } from "@/lib/categories";
 
 export function Hero({ preview = false }: { preview?: boolean } = {}) {
   const section = getVisibleSection("hero")!;
+  const heroStyle = readHeroStyle(section.content, personalLatticeAvailable);
+  const studies = getCaseStudies().map((study) => ({ slug: study.slug, title: study.title, description: study.description, tags: study.tags, image: study.cover_image || study.thumbnail_image }));
+  const categories = getCategories();
   const [firstSectionKey] = getSectionOrder();
   const primaryLabel = section.cta_primary_label || "See my work";
   const allowedHref = (href: string) => homepageDestinationAvailable(href, installedExtensions, db) ? href : "";
@@ -24,7 +32,7 @@ export function Hero({ preview = false }: { preview?: boolean } = {}) {
   const showSecondary = Boolean(secondaryHref || (preview && !section.cta_secondary_href.trim()));
 
   return (
-    <PageHero variant="landing" className={styles.hero} innerClassName={styles.heroInner} before={<HeroCollage />}
+    <PageHero variant="landing" heroStyle={heroStyle} className={styles.hero} innerClassName={styles.heroInner} before={<div className={styles.collage}><HeroCollage /></div>}
       copy={<div className={styles.copy}>
           <h1 className={`display-large ${styles.headline}`}>
             <AccentText text={section.headline} color="var(--accent-foundation)" />
@@ -34,7 +42,7 @@ export function Hero({ preview = false }: { preview?: boolean } = {}) {
               {section.eyebrow}
             </p>
           )}
-          <p className="body-large" style={{ color: "var(--text-secondary)" }}>
+        <p className={`body-large ${styles.description}`} style={{ color: "var(--text-secondary)" }}>
             {section.description}
           </p>
           {(showPrimary || showSecondary) && <div className={styles.actions}>
@@ -49,8 +57,9 @@ export function Hero({ preview = false }: { preview?: boolean } = {}) {
               {secondaryLabel}
             </Button>}
           </div>}
+          {categories.length > 0 && <div className={styles.capabilities} aria-label="Areas of work">{categories.map((category) => <span key={category.id}>{category.name}</span>)}</div>}
         </div>}
-      visual={<DiagramLayout
+      visual={<div className={styles.visual}>{personalLatticeAvailable && <div className={styles.latticeVisual}><DiagramLayout
           lattice={
             <LatticeFormations>
               <LatticeDiagram label="An interactive lattice of connected dots that forms a series of familiar shapes." />
@@ -84,7 +93,7 @@ export function Hero({ preview = false }: { preview?: boolean } = {}) {
               </div>
             </>
           }
-        />}
+        /></div>}<HeroCaseStudies studies={studies} /></div>}
       after={<a
         href={firstSectionKey ? `#${firstSectionKey}` : "#"}
         className={styles.scrollHint}
