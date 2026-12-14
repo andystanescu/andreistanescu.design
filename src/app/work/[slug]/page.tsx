@@ -110,7 +110,7 @@ export default async function CaseStudyDetailPage({ params, searchParams }: { pa
       {canShowCaseStudyOverview(overview, accessGranted) && <CaseStudyOverview overview={overview} target={showInProgress || accessGranted ? "case-study-story" : "protected-story-title"} followsOutcomes={metrics.length > 0} />}
       {showInProgress && <section id="case-study-story" className={`container ${styles.inProgress}`}><span className={styles.inProgressBadge}>Write-up in progress</span><h2>The results are in. The story behind them is still being written.</h2><p>This case study is being written up in full—the challenge, the shift in approach, and what was built. The outcomes above are real and already delivered; the full narrative is still being prepared.</p></section>}
       {!showInProgress && !accessGranted && <CaseStudyPasswordGate slug={study.slug} error={query.accessError ? "That password was not recognised." : undefined} />}
-      {!showInProgress && accessGranted && <div className={`container ${styles.layout}`}>
+      {!showInProgress && accessGranted && <div className={`container ${styles.layout} ${pageToc.length === 0 ? styles.layoutWithoutChapters : ""}`}>
         {(pageToc.length > 0 || relatedReadings.length > 0) && <aside className={styles.toc}><TableOfContents items={pageToc} relatedReadings={relatedReadings} /><RelatedReadingList items={relatedReadings} desktopOnly /></aside>}
         <article id="case-study-story" className={styles.articleBody}>{assessmentBlock && !assessmentSplit && assessmentBlock}{assessmentSplit ? <><RichContent html={assessmentSplit.before} />{assessmentBlock}<RichContent html={assessmentSplit.after} /></> : <RichContent html={bodyHtml} />}
       </article>
