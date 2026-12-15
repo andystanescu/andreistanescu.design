@@ -3,6 +3,8 @@ import { AdminIcon } from "@/components/admin/AdminIcon/AdminIcon";
 import { getAllApproachStepsAdmin } from "@/lib/approachSteps";
 import { ReorderableList } from "@/components/admin/ReorderableList/ReorderableList";
 import { AdminTabs } from "@/components/admin/AdminTabs/AdminTabs";
+import { EmptyState } from "@/components/EmptyState/EmptyState";
+import { Button } from "@/components/Button/Button";
 import { APPROACH_TABS } from "../adminTabs";
 import styles from "../admin.module.css";
 
@@ -27,7 +29,7 @@ export default function AdminApproachStepsPage() {
       </p>
 
       {steps.length === 0 ? (
-        <p className={`body-default ${styles.empty}`}>No steps yet.</p>
+        <EmptyState variant="inline" title="No steps yet" description="Add a step to describe your approach." action={<Button variant="link" href="/admin/approach-steps/new">New step</Button>} />
       ) : (
         <ReorderableList
           className={styles.list}

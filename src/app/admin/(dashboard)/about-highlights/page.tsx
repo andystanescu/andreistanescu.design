@@ -3,6 +3,8 @@ import { AdminIcon } from "@/components/admin/AdminIcon/AdminIcon";
 import { getAllHighlightItemsAdmin } from "@/lib/about";
 import { ReorderableList } from "@/components/admin/ReorderableList/ReorderableList";
 import { AboutAdminHeader } from "@/components/admin/AboutAdminHeader/AboutAdminHeader";
+import { EmptyState } from "@/components/EmptyState/EmptyState";
+import { Button } from "@/components/Button/Button";
 import styles from "../admin.module.css";
 
 export const dynamic = "force-dynamic";
@@ -23,7 +25,7 @@ export default function AdminAboutHighlightsPage() {
       </p>
 
       {items.length === 0 ? (
-        <p className={`body-default ${styles.empty}`}>No items yet.</p>
+        <EmptyState variant="inline" title="No highlights yet" description="Add a highlight to show it on the About page." action={<Button variant="link" href="/admin/about-highlights/new">New item</Button>} />
       ) : (
         <ReorderableList
           className={styles.list}

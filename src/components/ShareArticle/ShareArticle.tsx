@@ -3,7 +3,7 @@
 import { useState } from "react";
 import styles from "./ShareArticle.module.css";
 
-export function ShareArticle({ title, contentType = "article", contentId = "" }: { title: string; contentType?: "article" | "case_study"; contentId?: string }) {
+export function ShareArticle({ title, contentType = "article", contentId = "", previewOnly = false }: { title: string; contentType?: "article" | "case_study"; contentId?: string; previewOnly?: boolean }) {
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
 
@@ -12,6 +12,7 @@ export function ShareArticle({ title, contentType = "article", contentId = "" }:
   }
 
   async function share() {
+    if (previewOnly) { setOpen((value) => !value); return; }
     const url = getUrl();
     void fetch("/api/analytics", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ eventType: "share", contentType, contentId }) }).catch(() => undefined);
     if (navigator.share) {
@@ -22,6 +23,7 @@ export function ShareArticle({ title, contentType = "article", contentId = "" }:
   }
 
   async function copyLink() {
+    if (previewOnly) { setCopied(true); window.setTimeout(() => setCopied(false), 1800); return; }
     void fetch("/api/analytics", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ eventType: "share", contentType, contentId }) }).catch(() => undefined);
     await navigator.clipboard?.writeText(getUrl());
     setCopied(true);
@@ -32,7 +34,7 @@ export function ShareArticle({ title, contentType = "article", contentId = "" }:
   const encodedTitle = encodeURIComponent(title);
 
   return (
-    <div className={styles.share}>
+    <div className={styles.share} onClickCapture={previewOnly ? (event) => { if ((event.target as HTMLElement).closest("a")) event.preventDefault(); } : undefined}>
       <button type="button" className={styles.button} onClick={share} aria-expanded={open}>
         Share article <span aria-hidden="true">↗</span>
       </button>

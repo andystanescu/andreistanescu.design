@@ -29,7 +29,8 @@ test("service reporting metadata survives disablement and removal in both dashbo
   const metadata = readReporting(db)[0];
   let enabled = true;
   const service = { id: "services", isEnabled: () => enabled, analytics: { detailType: "service", action: { detail: "evidence_open" }, reporting: metadata } };
-  const overrides = { "next/link": ({ children, ...props }) => React.createElement("a", props, children), "@/components/admin/AdminIcon/AdminIcon": { AdminIcon: () => null }, "@/platform/extensions/reportingLabels": labels, "./ContentPerformance.module.css": {}, "./VisitorJourneys.module.css": {}, "@/lib/journeyContext": { displayJourneyCountry: () => "United Kingdom" } };
+  const emptyState = load("src/components/EmptyState/EmptyState.tsx", { "./EmptyState.module.css": {} });
+  const overrides = { "next/link": ({ children, ...props }) => React.createElement("a", props, children), "@/components/admin/AdminIcon/AdminIcon": { AdminIcon: () => null }, "@/components/EmptyState/EmptyState": emptyState, "@/platform/extensions/reportingLabels": labels, "./ContentPerformance.module.css": {}, "./VisitorJourneys.module.css": {}, "@/lib/journeyContext": { displayJourneyCountry: () => "United Kingdom" } };
   const { ContentPerformance } = load("src/components/admin/ContentPerformance/ContentPerformance.tsx", overrides);
   const { VisitorJourneys } = load("src/components/admin/VisitorJourneys/VisitorJourneys.tsx", overrides);
   const journey = { source: "Direct", country: "GB", classification: "likely_human", measurementVersion: 2, engagement: "engaged", started: "2026-01-01 00:00:00", duration: 50, activeSeconds: 50, pageCount: 1, actionCount: 1, contacted: false, pages: [{ page_key: "/services/design", title: "Design", content_type: "service", active_seconds: 50, max_depth: 80, chapter_count: 0, engagement_level: "engaged", eligible: null, attended: 0 }], actions: [{ page_key: "/services/design", detail: "evidence_open" }] };

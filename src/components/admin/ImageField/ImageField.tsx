@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useObjectUrl } from "@/components/admin/useObjectUrl";
 import styles from "./ImageField.module.css";
 
 type ImageFieldProps = {
@@ -14,6 +15,7 @@ type ImageFieldProps = {
 // existing image if no new file is chosen.
 export function ImageField({ name, currentUrl }: ImageFieldProps) {
   const [preview, setPreview] = useState(currentUrl ?? "");
+  const { create } = useObjectUrl();
 
   return (
     <div className={styles.wrapper}>
@@ -29,7 +31,7 @@ export function ImageField({ name, currentUrl }: ImageFieldProps) {
         className={styles.fileInput}
         onChange={(e) => {
           const file = e.target.files?.[0];
-          if (file) setPreview(URL.createObjectURL(file));
+          if (file) setPreview(create(file));
         }}
       />
     </div>

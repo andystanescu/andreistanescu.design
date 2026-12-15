@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { ArrowIcon } from "@/components/Icon/ArrowIcon";
+import { ContentCardAction } from "@/components/ContentCardAction/ContentCardAction";
 import { ThumbnailMotion } from "@/components/work/ThumbnailMotion/ThumbnailMotion";
+import { ContentCardMedia } from "@/components/ContentCardMedia/ContentCardMedia";
 import styles from "./ArticleCard.module.css";
 
 type ArticleCardProps = {
@@ -26,21 +27,14 @@ export function ArticleCard({ slug, title, excerpt, thumbnail, heroCode, classNa
   const isCaseStudy = variant === "caseStudy";
   return (
     <Link href={previewOnly ? "#" : `${isCaseStudy ? "/work" : "/insights"}/${slug}`} className={`${styles.card} ${isCaseStudy ? styles.caseStudy : ""}${className ? ` ${className}` : ""}`}>
-      {showThumbnail && <div
-        className={styles.thumb}
-        style={thumbnail ? { backgroundImage: `url(${thumbnail})` } : undefined}
-        aria-hidden="true"
-      >{isCaseStudy && <ThumbnailMotion code={heroCode} />}</div>}
+      {showThumbnail && <ContentCardMedia className={styles.thumb} image={thumbnail}>{isCaseStudy && <ThumbnailMotion code={heroCode} />}</ContentCardMedia>}
       <div className={styles.body}>
         {(category || meta) && <div className={styles.meta}><span>{category}</span>{meta && <span className={styles.metaSecondary}>{meta}</span>}</div>}
         <h3 className={`heading-03 ${styles.title}`}>{title}</h3>
         <p className="body-small" style={{ color: "var(--text-secondary)" }}>
           {excerpt}
         </p>
-        <span className={styles.link}>
-          {isCaseStudy ? "View case study" : "Read article"}
-          <ArrowIcon size={14} />
-        </span>
+        <ContentCardAction className={styles.link} label={isCaseStudy ? "View case study" : "Read article"} arrowSize={14} />
       </div>
     </Link>
   );

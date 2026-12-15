@@ -1,0 +1,14 @@
+.tab {
+  font-family: var(--font-family-body);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--tab-text-color, var(--text-secondary));
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.tab:hover,
+.tab:focus-visible,
+.active {
+  color: var(--text-primary);
+}

@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { ArrowIcon } from "@/components/Icon/ArrowIcon";
+import { ContentCardAction } from "@/components/ContentCardAction/ContentCardAction";
 import { ThumbnailMotion } from "@/components/work/ThumbnailMotion/ThumbnailMotion";
+import { ContentCardMedia } from "@/components/ContentCardMedia/ContentCardMedia";
 import styles from "./ProjectCard.module.css";
 
 type ProjectCardProps = {
@@ -28,9 +29,9 @@ export function ProjectCard({ slug, title, description, thumbnail, heroCode, cat
       <p className={`label-eyebrow ${styles.kicker}`}>{category || "Case study"} / {String(index).padStart(2, "0")}</p>
       <Heading className={`${featured ? "heading-01" : "heading-03"} ${styles.title}`}>{title}</Heading>
       <p className={`body-small ${styles.description}`} data-project-description>{description}</p>
-      <div className={`${styles.media} ${mediaTreatment === "feature" ? styles.featureMedia : styles.standardMedia}`} style={thumbnail ? { backgroundImage: `url(${thumbnail})` } : undefined} aria-hidden="true"><ThumbnailMotion code={heroCode} /></div>
+      <ContentCardMedia className={`${styles.media} ${mediaTreatment === "feature" ? styles.featureMedia : styles.standardMedia}`} image={thumbnail}><ThumbnailMotion code={heroCode} /></ContentCardMedia>
       {(year || statuses.length > 0) && <div className={styles.metadata}>{year && <span>{year}</span>}{statuses.map((status) => <span key={status}>{status}</span>)}</div>}
-      <span className={styles.action}>View case study <ArrowIcon size={16} /></span>
+      <ContentCardAction className={styles.action} label="View case study" arrowSize={16} />
     </Link>
   );
 }

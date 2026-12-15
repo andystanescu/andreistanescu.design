@@ -1,12 +1,14 @@
 "use client";
 
-import { useState, type KeyboardEvent, type ReactNode } from "react";
+import { useId, useState, type KeyboardEvent, type ReactNode } from "react";
 import styles from "./AdminContentTabs.module.css";
+import shared from "../AdminTabs/TabStyles.module.css";
 
 export type AdminContentTab = { id: string; label: string; content: ReactNode };
 
 export function AdminContentTabs({ tabs, initialTab, header }: { tabs: AdminContentTab[]; initialTab?: string; header?: ReactNode }) {
-  const [active, setActive] = useState(initialTab || tabs[0]?.id || "");
+  const idPrefix = useId();
+  const [active, setActive] = useState(() => tabs.some((tab) => tab.id === initialTab) ? initialTab! : tabs[0]?.id || "");
   function handleTabKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
     let nextIndex: number;
     if (event.key === "ArrowRight") nextIndex = (index + 1) % tabs.length;
@@ -27,14 +29,14 @@ export function AdminContentTabs({ tabs, initialTab, header }: { tabs: AdminCont
       <div className={header ? styles.stickyHeader : styles.tabsContainer}>
       {header}
       <div className={`${styles.tabs} ${header ? styles.headerTabs : ""}`} role="tablist" aria-label="Content editor sections">
-        {tabs.map((tab) => (
-          <button key={tab.id} type="button" role="tab" tabIndex={active === tab.id ? 0 : -1} aria-selected={active === tab.id} aria-controls={`admin-panel-${tab.id}`} className={active === tab.id ? styles.active : styles.tab} onKeyDown={(event) => handleTabKeyDown(event, tabs.indexOf(tab))} onClick={() => setActive(tab.id)}>
+        {tabs.map((tab, index) => (
+          <button key={tab.id} id={`${idPrefix}-tab-${tab.id}`} type="button" role="tab" tabIndex={active === tab.id ? 0 : -1} aria-selected={active === tab.id} aria-controls={`${idPrefix}-panel-${tab.id}`} className={`${shared.tab} ${active === tab.id ? `${shared.active} ${styles.active}` : styles.tab}`} onKeyDown={(event) => handleTabKeyDown(event, index)} onClick={() => setActive(tab.id)}>
             {tab.label}
           </button>
         ))}
       </div>
       </div>
-      {tabs.map((tab) => <section key={tab.id} id={`admin-panel-${tab.id}`} role="tabpanel" hidden={active !== tab.id} aria-label={tab.label}>{tab.content}</section>)}
+      {tabs.map((tab) => <section key={tab.id} id={`${idPrefix}-panel-${tab.id}`} role="tabpanel" hidden={active !== tab.id} aria-labelledby={`${idPrefix}-tab-${tab.id}`}>{tab.content}</section>)}
     </div>
   );
 }

@@ -1,12 +1,13 @@
 "use client";
 
-import { Fragment, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ChangeEvent, type CSSProperties, type ReactNode } from "react";
+import { Fragment, useMemo, useRef, useState, useSyncExternalStore, type ChangeEvent, type CSSProperties, type ReactNode } from "react";
 import { AdminContentTabs } from "@/components/admin/AdminContentTabs/AdminContentTabs";
 import { StatusBanner } from "@/components/admin/StatusBanner/StatusBanner";
 import { DEFAULT_PALETTE_ANCHORS, EDITABLE_THEME_GROUPS, generateThemePalette, isHexColor, locateThemeContrastIssues, resolveTheme, THEME_TONES, type PaletteAnchors, type ThemeOverrides, type ThemeTone } from "@/lib/themePalette";
 import adminStyles from "@/app/admin/(dashboard)/admin.module.css";
 import styles from "./SiteIdentityEditor.module.css";
 import { LogoColorEditor } from "./LogoColorEditor";
+import { useObjectUrl } from "@/components/admin/useObjectUrl";
 
 type ThemeColors = {
   theme_primary_500: string;
@@ -83,8 +84,8 @@ export function SiteIdentityEditor({
   const [iconPreview, setIconPreview] = useState(logoIconImage);
   const [logoIsSvg, setLogoIsSvg] = useState(/\.svg(?:\?|$)/i.test(logoImage));
   const [iconIsSvg, setIconIsSvg] = useState(/\.svg(?:\?|$)/i.test(logoIconImage));
-  const [logoObjectUrl, setLogoObjectUrl] = useState("");
-  const [iconObjectUrl, setIconObjectUrl] = useState("");
+  const logoUrl = useObjectUrl();
+  const iconUrl = useObjectUrl();
   const colorsValid = ROLES.every(({ key }) => isHexColor(colors[key]));
   const overridesValid = Object.values(overrides).every((mode) => Object.values(mode).every(isHexColor));
   const resolution = useMemo(() => colorsValid && overridesValid ? resolveTheme(resolveAnchors(colors), overrides) : null, [colors, colorsValid, overrides, overridesValid]);
@@ -100,21 +101,13 @@ export function SiteIdentityEditor({
     });
   }
 
-  useEffect(() => () => {
-    if (logoObjectUrl) URL.revokeObjectURL(logoObjectUrl);
-    if (iconObjectUrl) URL.revokeObjectURL(iconObjectUrl);
-  }, [logoObjectUrl, iconObjectUrl]);
-
   function handleLogoChange(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     setLogoIsSvg(file ? file.type === "image/svg+xml" : /\.svg(?:\?|$)/i.test(logoImage));
-    if (logoObjectUrl) URL.revokeObjectURL(logoObjectUrl);
     if (file) {
-      const nextUrl = URL.createObjectURL(file);
-      setLogoObjectUrl(nextUrl);
-      setLogoPreview(nextUrl);
+      setLogoPreview(logoUrl.create(file));
     } else {
-      setLogoObjectUrl("");
+      logoUrl.clear();
       setLogoPreview(logoImage);
     }
   }
@@ -122,13 +115,10 @@ export function SiteIdentityEditor({
   function handleIconChange(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     setIconIsSvg(file ? file.type === "image/svg+xml" : /\.svg(?:\?|$)/i.test(logoIconImage));
-    if (iconObjectUrl) URL.revokeObjectURL(iconObjectUrl);
     if (file) {
-      const nextUrl = URL.createObjectURL(file);
-      setIconObjectUrl(nextUrl);
-      setIconPreview(nextUrl);
+      setIconPreview(iconUrl.create(file));
     } else {
-      setIconObjectUrl("");
+      iconUrl.clear();
       setIconPreview(logoIconImage);
     }
   }

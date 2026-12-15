@@ -5,6 +5,8 @@ import type { Insight } from "@/modules/insights/insights";
 import { ReorderableList } from "@/components/admin/ReorderableList/ReorderableList";
 import { AdminTabs } from "@/components/admin/AdminTabs/AdminTabs";
 import { ContentStatusFilter } from "@/components/admin/ContentStatusFilter/ContentStatusFilter";
+import { EmptyState } from "@/components/EmptyState/EmptyState";
+import { Button } from "@/components/Button/Button";
 import { INSIGHTS_TABS } from "@/app/admin/(dashboard)/adminTabs";
 import styles from "@/app/admin/(dashboard)/admin.module.css";
 import { ukDateTimeValue } from "@/lib/dateUtils";
@@ -32,10 +34,7 @@ export default async function AdminInsightsPage({ searchParams }: { searchParams
       </div>
 
       {insights.length === 0 ? (
-        <p className={`body-default ${styles.empty}`}>
-          {status === "draft" ? "No article drafts." : <>No published articles yet. The homepage&apos;s &ldquo;Latest Insights&rdquo;
-          section and /insights stay empty until you publish one.</>}
-        </p>
+        <EmptyState variant="inline" headingLevel="h2" title={status === "draft" ? "No article drafts" : "No published articles yet"} description={status === "draft" ? "New drafts will appear here." : "Latest Insights and the article listing stay empty until you publish one."} action={<Button variant="link" href="/admin/insights/new">New article</Button>} />
       ) : (
         <ReorderableList
           key={status}

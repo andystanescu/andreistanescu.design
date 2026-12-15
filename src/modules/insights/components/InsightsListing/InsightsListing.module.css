@@ -11,3 +11,4 @@
   .featuredSection, .coverSection, .listSection, .gridSection { padding-block:var(--space-600); }
   .coverGrid { grid-template-columns:1fr; }
 }
+.resultsHeading{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

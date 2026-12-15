@@ -50,7 +50,7 @@ export default function InsightsPage() {
       <Nav />
       <main className={styles.main}>
         {insights.length === 0 ? (
-          <><PageHero variant="index" subtitleBelowTitle eyebrow={page.eyebrow} title={page.title} standfirst={<RichContent html={page.body} />} /><div className={`container ${styles.empty}`}><EmptyState subtitleBelowTitle eyebrow="Articles" title="No articles published yet" description="New writing will appear here as soon as it is published." /></div></>
+          <><PageHero variant="index" subtitleBelowTitle eyebrow={page.eyebrow} title={page.title} standfirst={<RichContent html={page.body} />} /><div className={`container ${styles.empty}`}><EmptyState title="No articles published yet" description="New writing will appear here as soon as it is published." /></div></>
         ) : (
           <InsightsListing insights={plainInsights} eyebrow={page.eyebrow} title={page.title} standfirst={<RichContent html={page.body} />} authorName={settings.author_name} authorImage={settings.about_hero_image} />
         )}

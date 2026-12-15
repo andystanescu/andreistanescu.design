@@ -6,7 +6,7 @@ import type { CvPurpose } from "@/lib/cvHighlights";
 import adminStyles from "@/app/admin/(dashboard)/admin.module.css";
 import styles from "@/components/admin/CaseStudyEditor/CaseStudyEditor.module.css";
 
-export function CvPurposeManager({ initialPurposes }: { initialPurposes: CvPurpose[] }) {
+export function CvPurposeManager({ initialPurposes, previewOnly = false }: { initialPurposes: CvPurpose[]; previewOnly?: boolean }) {
   const [purposes, setPurposes] = useState(initialPurposes);
   const [newPurpose, setNewPurpose] = useState("");
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -14,6 +14,7 @@ export function CvPurposeManager({ initialPurposes }: { initialPurposes: CvPurpo
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
   const savePurposes = async (next: CvPurpose[]) => {
+    if (previewOnly) { setPurposes(next); setNewPurpose(""); setEditingId(null); return; }
     setSaving(true); setMessage("");
     try {
       const response = await fetch("/api/admin/cv-purposes", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(next) });

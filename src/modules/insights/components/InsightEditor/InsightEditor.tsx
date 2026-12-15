@@ -8,8 +8,8 @@ import { ImageField } from "@/components/admin/ImageField/ImageField";
 import { MetadataFields } from "@/components/admin/MetadataFields/MetadataFields";
 import type { Insight } from "@/modules/insights/insights";
 import styles from "@/app/admin/(dashboard)/admin.module.css";
-import tagStyles from "@/components/admin/CaseStudyEditor/CaseStudyEditor.module.css";
-import editorStyles from "@/components/admin/CaseStudyEditor/CaseStudyEditor.module.css";
+import editorStyles from "@/components/admin/ContentEditorShell/ContentEditorShell.module.css";
+import { ContentEditorHeader, ContentEditorLayout, ContentEditorMain, ContentEditorSidebar } from "@/components/admin/ContentEditorShell/ContentEditorShell";
 import { dateInputValue, todayInputValue, ukDateTimeValue } from "@/lib/dateUtils";
 import Link from "next/link";
 import type { RelatedReadingOption } from "@/lib/relatedReadings";
@@ -22,15 +22,11 @@ export function InsightEditor({ action, categories, settingsAuthor, relatedReadi
   const value = (key: keyof Insight) => insight?.[key] ?? "";
   const scheduled = Boolean(insight?.published && insight.scheduled_at && insight.scheduled_at > ukDateTimeValue());
   return <form data-editor-page className={`${styles.form} ${editorStyles.editorForm}`} action={action} method="POST" encType="multipart/form-data">
-    <header className={editorStyles.editorHeader}>
-      <div className={editorStyles.editorHeading}><p className={editorStyles.editorEyebrow}>ADMIN · INSIGHT</p><h1>{editing ? String(value("title")) : "New article"}</h1></div>
-      <div className={editorStyles.editorActions}>{editing && <Link href={`/insights/${encodeURIComponent(String(value("slug")))}?preview=1`} target="_blank" className={styles.secondaryButton} title="Preview the latest saved version">Preview</Link>}<Link href="/admin/insights" className={styles.tertiaryButton}>Cancel</Link><button type="submit" className={editorStyles.headerSubmit}>{editing ? "Save changes" : "Create article"}</button></div>
-      <div className={editorStyles.tabs} role="tablist" aria-label="Insight details">
+    <ContentEditorHeader eyebrow="ADMIN · INSIGHT" title={editing ? String(value("title")) : "New article"} actions={<>{editing && <Link href={`/insights/${encodeURIComponent(String(value("slug")))}?preview=1`} target="_blank" className={styles.secondaryButton} title="Preview the latest saved version">Preview</Link>}<Link href="/admin/insights" className={styles.tertiaryButton}>Cancel</Link><button type="submit" className={editorStyles.headerSubmit}>{editing ? "Save changes" : "Create article"}</button></>} tabs={<div className={editorStyles.tabs} role="tablist" aria-label="Insight details">
         {(["details", "body", "metadata"] as const).map((value) => <button key={value} type="button" role="tab" aria-selected={tab === value} aria-controls={`insight-panel-${value}`} className={tab === value ? editorStyles.tabActive : editorStyles.tab} onClick={() => setTab(value)}>{value === "metadata" ? "Metadata and SEO" : value === "body" ? "Body" : "Details"}</button>)}
-      </div>
-    </header>
-    <div className={editorStyles.editorLayout}>
-    <div className={editorStyles.editorMain}>
+      </div>} />
+    <ContentEditorLayout>
+    <ContentEditorMain>
     <section id="insight-panel-details" role="tabpanel" aria-label="Details" hidden={tab !== "details"} className={editorStyles.panel}>
         <Field label="Slug (used in the URL: /insights/…)" name="slug" value={value("slug")} required />
         <Field label="Title" name="title" value={value("title")} required />
@@ -47,8 +43,8 @@ export function InsightEditor({ action, categories, settingsAuthor, relatedReadi
     <section id="insight-panel-metadata" role="tabpanel" aria-label="Metadata and SEO" hidden={tab !== "metadata"} className={editorStyles.panel}>
       <div className={styles.helper}><span className="body-default">Search appearance</span><p className="body-small">Set the title, description, canonical URL, and social image used for this article.</p></div><MetadataFields values={insight} />
     </section>
-    </div>
-    <aside className={editorStyles.sidePanels} aria-label="Insight summary">
+    </ContentEditorMain>
+    <ContentEditorSidebar label="Insight summary">
       <div className={editorStyles.sidePanel}>
         <h2 className="heading-03">Visibility</h2>
         <p><span>Status</span><strong>{scheduled ? "Scheduled" : insight?.published ? "Published" : "Draft"}</strong></p>
@@ -66,8 +62,8 @@ export function InsightEditor({ action, categories, settingsAuthor, relatedReadi
           <div className={editorStyles.authorAvatar}><img src={authorAvatarUrl || "/assets/logo-icon-nav.svg"} alt="" aria-hidden="true" /><span>{settingsAuthor || "Not set"}</span></div>
         <small>Applied automatically from Settings when this article is saved.</small>
       </div>
-    </aside>
-    </div>
+    </ContentEditorSidebar>
+    </ContentEditorLayout>
   </form>;
 }
 
@@ -94,14 +90,14 @@ function TagEditor({ initialValue, existingTags }: { initialValue: string; exist
   return <div className={styles.field}>
     <span className="label-small">Tags</span>
     <input type="hidden" name="tags" value={tags.join(", ")} />
-    <div className={tagStyles.tagComposer}>
+    <div className={editorStyles.tagComposer}>
       <input aria-label="Add tags" value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); addTags(); } }} placeholder="Add one tag or paste several separated by commas" className={styles.input} />
-      <button type="button" className={tagStyles.addTagButton} onClick={addTags}>Add tags</button>
+      <button type="button" className={editorStyles.addTagButton} onClick={addTags}>Add tags</button>
     </div>
     <TagSuggestions draft={draft} existingTags={existingTags} selectedTags={tags} onSelect={(tag) => { setTags((current) => [...current, tag]); setDraft(""); }} />
-    <div className={tagStyles.tagList} aria-label="Added tags">
-      {tags.map((tag) => <span className={tagStyles.tag} key={tag}>{tag}<button type="button" aria-label={`Remove ${tag}`} onClick={() => removeTag(tag)}><AdminIcon name="action-close" /></button></span>)}
+    <div className={editorStyles.tagList} aria-label="Added tags">
+      {tags.map((tag) => <span className={editorStyles.tag} key={tag}>{tag}<button type="button" aria-label={`Remove ${tag}`} onClick={() => removeTag(tag)}><AdminIcon name="action-close" /></button></span>)}
     </div>
-    <small className={tagStyles.tagHint}>Only tags shown here are published. Separate multiple tags with commas.</small>
+    <small className={editorStyles.tagHint}>Only tags shown here are published. Separate multiple tags with commas.</small>
   </div>;
 }

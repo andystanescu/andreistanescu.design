@@ -1,5 +1,6 @@
 import Link from "next/link";
 import styles from "./AdminTabs.module.css";
+import shared from "./TabStyles.module.css";
 
 type Tab = {
   label: string;
@@ -19,18 +20,17 @@ type AdminTabsProps = {
 // between them; it doesn't change routing, just how it's presented.
 export function AdminTabs({ tabs, active, embedded = false }: AdminTabsProps) {
   return (
-    <div className={`${styles.tabs} ${embedded ? styles.embedded : ""}`} role="tablist">
+    <nav className={`${styles.tabs} ${embedded ? styles.embedded : ""}`} aria-label="Admin pages">
       {tabs.map((tab) => (
         <Link
           key={tab.href}
           href={tab.href}
-          role="tab"
-          aria-selected={tab.href === active}
-          className={`${styles.tab} ${tab.href === active ? styles.tabActive : ""}`}
+          aria-current={tab.href === active ? "page" : undefined}
+          className={`${shared.tab} ${styles.tab} ${tab.href === active ? `${shared.active} ${styles.tabActive}` : ""}`}
         >
           {tab.label}
         </Link>
       ))}
-    </div>
+    </nav>
   );
 }

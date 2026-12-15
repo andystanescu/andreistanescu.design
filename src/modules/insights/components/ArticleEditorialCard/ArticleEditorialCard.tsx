@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowIcon } from "@/components/Icon/ArrowIcon";
+import { ContentCardAction } from "@/components/ContentCardAction/ContentCardAction";
 import styles from "./ArticleEditorialCard.module.css";
 
 export type ArticleEditorialCardProps = {
@@ -19,7 +20,7 @@ export type ArticleEditorialCardProps = {
 export function ArticleEditorialCard({ slug, title, excerpt, topic, date, author, authorImage, minutes, image, variant, className = "" }: ArticleEditorialCardProps) {
   const readTime = `${minutes} min read`;
   const kicker = <div className={styles.kicker}><span>{variant === "hero" ? "Latest · " : ""}{topic || "Insights"}</span>{date && <time>{date}</time>}</div>;
-  const action = <span className={styles.action}>Read article <ArrowIcon size={variant === "hero" ? 20 : 16} /><span className={styles.readTime}>· {readTime}</span></span>;
+  const action = <ContentCardAction className={styles.action} label="Read article" arrowSize={variant === "hero" ? 20 : 16}><span className={styles.readTime}>· {readTime}</span></ContentCardAction>;
   const media = <div className={styles.media} style={image ? { backgroundImage: `url(${JSON.stringify(image)})` } : undefined} aria-hidden="true" />;
   return <Link href={`/insights/${slug}`} className={`${styles.card} ${styles[variant]} ${className}`} data-scroll-group>
     {variant === "hero" ? <>

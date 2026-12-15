@@ -32,7 +32,7 @@ export default function WorkPage() {
       <Nav />
       <main className={styles.main}>
         {!featured ? (
-          <><PageHero variant="index" subtitleBelowTitle eyebrow={page.eyebrow} title={page.title} standfirst={<RichContent html={page.body} />} /><div className="container"><EmptyState subtitleBelowTitle eyebrow="Selected work" title="Case studies are on their way" description="Published projects will appear here when they are ready to share." /></div></>
+          <><PageHero variant="index" subtitleBelowTitle eyebrow={page.eyebrow} title={page.title} standfirst={<RichContent html={page.body} />} /><div className="container"><EmptyState title="Case studies are on their way" description="Published projects will appear here when they are ready to share." /></div></>
         ) : (
           <WorkListing eyebrow={page.eyebrow} title={page.title} standfirst={<RichContent html={page.body} />} categories={getCategories().map(({ id, name }) => ({ id, name }))} studies={CASE_STUDIES.map((study) => ({
             slug: study.slug, title: study.title, description: study.description,

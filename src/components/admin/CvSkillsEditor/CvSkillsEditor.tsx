@@ -5,13 +5,14 @@ import Link from "next/link";
 import { AdminIcon } from "@/components/admin/AdminIcon/AdminIcon";
 import { TagSuggestions } from "@/components/admin/TagSuggestions/TagSuggestions";
 import { StatusBanner } from "@/components/admin/StatusBanner/StatusBanner";
+import { EmptyState } from "@/components/EmptyState/EmptyState";
 import type { CvPurpose } from "@/lib/cvHighlights";
 import type { CvSkillCategory } from "@/lib/cvSkills";
 import adminStyles from "@/app/admin/(dashboard)/admin.module.css";
-import tagStyles from "@/components/admin/CaseStudyEditor/CaseStudyEditor.module.css";
+import tagStyles from "@/components/admin/ContentEditorShell/ContentEditorShell.module.css";
 import styles from "./CvSkillsEditor.module.css";
 
-export function CvSkillsEditor({ initialCategories, purposes }: { initialCategories: CvSkillCategory[]; purposes: CvPurpose[] }) {
+export function CvSkillsEditor({ initialCategories, purposes, previewOnly = false }: { initialCategories: CvSkillCategory[]; purposes: CvPurpose[]; previewOnly?: boolean }) {
   const [categories, setCategories] = useState(initialCategories);
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [openSkill, setOpenSkill] = useState<string | null>(null);
@@ -31,6 +32,7 @@ export function CvSkillsEditor({ initialCategories, purposes }: { initialCategor
   };
   const save = async () => {
     if (Object.values(drafts).some((value) => value.trim())) { setError("Add the skills in the input fields before saving."); setStatus("error"); return; }
+    if (previewOnly) { setError(""); setStatus("saved"); return; }
     setStatus("saving"); setError("");
     try {
       const response = await fetch("/api/admin/about/skills", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(categories) });
@@ -42,7 +44,7 @@ export function CvSkillsEditor({ initialCategories, purposes }: { initialCategor
   return <div className={styles.editor}>
     <div className={styles.intro}><h2 className="heading-03">Skills</h2><p className="body-small">Group your skills into categories for the CV. This section is visible only in the admin panel.</p><p className="body-small">Select a skill to assign CV purposes. Relevant skills can then be brought forward for the selected purpose. <Link href="/admin/about/cv">Manage CV purposes</Link>.</p></div>
     {error ? <StatusBanner key={error} tone="error" title="Skills could not be saved" focus>{error}</StatusBanner> : status === "saved" ? <StatusBanner tone="success" focus>Skills saved for the CV editor.</StatusBanner> : null}
-    {categories.length === 0 && <p className="body-small">No skill categories yet.</p>}
+    {categories.length === 0 && <EmptyState variant="inline" headingLevel="h3" title="No skill categories yet" description="Add a category to start grouping your skills." />}
     {categories.map((category, index) => <section className={styles.category} key={category.id} aria-label={`Skill category ${index + 1}`}>
       <div className={styles.categoryHeader}><label className={styles.categoryName}><span>Category name</span><input className={adminStyles.input} value={category.name} maxLength={100} placeholder="e.g. Design systems" onChange={(event) => update(categories.map((item) => item.id === category.id ? { ...item, name: event.target.value } : item))} /></label><button type="button" className={adminStyles.tertiaryButton} onClick={() => update(categories.filter((item) => item.id !== category.id))}>Remove category</button></div>
       <div className={tagStyles.tagComposer}><input className={adminStyles.input} aria-label={`Add skills to ${category.name || `category ${index + 1}`}`} placeholder="Add one skill or paste several separated by commas" value={drafts[category.id] || ""} onChange={(event) => setDrafts((current) => ({ ...current, [category.id]: event.target.value }))} onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); addSkills(category.id); } }} /><button type="button" className={tagStyles.addTagButton} onClick={() => addSkills(category.id)}>Add skills</button></div>

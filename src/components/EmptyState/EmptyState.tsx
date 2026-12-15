@@ -1,12 +1,29 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import styles from "./EmptyState.module.css";
 
-export function EmptyState({ eyebrow = "Nothing to show", title, description, action, subtitleBelowTitle = false }: { eyebrow?: string; title: string; description?: string; action?: ReactNode; subtitleBelowTitle?: boolean }) {
-  return <section className={styles.empty} role="status">
-    {!subtitleBelowTitle && <span className={styles.eyebrow}>{eyebrow}</span>}
-    <h2 className={styles.title}>{title}</h2>
-    {subtitleBelowTitle && <span className={styles.subtitle}>{eyebrow}</span>}
-    {description && <p>{description}</p>}
-    {action && <div className={styles.action}>{action}</div>}
+type EmptyStateReason = "no-results" | "nothing-yet" | "error";
+type EmptyStateProps = {
+  title: string;
+  description?: string;
+  reason?: EmptyStateReason;
+  variant?: "section" | "inline";
+  context?: string;
+  action?: ReactNode;
+  secondaryAction?: ReactNode;
+  headingLevel?: "h2" | "h3" | "h4";
+  announce?: boolean;
+  showIcon?: boolean;
+  className?: string;
+};
+
+/** Replaces an empty collection or filtered result in place. */
+export function EmptyState({ title, description, reason = "nothing-yet", variant = "section", context, action, secondaryAction, headingLevel: Heading = "h2", announce = false, showIcon = true, className = "" }: EmptyStateProps) {
+  const iconName = reason === "no-results" ? "search" : reason === "error" ? "warning" : "layers";
+  const icon = `/assets/lattice/empty-${variant === "inline" ? "inline-" : ""}${iconName}.svg`;
+  return <section className={`${styles.empty} ${styles[variant]} ${className}`.trim()} role={announce ? "status" : undefined}>
+    {showIcon && <span className={styles.iconBox} aria-hidden="true"><span className={styles.icon} style={{ "--empty-icon": `url("${icon}")` } as CSSProperties} /></span>}
+    <div className={styles.text}><Heading className={styles.title}>{title}</Heading>{description && <p className={styles.description}>{description}</p>}</div>
+    {variant === "section" && reason === "no-results" && context && <p className={styles.context}>{context}</p>}
+    {(action || (variant === "section" && secondaryAction)) && <div className={styles.actions}>{action}{variant === "section" && secondaryAction}</div>}
   </section>;
 }

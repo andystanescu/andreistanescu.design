@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ContentCardMedia } from "@/components/ContentCardMedia/ContentCardMedia";
 import styles from "./ArticlePreview.module.css";
 
 type ArticlePreviewProps = {
@@ -18,7 +19,7 @@ export function ArticlePreview({ slug, category = "Insights", title, excerpt, mi
   const Heading = headingLevel;
   return (
     <Link href={`/insights/${slug}`} className={`${styles.preview} ${featured ? styles.featured : styles.standard} ${presentation === "editorial" ? styles.editorial : ""} ${className}`} data-scroll-group>
-      {featured && <div className={styles.media} style={thumbnail ? { backgroundImage: `url(${thumbnail})` } : undefined} aria-hidden="true" />}
+      {featured && <ContentCardMedia className={styles.media} image={thumbnail} />}
       <div className={styles.copy}>
         <p className={`label-eyebrow ${styles.category}`}>{category || "Insights"}</p>
         <Heading className={`${featured ? "heading-01" : "heading-03"} ${styles.title}`}>{title}</Heading>

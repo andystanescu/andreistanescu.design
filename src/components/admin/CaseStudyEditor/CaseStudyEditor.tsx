@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { TagSuggestions } from "@/components/admin/TagSuggestions/TagSuggestions";
 import { AdminIcon } from "@/components/admin/AdminIcon/AdminIcon";
+import { EmptyState } from "@/components/EmptyState/EmptyState";
 import type { ReactNode } from "react";
 import { ImageField } from "@/components/admin/ImageField/ImageField";
 import { RichTextEditor } from "@/components/admin/RichTextEditor/RichTextEditor";
@@ -10,6 +11,8 @@ import type { CaseStudy, CaseStudyMetric } from "@/data/caseStudies";
 import type { CaseStudyAssessment, AssessmentActivityCategory, AssessmentActivity } from "@/data/caseStudyAssessment";
 import { assessmentCriteriaList, getAssessmentActivityCategories, getPrimaryComplexityDrivers } from "@/data/caseStudyAssessment";
 import styles from "./CaseStudyEditor.module.css";
+import editorStyles from "@/components/admin/ContentEditorShell/ContentEditorShell.module.css";
+import { ContentEditorHeader, ContentEditorLayout, ContentEditorMain, ContentEditorSidebar } from "@/components/admin/ContentEditorShell/ContentEditorShell";
 import { FilterPill } from "@/components/FilterPill/FilterPill";
 import adminStyles from "@/app/admin/(dashboard)/admin.module.css";
 import { dateInputValue } from "@/lib/dateUtils";
@@ -135,25 +138,21 @@ export function CaseStudyEditor({ study, metrics, assessment, categories, select
     }
   };
   return (
-    <form ref={formRef} data-editor-page className={`${adminStyles.form} ${styles.editorForm}`} action={action ?? `/api/admin/case-studies/${study.id}`} method="POST" encType="multipart/form-data" onInput={markUnsaved} onChange={markUnsaved}>
+    <form ref={formRef} data-editor-page className={`${adminStyles.form} ${editorStyles.editorForm}`} action={action ?? `/api/admin/case-studies/${study.id}`} method="POST" encType="multipart/form-data" onInput={markUnsaved} onChange={markUnsaved}>
       <input type="hidden" name="hero_code" value={heroCode} />
       <input type="hidden" name="cv_highlights" value={JSON.stringify(cvHighlights)} />
       <input type="hidden" name="assessment_placement" value={assessment.placement} />
-      <header className={styles.editorHeader}>
-          <div className={styles.editorHeading}><p className={styles.editorEyebrow}>ADMIN · CASE STUDY</p><h1>{editing ? study.title : "New case study"}</h1></div>
-          <div className={styles.editorActions}>{saveState !== "idle" && <span className={styles.saveStatus}>{saveState === "saving" ? "Saving…" : saveState === "error" ? "Save failed" : "Saved"}</span>}{editing && <><button type="button" className={adminStyles.secondaryButton} onClick={() => void saveDraft()}>Save</button><Link href={`/work/${encodeURIComponent(study.slug)}?preview=1`} target="_blank" className={adminStyles.secondaryButton}>Preview</Link></>}<Link href="/admin/case-studies" className={adminStyles.tertiaryButton}>Cancel</Link><button type="submit" name="intent" value={editing ? "publish" : "draft"} className={adminStyles.submit}>{editing ? "Publish" : "Create case study"}</button></div>
-        <div className={styles.tabs} role="tablist" aria-label="Case study details">
+      <ContentEditorHeader eyebrow="ADMIN · CASE STUDY" title={editing ? study.title : "New case study"} actions={<>{saveState !== "idle" && <span className={styles.saveStatus}>{saveState === "saving" ? "Saving…" : saveState === "error" ? "Save failed" : "Saved"}</span>}{editing && <><button type="button" className={adminStyles.secondaryButton} onClick={() => void saveDraft()}>Save</button><Link href={`/work/${encodeURIComponent(study.slug)}?preview=1`} target="_blank" className={adminStyles.secondaryButton}>Preview</Link></>}<Link href="/admin/case-studies" className={adminStyles.tertiaryButton}>Cancel</Link><button type="submit" name="intent" value={editing ? "publish" : "draft"} className={adminStyles.submit}>{editing ? "Publish" : "Create case study"}</button></>} tabs={<div className={editorStyles.tabs} role="tablist" aria-label="Case study details">
         {(["details", "outcomes", "overview", "highlights", "assessment", "content", "metadata", "visibility"] as const).map((value) => (
-          <button key={value} id={`case-study-tab-${value}`} type="button" role="tab" aria-selected={tab === value} aria-controls={`case-study-panel-${value}`} tabIndex={tab === value ? 0 : -1} className={tab === value ? styles.tabActive : styles.tab} onClick={() => setTab(value)}>
+          <button key={value} id={`case-study-tab-${value}`} type="button" role="tab" aria-selected={tab === value} aria-controls={`case-study-panel-${value}`} tabIndex={tab === value ? 0 : -1} className={tab === value ? editorStyles.tabActive : editorStyles.tab} onClick={() => setTab(value)}>
             {value === "details" ? "Details" : value === "outcomes" ? "Outcomes" : value === "overview" ? "Overview" : value === "highlights" ? "CV highlights" : value === "assessment" ? "Assessment" : value === "metadata" ? "Metadata and SEO" : value === "visibility" ? "Visibility" : "Content"}
           </button>
         ))}
-        </div>
-      </header>
+        </div>} />
 
-      <div className={styles.editorLayout}>
-      <div className={styles.editorMain}>
-      <section id="case-study-panel-details" role="tabpanel" aria-labelledby="case-study-tab-details" hidden={tab !== "details"} className={styles.panel} aria-label="Case study details">
+      <ContentEditorLayout>
+      <ContentEditorMain>
+      <section id="case-study-panel-details" role="tabpanel" aria-labelledby="case-study-tab-details" hidden={tab !== "details"} className={editorStyles.panel} aria-label="Case study details">
         <CategoryCards categories={categories} selectedIds={selectedCategoryIds} />
         <Field label="Company"><select name="company_name" defaultValue={study.company_name} className={`${adminStyles.input} ${styles.companySelect}`}><option value="">Select a company</option>{study.company_name && !companies.includes(study.company_name) && <option value={study.company_name}>{study.company_name} (no longer in Experience)</option>}{companies.map((company) => <option key={company} value={company}>{company}</option>)}</select><small className="body-small">Companies come from Experience. This selection connects highlights to a company in the CV and is not displayed on the case study.</small></Field>
         <Field label="Slug (used in the URL: /work/…)" ><input name="slug" defaultValue={study.slug} required className={adminStyles.input} /></Field>
@@ -169,13 +168,13 @@ export function CaseStudyEditor({ study, metrics, assessment, categories, select
         <TagEditor initialValue={study.tags} existingTags={existingTags} onCommit={markUnsaved} />
       </section>
 
-      <section id="case-study-panel-outcomes" role="tabpanel" aria-labelledby="case-study-tab-outcomes" hidden={tab !== "outcomes"} className={styles.panel} aria-label="Case study outcomes">
+      <section id="case-study-panel-outcomes" role="tabpanel" aria-labelledby="case-study-tab-outcomes" hidden={tab !== "outcomes"} className={editorStyles.panel} aria-label="Case study outcomes">
         <Field label="Outcomes eyebrow"><input name="outcome_eyebrow" defaultValue={study.outcome_eyebrow || "OUTCOMES"} className={adminStyles.input} /></Field>
         <Field label="Outcomes title"><input name="outcome_title" defaultValue={study.outcome_title} className={adminStyles.input} /></Field>
         <div className={adminStyles.field}><span className="label-small" style={{ color: "var(--text-secondary)" }}>Metrics (up to 6)</span>{Array.from({ length: 6 }, (_, i) => { const metric = metrics[i]; return <div key={i} className={styles.metricRow}><input name={`metric_${i + 1}_value`} defaultValue={metric?.value} placeholder="40+" className={adminStyles.input} /><input name={`metric_${i + 1}_label`} defaultValue={metric?.label} placeholder="Reusable components" className={adminStyles.input} /></div>; })}</div>
       </section>
 
-      <section id="case-study-panel-overview" role="tabpanel" aria-labelledby="case-study-tab-overview" hidden={tab !== "overview"} className={styles.panel} aria-label="Overview">
+      <section id="case-study-panel-overview" role="tabpanel" aria-labelledby="case-study-tab-overview" hidden={tab !== "overview"} className={editorStyles.panel} aria-label="Overview">
         <div className={styles.sectionIntro}><span className="label-eyebrow">Overview</span><p className="body-default">Give readers a concise summary. The overview is hidden when the title and all three descriptions are empty.</p></div>
         <Field label="Eyebrow"><input name="overview_eyebrow" defaultValue={overview.eyebrow} className={adminStyles.input} /></Field>
         <Field label="Overview title"><textarea name="overview_title" defaultValue={overview.title} className={adminStyles.textarea} rows={2} /></Field>
@@ -186,11 +185,11 @@ export function CaseStudyEditor({ study, metrics, assessment, categories, select
         <p className="body-small">When off, the overview is visible only after a protected case study is unlocked. Unprotected case studies show it normally.</p>
       </section>
 
-      <section id="case-study-panel-highlights" role="tabpanel" aria-labelledby="case-study-tab-highlights" hidden={tab !== "highlights"} className={styles.panel} aria-label="CV highlights">
+      <section id="case-study-panel-highlights" role="tabpanel" aria-labelledby="case-study-tab-highlights" hidden={tab !== "highlights"} className={editorStyles.panel} aria-label="CV highlights">
         <CvHighlightsEditor initialPurposes={purposes} highlights={cvHighlights} onChange={(next) => { setCvHighlights(next); markUnsaved(); }} />
       </section>
 
-      <section id="case-study-panel-assessment" role="tabpanel" aria-labelledby="case-study-tab-assessment" hidden={tab !== "assessment"} className={styles.panel} aria-label="Assessment">
+      <section id="case-study-panel-assessment" role="tabpanel" aria-labelledby="case-study-tab-assessment" hidden={tab !== "assessment"} className={editorStyles.panel} aria-label="Assessment">
         <div className={styles.sectionIntro}><span className="label-eyebrow">Assessment</span><p className="body-default">Record the complexity you observed, what the assessment suggests, and what was actually conducted.</p></div>
         <p className="body-small">Insert the assessment from the content editor toolbar to choose where it appears in the case study.</p>
         <div className={styles.assessmentGrid}>
@@ -204,7 +203,7 @@ export function CaseStudyEditor({ study, metrics, assessment, categories, select
             const activities = category.activities;
             return <section className={styles.activityGroup} key={category.id}>
               <div className={styles.activityGroupHeader}>{activeCategoryEdit === category.id ? <input autoFocus className={adminStyles.input} value={category.title} onChange={(event) => setActivityCategories((current) => current.map((group) => group.id === category.id ? { ...group, title: event.target.value } : group))} onBlur={(event) => { const next = activityCategories.map((group) => group.id === category.id ? { ...group, title: event.currentTarget.value } : group); setActivityCategories(next); setActiveCategoryEdit(null); if (event.currentTarget.value.trim()) void saveActivityCategories(next); }} onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); event.currentTarget.blur(); } if (event.key === "Escape") setActiveCategoryEdit(null); }} placeholder="Category name" aria-label="Category name" /> : <button type="button" className={styles.editableCategoryTitle} onClick={() => setActiveCategoryEdit(category.id)} aria-label={`Edit category: ${category.title || "untitled"}`}>{category.title || "Add category name"}</button>}<button type="button" className={adminStyles.tertiaryButton} onClick={() => setActivityCategories((current) => current.filter((group) => group.id !== category.id))} aria-label={`Remove category ${category.title || "untitled"}`}>Remove category</button></div>
-              {activities.length === 0 && <p className={styles.engagementEmpty}>No engagements in this section yet.</p>}
+              {activities.length === 0 && <EmptyState variant="inline" headingLevel="h3" title="No engagements yet" description="Add an activity to this category." />}
               <div className={styles.editableEngagementList}>{activities.map((activity) => {
                 return <article className={`${styles.editableEngagement} ${styles.activityCard}`} key={activity.id}>
                   <button type="button" className={styles.removeEngagementButton} onClick={() => removeEngagement(category.id, activity.id)} aria-label={`Remove ${activity.title || "engagement"}`} title="Remove engagement">
@@ -232,45 +231,45 @@ export function CaseStudyEditor({ study, metrics, assessment, categories, select
         </div>
       </section>
 
-      <section id="case-study-panel-content" role="tabpanel" aria-labelledby="case-study-tab-content" hidden={tab !== "content"} className={styles.panel} aria-label="Case study content">
+      <section id="case-study-panel-content" role="tabpanel" aria-labelledby="case-study-tab-content" hidden={tab !== "content"} className={editorStyles.panel} aria-label="Case study content">
         <p className="body-small">Save keeps your working body in the admin. Publish updates the live body unless Draft is switched on.</p>
         <div className={`${adminStyles.field} ${adminStyles.fieldWide}`}><span className="label-small" style={{ color: "var(--text-secondary)" }}>Body</span><RichTextEditor key={bodyEditorKey} name="body" defaultValue={bodyValue} allowAssessment assessmentPreview={{ overall: overallLabel, interpretation: assessmentDescription, dimensions: assessmentCriteriaList.map((criterion) => ({ label: criterion.label, score: Number(scores[criterion.key]) || 0 })), categories: activityCategories }} onEditAssessment={() => setTab("assessment")} onContentChange={(html) => { setBodyValue(html); markUnsaved(); }} relatedReadings={relatedReadings} toolbarAddon={<><label className={styles.bodyDraftSwitch}><input type="checkbox" name="body_draft_enabled" checked={bodyDraftEnabled} onChange={(event) => setBodyDraftEnabled(event.target.checked)} /><span aria-hidden="true" /><strong>Draft</strong></label>{bodyDiffersFromLive && <button type="button" className={styles.discardBodyDraft} onClick={() => void discardBodyDraft()}>Discard body draft</button>}</>} /></div>
       </section>
 
-      <section id="case-study-panel-metadata" role="tabpanel" aria-labelledby="case-study-tab-metadata" hidden={tab !== "metadata"} className={styles.panel} aria-label="Case study metadata and SEO">
+      <section id="case-study-panel-metadata" role="tabpanel" aria-labelledby="case-study-tab-metadata" hidden={tab !== "metadata"} className={editorStyles.panel} aria-label="Case study metadata and SEO">
         <div className={styles.sectionIntro}><span className="label-eyebrow">Metadata and SEO</span><p className="body-default">Control how this case study appears in search results and when it is shared.</p></div>
         <MetadataFields values={study} />
       </section>
 
-      <section id="case-study-panel-visibility" role="tabpanel" aria-labelledby="case-study-tab-visibility" hidden={tab !== "visibility"} className={styles.panel} aria-label="Case study visibility">
+      <section id="case-study-panel-visibility" role="tabpanel" aria-labelledby="case-study-tab-visibility" hidden={tab !== "visibility"} className={editorStyles.panel} aria-label="Case study visibility">
         <div className={styles.sectionIntro}><span className="label-eyebrow">Visibility</span><p className="body-default">Control what visitors can see while you develop and publish this case study.</p></div>
         <label className={styles.visibilitySwitch}><span><strong>In progress</strong><small>Keep the introduction and outcomes live, while replacing the assessment and full write-up with an In Progress message.</small></span><input type="checkbox" name="in_progress" defaultChecked={Boolean(study.in_progress)} /><span aria-hidden="true" /></label>
         <label className={styles.visibilitySwitch}><span><strong>Password required</strong><small>When enabled, visitors can see the hero and outcomes, but must enter a password to read the case study.</small></span><input type="checkbox" name="password_required" defaultChecked={passwordRequired} /><span aria-hidden="true" /></label>
         <div className={styles.passwordManager}><div className={styles.passwordManagerHeader}><div><h2 className="heading-03">Accepted passwords</h2><p className="body-small">{savedPasswords.length - removedPasswords.length} active {savedPasswords.length - removedPasswords.length === 1 ? "password" : "passwords"}. Save to apply changes.</p></div></div><PasswordManager studyId={study.id} passwordEntries={savedPasswords} pending={pendingPasswords} setPending={setPendingPasswords} removed={removedPasswords} setRemoved={setRemovedPasswords} disabled={saveState === "saving"} onCommit={markUnsaved} /></div>
       </section>
 
-      </div>
-      <aside className={styles.sidePanels} aria-label="Case study summary">
-        <div className={styles.sidePanel}>
+      </ContentEditorMain>
+      <ContentEditorSidebar label="Case study summary">
+        <div className={editorStyles.sidePanel}>
           <h2 className="heading-03">Visibility</h2>
           <p><span>Status</span><strong>{study.published ? study.in_progress ? "In progress" : "Published" : "Draft"}</strong></p>
           <p><span>Author</span><strong>{studyAuthor || "Not set"}</strong></p>
           <hr />
           <small>{study.published ? study.in_progress ? "The introduction and outcomes are live; the full write-up remains hidden." : "Visible on the live site." : "Not visible on the live site until published."}</small>
         </div>
-        <div className={styles.sidePanel}>
+        <div className={editorStyles.sidePanel}>
           <div className={styles.mediaHeading}><h2 className="heading-03">Media</h2><button type="button" className={adminStyles.secondaryButton} onClick={() => setHeroCodeOpen(true)}>{heroCode.trim() ? "Edit code" : "Add code"}</button></div>
           {heroCode.trim() && <small>The interactive visual uses the cover image area. Add a cover image for the visual to appear and to provide a fallback for reduced motion or errors. Save and publish to update the live case study.</small>}
           <Field label="Cover image (shown at the top of the case study)"><ImageField name="cover_image" currentUrl={study.cover_image} /></Field>
           <Field label="Thumbnail image (shown on cards and listings)"><ImageField name="thumbnail_image" currentUrl={study.thumbnail_image} /></Field>
         </div>
-        <div className={styles.sidePanel}>
+        <div className={editorStyles.sidePanel}>
           <h2 className="heading-03">Author</h2>
-          <div className={styles.authorAvatar}><img src={authorAvatarUrl || "/assets/logo-icon-nav.svg"} alt="" aria-hidden="true" /><span>{studyAuthor || "Not set"}</span></div>
+          <div className={editorStyles.authorAvatar}><img src={authorAvatarUrl || "/assets/logo-icon-nav.svg"} alt="" aria-hidden="true" /><span>{studyAuthor || "Not set"}</span></div>
           <small>Applied automatically from Settings when this case study is saved.</small>
         </div>
-      </aside>
-      </div>
+      </ContentEditorSidebar>
+      </ContentEditorLayout>
       {heroCodeOpen && <HeroCodeDialog initialCode={heroCode} onCancel={() => setHeroCodeOpen(false)} onSave={(code) => { setHeroCode(code); setHeroCodeOpen(false); markUnsaved(); }} />}
     </form>
   );
@@ -300,7 +299,7 @@ function Field({ label, children }: { label: string; children: ReactNode }) { re
 
 function CategoryCards({ categories, selectedIds }: { categories: CategoryOption[]; selectedIds: number[] }) {
   const [selected, setSelected] = useState(selectedIds);
-  return <div className={adminStyles.field}><span className="label-small" style={{ color: "var(--text-secondary)" }}>Categories</span><input type="hidden" name="categories_present" value="1" />{selected.map((id) => <input key={id} type="hidden" name="category_ids" value={id} />)}<div className={styles.categoryCards} role="group" aria-label="Case study categories">{categories.map((category) => <button key={category.id} type="button" className={selected.includes(category.id) ? styles.categoryCardActive : styles.categoryCard} aria-pressed={selected.includes(category.id)} onClick={() => setSelected((current) => current.includes(category.id) ? current.filter((id) => id !== category.id) : [...current, category.id])}><strong>{category.name}</strong></button>)}</div><p className="body-small">Select all that apply. The first selected category is shown as the primary label. <Link href="/admin/categories">Manage categories</Link></p></div>;
+  return <div className={adminStyles.field}><span className="label-small" style={{ color: "var(--text-secondary)" }}>Categories</span><input type="hidden" name="categories_present" value="1" />{selected.map((id) => <input key={id} type="hidden" name="category_ids" value={id} />)}<div className={editorStyles.categoryCards} role="group" aria-label="Case study categories">{categories.map((category) => <button key={category.id} type="button" className={selected.includes(category.id) ? editorStyles.categoryCardActive : editorStyles.categoryCard} aria-pressed={selected.includes(category.id)} onClick={() => setSelected((current) => current.includes(category.id) ? current.filter((id) => id !== category.id) : [...current, category.id])}><strong>{category.name}</strong></button>)}</div><p className="body-small">Select all that apply. The first selected category is shown as the primary label. <Link href="/admin/categories">Manage categories</Link></p></div>;
 }
 
 function TagEditor({ initialValue, existingTags, onCommit }: { initialValue: string; existingTags: string[]; onCommit: () => void }) {
@@ -314,7 +313,7 @@ function TagEditor({ initialValue, existingTags, onCommit }: { initialValue: str
     onCommit();
   };
   const removeTag = (tagToRemove: string) => { setTags((current) => current.filter((tag) => tag !== tagToRemove)); onCommit(); };
-  return <div className={adminStyles.field}><span className="label-small" style={{ color: "var(--text-secondary)" }}>Tags</span><input type="hidden" name="tags" value={tags.join(" · ")} /><div className={styles.tagComposer}><input aria-label="Add tags" value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); addTags(); } }} placeholder="Add one tag or paste several separated by commas" className={adminStyles.input} /><button type="button" className={styles.addTagButton} onClick={addTags}>Add tags</button></div><TagSuggestions draft={draft} existingTags={existingTags} selectedTags={tags} onSelect={(tag) => { setTags((current) => [...current, tag]); setDraft(""); onCommit(); }} /><div className={styles.tagList} aria-label="Added tags">{tags.map((tag) => <span className={styles.tag} key={tag}>{tag}<button type="button" aria-label={`Remove ${tag}`} onClick={() => removeTag(tag)}><AdminIcon name="action-close" /></button></span>)}</div><small className={styles.tagHint}>Only tags shown here are published. Separate multiple tags with commas, semicolons, or new lines.</small></div>;
+  return <div className={adminStyles.field}><span className="label-small" style={{ color: "var(--text-secondary)" }}>Tags</span><input type="hidden" name="tags" value={tags.join(" · ")} /><div className={editorStyles.tagComposer}><input aria-label="Add tags" value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); addTags(); } }} placeholder="Add one tag or paste several separated by commas" className={adminStyles.input} /><button type="button" className={editorStyles.addTagButton} onClick={addTags}>Add tags</button></div><TagSuggestions draft={draft} existingTags={existingTags} selectedTags={tags} onSelect={(tag) => { setTags((current) => [...current, tag]); setDraft(""); onCommit(); }} /><div className={editorStyles.tagList} aria-label="Added tags">{tags.map((tag) => <span className={editorStyles.tag} key={tag}>{tag}<button type="button" aria-label={`Remove ${tag}`} onClick={() => removeTag(tag)}><AdminIcon name="action-close" /></button></span>)}</div><small className={editorStyles.tagHint}>Only tags shown here are published. Separate multiple tags with commas, semicolons, or new lines.</small></div>;
 }
 
 function PasswordManager({ studyId, passwordEntries, pending, setPending, removed, setRemoved, disabled, onCommit }: { studyId: number; passwordEntries: PasswordEntry[]; pending: Array<{ name: string; password: string }>; setPending: React.Dispatch<React.SetStateAction<Array<{ name: string; password: string }>>>; removed: number[]; setRemoved: React.Dispatch<React.SetStateAction<number[]>>; disabled: boolean; onCommit: () => void }) {
@@ -344,7 +343,7 @@ function PasswordManager({ studyId, passwordEntries, pending, setPending, remove
       {pending.map((entry) => <div className={styles.passwordCard} key={entry.password}><div><strong>{entry.name} · Unsaved</strong><span>{revealedPending.includes(entry.password) ? entry.password : "••••••••"}</span></div><div className={styles.passwordCardActions}><button type="button" onClick={() => setRevealedPending((current) => current.includes(entry.password) ? current.filter((value) => value !== entry.password) : [...current, entry.password])}>{revealedPending.includes(entry.password) ? "Hide" : "Reveal"}</button><button type="button" aria-label={`Remove pending password for ${entry.name}`} onClick={() => removePending(entry.password)}>Remove</button></div></div>)}
     </div>}
     {revealError && <p className={styles.passwordError} role="alert">{revealError}</p>}
-    <div className={styles.passwordComposer}><input type="text" value={draftName} onChange={(event) => setDraftName(event.target.value)} placeholder="Name or person" className={adminStyles.input} /><div className={styles.passwordInput}><input type={showDraft ? "text" : "password"} value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); addPasswords(); } }} placeholder="Enter a password" className={adminStyles.input} autoComplete="new-password" /><button type="button" onClick={() => setShowDraft((current) => !current)} aria-label={`${showDraft ? "Hide" : "Reveal"} new password`}>{showDraft ? "Hide" : "Reveal"}</button></div><button type="button" className={styles.addTagButton} onClick={addPasswords}>Add password</button></div>
-    <small className={styles.tagHint}>New passwords can be revealed after saving. Older passwords cannot be recovered; replace them if needed.</small>
+    <div className={styles.passwordComposer}><input type="text" value={draftName} onChange={(event) => setDraftName(event.target.value)} placeholder="Name or person" className={adminStyles.input} /><div className={styles.passwordInput}><input type={showDraft ? "text" : "password"} value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); addPasswords(); } }} placeholder="Enter a password" className={adminStyles.input} autoComplete="new-password" /><button type="button" onClick={() => setShowDraft((current) => !current)} aria-label={`${showDraft ? "Hide" : "Reveal"} new password`}>{showDraft ? "Hide" : "Reveal"}</button></div><button type="button" className={`${editorStyles.addTagButton} ${styles.addTagButton}`} onClick={addPasswords}>Add password</button></div>
+    <small className={editorStyles.tagHint}>New passwords can be revealed after saving. Older passwords cannot be recovered; replace them if needed.</small>
   </fieldset>;
 }

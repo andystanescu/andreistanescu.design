@@ -13,6 +13,7 @@ import { SECTION_LAYOUT_OPTIONS, canonicalSectionLayout, getServiceSectionOrder,
 import type { ServiceItem } from "@/modules/services/serviceItems";
 import styles from "@/app/admin/(dashboard)/admin.module.css";
 import cardStyles from "@/components/admin/InlineSectionCard/InlineSectionCard.module.css";
+import { SectionCard } from "@/components/admin/InlineSectionCard/SectionCard";
 import serviceStyles from "@/modules/services/pages/service-detail.module.css";
 import { FilterPill } from "@/components/FilterPill/FilterPill";
 import filterStyles from "@/components/FilterPill/FilterPill.module.css";
@@ -75,9 +76,8 @@ export function CategoryServiceEditor({ service, initialTemplate }: {
     });
   };
     const sectionCards: Partial<Record<ServiceSectionKey, ReactNode>> = {
-    additionalContent: (service?.body && <div><div className={cardStyles.card}><div className={cardStyles.summary}><span><strong className="body-default">Additional content</strong></span><span className={cardStyles.summaryActions}>{visibilityToggle("additionalContent", "Additional content")}{reorderControls("additionalContent")}</span></div></div></div>),
-    outcomes: (<div><div className={cardStyles.card}><details className={cardStyles.details}>
-          <summary className={cardStyles.summary}><span><strong className="body-default">Outcomes</strong></span><span className={cardStyles.summaryActions}>{visibilityToggle("outcomes", "Outcomes")}{reorderControls("outcomes")}<span className={cardStyles.expandIcon} aria-hidden="true"><AdminIcon name="action-plus" className={cardStyles.expandPlus} /><AdminIcon name="action-minus" className={cardStyles.expandMinus} /></span></span></summary>
+    additionalContent: (service?.body && <div><SectionCard label="Additional content" collapsible={false} actions={visibilityToggle("additionalContent", "Additional content")} reorder={reorderControls("additionalContent")} /></div>),
+    outcomes: (<div><SectionCard label="Outcomes" actions={visibilityToggle("outcomes", "Outcomes")} reorder={reorderControls("outcomes")}>
           {controls("outcomes")}
           <div className={cardStyles.liveEditor} data-page="homepage"><div className={cardStyles.livePreview}><p className={cardStyles.previewLabel}>Live preview · Select an outcome title or description to edit.</p><div className={cardStyles.previewContent}>
             <section className={`${serviceStyles.benefits} ${["design-systems", "product-architecture", "ai-enabled-design-operations", "collaboration-alignment"].includes(outcomesLayout) ? serviceStyles.benefitsQuiet : ""} ${outcomesLayout === "ai-enabled-design-operations" ? serviceStyles.aiOperationsBenefits : ""} ${outcomesLayout === "governance-scale" ? serviceStyles.governanceOutcomes : ""} ${outcomesLayout === "collaboration-alignment" ? serviceStyles.collaborationOutcomes : ""}`}>
@@ -88,9 +88,8 @@ export function CategoryServiceEditor({ service, initialTemplate }: {
               </article>)}</div>
             </section>
           </div></div></div>
-        </details></div></div>),
-    work: (<div><div className={cardStyles.card}><details className={cardStyles.details}>
-          <summary className={cardStyles.summary}><span><strong className="body-default">What the work can involve</strong></span><span className={cardStyles.summaryActions}>{visibilityToggle("work", "What the work can involve")}{reorderControls("work")}<span className={cardStyles.expandIcon} aria-hidden="true"><AdminIcon name="action-plus" className={cardStyles.expandPlus} /><AdminIcon name="action-minus" className={cardStyles.expandMinus} /></span></span></summary>
+        </SectionCard></div>),
+    work: (<div><SectionCard label="What the work can involve" actions={visibilityToggle("work", "What the work can involve")} reorder={reorderControls("work")}>
           {controls("work")}
           <div className={cardStyles.liveEditor} data-page="homepage"><div className={cardStyles.livePreview}><p className={cardStyles.previewLabel}>Live preview · Select the heading or a work area to edit.</p><div className={cardStyles.previewContent}>
             <section className={`container ${serviceStyles.delivery} ${workLayout === "design-systems" ? serviceStyles.designSystemDelivery : ""} ${workLayout === "product-architecture" ? serviceStyles.architectureDelivery : ""} ${workLayout === "ai-enabled-design-operations" ? serviceStyles.aiOperationsDelivery : ""} ${workLayout === "governance-scale" ? serviceStyles.governanceDelivery : ""} ${workLayout === "collaboration-alignment" ? serviceStyles.collaborationDelivery : ""}`}><div className={serviceStyles.deliveryCopy}>
@@ -99,19 +98,18 @@ export function CategoryServiceEditor({ service, initialTemplate }: {
               <ul className={serviceStyles.deliverables}>{sectionContent.workItems.map((item, index) => <li key={`${template}-${index}`} contentEditable="plaintext-only" suppressContentEditableWarning role="textbox" aria-label={`Work area ${index + 1}`} onBlur={(event) => updateWorkItem(index, event.currentTarget.textContent?.trim() ?? "")}>{item}</li>)}</ul>
             </div></section>
           </div></div></div>
-        </details></div></div>),
-    ...Object.fromEntries(specialSections.map(([key, label]) => [key, <div key={key}><div className={cardStyles.card}><div className={cardStyles.summary}><span><strong className="body-default">{label}</strong></span><span className={cardStyles.summaryActions}>{visibilityToggle(key, label)}{reorderControls(key)}</span></div></div></div>])),
-    approach: (<div><div className={cardStyles.card}><details className={cardStyles.details}><summary className={cardStyles.summary}><span><strong className="body-default">Approach</strong></span><span className={cardStyles.summaryActions}>{visibilityToggle("approach", "Approach")}{reorderControls("approach")}<span className={cardStyles.expandIcon} aria-hidden="true"><AdminIcon name="action-plus" className={cardStyles.expandPlus} /><AdminIcon name="action-minus" className={cardStyles.expandMinus} /></span></span></summary>
+        </SectionCard></div>),
+    ...Object.fromEntries(specialSections.map(([key, label]) => [key, <div key={key}><SectionCard label={label} collapsible={false} actions={visibilityToggle(key, label)} reorder={reorderControls(key)} /></div>])),
+    approach: (<div><SectionCard label="Approach" actions={visibilityToggle("approach", "Approach")} reorder={reorderControls("approach")}>
           <div className={styles.form} style={{ padding: "var(--space-300)" }}><label className={styles.field}><span className="label-small">Custom TSX</span><textarea className={`${styles.textarea} ${styles.serviceApproachCode}`} value={sectionSettings.approachCode} onChange={(event) => setSectionSettings((current) => ({ ...current, approachCode: event.target.value }))} placeholder="function Approach() { return <section>…</section>; }" rows={12} maxLength={100000} /><small>Leave empty to use the existing approach. Define a React component; React hooks are available. External imports are not supported.</small></label>{previewCode.trim() && <div style={{ width: "100%" }}><p className={cardStyles.previewLabel}>Live preview</p><LiveComponentBlock code={previewCode} runtime="react" chrome="minimal" /></div>}</div>
-        </details></div></div>),
-    evidence: (<div><div className={cardStyles.card}><details className={cardStyles.details}><summary className={cardStyles.summary}><span><strong className="body-default">Evidence</strong></span><span className={cardStyles.summaryActions}>{visibilityToggle("evidence", "Evidence")}{reorderControls("evidence")}<span className={cardStyles.expandIcon} aria-hidden="true"><AdminIcon name="action-plus" className={cardStyles.expandPlus} /><AdminIcon name="action-minus" className={cardStyles.expandMinus} /></span></span></summary><div className={styles.form} style={{ padding: "var(--space-300)" }}><p className="body-small">The heading uses the category name and matching published work is selected automatically.</p><label className={styles.field}><span className="label-small">Description</span><textarea className={styles.textarea} value={sectionContent.evidenceDescription} maxLength={2000} onChange={(event) => { const value = event.target.value; setSectionOverrides((current) => ({ ...current, [template]: { ...current[template], evidenceDescription: value } })); }} /></label></div></details></div></div>),
-    recognition: (<div><div className={cardStyles.card}><details className={cardStyles.details}>
-          <summary className={cardStyles.summary}><span><strong className="body-default">Recognition</strong></span><span className={cardStyles.summaryActions}>{visibilityToggle("recognition", "Recognition")}{reorderControls("recognition")}<span className={cardStyles.expandIcon} aria-hidden="true"><AdminIcon name="action-plus" className={cardStyles.expandPlus} /><AdminIcon name="action-minus" className={cardStyles.expandMinus} /></span></span></summary>
+        </SectionCard></div>),
+    evidence: (<div><SectionCard label="Evidence" actions={visibilityToggle("evidence", "Evidence")} reorder={reorderControls("evidence")}><div className={styles.form} style={{ padding: "var(--space-300)" }}><p className="body-small">The heading uses the category name and matching published work is selected automatically.</p><label className={styles.field}><span className="label-small">Description</span><textarea className={styles.textarea} value={sectionContent.evidenceDescription} maxLength={2000} onChange={(event) => { const value = event.target.value; setSectionOverrides((current) => ({ ...current, [template]: { ...current[template], evidenceDescription: value } })); }} /></label></div></SectionCard></div>),
+    recognition: (<div><SectionCard label="Recognition" actions={visibilityToggle("recognition", "Recognition")} reorder={reorderControls("recognition")}>
           {controls("recognition")}
           <div className={cardStyles.liveEditor} data-page="homepage">
             <div className={cardStyles.livePreview}><p className={cardStyles.previewLabel}>Live preview · Select the heading or a statement to edit.</p><div className={cardStyles.previewContent}><ServiceRecognition template={recognitionLayout} title={sectionContent.recognitionTitle} signals={sectionContent.recognitionSignals} onTitleChange={(value) => setSectionOverrides((current) => ({ ...current, [template]: { ...current[template], recognitionTitle: value } }))} onSignalChange={updateRecognitionSignal} /></div></div>
           </div>
-        </details></div></div>),
+        </SectionCard></div>),
   };
 return <>
     <input type="hidden" name="service_editor" value="1" />
@@ -124,8 +122,7 @@ return <>
       <input type="hidden" name="hero_description" value={heroDescription} />
       <input type="hidden" name="section_content" value={JSON.stringify(sectionOverrides)} />
       <input type="hidden" name="section_settings" value={JSON.stringify(sectionSettings)} />
-      <div className={`${styles.list} ${styles.homepageSectionList}`}><div className={styles.listItem}><div className={cardStyles.card}>
-        <details className={cardStyles.details}><summary className={cardStyles.summary}><span><strong className="body-default">Hero</strong><small>fixed position</small></span><span className={cardStyles.expandIcon} aria-hidden="true"><AdminIcon name="action-plus" className={cardStyles.expandPlus} /><AdminIcon name="action-minus" className={cardStyles.expandMinus} /></span></summary>
+      <div className={`${styles.list} ${styles.homepageSectionList}`}><div className={styles.listItem}><SectionCard label="Hero" fixed>
           <div className={cardStyles.liveEditor} data-page="homepage"><div className={cardStyles.livePreview}>
             <p className={cardStyles.previewLabel}>Live preview · Select the title, proposition or supporting copy to edit.</p>
             <div className={cardStyles.previewContent}>
@@ -139,22 +136,21 @@ return <>
               </div></section>
             </div>
           </div></div>
-        </details>
-      </div></div></div>
+        </SectionCard>
+      </div></div>
       <div className={`${styles.list} ${styles.homepageSectionList}`}>
         {sectionOrder.map((key, index) => <div className={`${styles.listItem} ${styles.serviceSectionOrderItem}`} key={key} onDragOver={(event) => event.preventDefault()} onDrop={(event) => { event.preventDefault(); const dragged = event.dataTransfer.getData("text/plain") as ServiceSectionKey; if (sectionOrder.includes(dragged)) moveSection(dragged, index); }}>
           <div className={styles.serviceSectionOrderActions}><button type="button" draggable className={styles.serviceSectionDragHandle} aria-label={`Drag ${key} to reorder`} title="Drag to reorder" onDragStart={(event) => event.dataTransfer.setData("text/plain", key)}>⠿</button></div>
           {sectionCards[key]}
         </div>)}
-        <div className={styles.listItem}><div className={cardStyles.card}><details className={cardStyles.details}>
-          <summary className={cardStyles.summary}><span><strong className="body-default">Closing call to action</strong></span><span className={cardStyles.expandIcon} aria-hidden="true"><AdminIcon name="action-plus" className={cardStyles.expandPlus} /><AdminIcon name="action-minus" className={cardStyles.expandMinus} /></span></summary>
+        <div className={styles.listItem}><SectionCard label="Closing call to action">
           <div className={cardStyles.liveEditor} data-page="homepage"><div className={cardStyles.livePreview}><p className={cardStyles.previewLabel}>Live preview · Select the eyebrow, heading or description to edit.</p><div className={cardStyles.previewContent}>
             <section className={`container ${serviceStyles.recognitionCta}`}><div className={serviceStyles.recognitionCtaInner}>
               <header className={serviceStyles.recognitionCtaHeading}><h2 key={`cta-title-${template}`} contentEditable="plaintext-only" suppressContentEditableWarning role="textbox" aria-label="Closing call to action heading" onBlur={(event) => { const value = event.currentTarget.textContent?.trim() ?? ""; setSectionOverrides((current) => ({ ...current, [template]: { ...current[template], ctaTitle: value } })); }}>{sectionContent.ctaTitle}</h2><p className="label-eyebrow section-subtitle" contentEditable="plaintext-only" suppressContentEditableWarning role="textbox" aria-label="Closing call to action eyebrow" onBlur={(event) => { const value = event.currentTarget.textContent?.trim() ?? ""; setSectionOverrides((current) => ({ ...current, [template]: { ...current[template], ctaEyebrow: value } })); }}>{sectionContent.ctaEyebrow}</p></header>
               <div className={serviceStyles.recognitionCtaCopy}><p key={`cta-description-${template}`} contentEditable="plaintext-only" suppressContentEditableWarning role="textbox" aria-label="Closing call to action description" onBlur={(event) => { const value = event.currentTarget.textContent?.trim() ?? ""; setSectionOverrides((current) => ({ ...current, [template]: { ...current[template], ctaDescription: value } })); }}>{sectionContent.ctaDescription}</p><span className={serviceStyles.primaryButton}>Let&apos;s talk <span aria-hidden="true">→</span></span></div>
             </div></section>
           </div></div></div>
-        </details></div></div>
+        </SectionCard></div>
       </div>
       <label className={styles.field}><span className="label-small">Icon</span><ImageField name="icon" currentUrl={service?.icon} /></label>
       <label className={styles.checkboxField}><input type="checkbox" name="show_on_homepage" defaultChecked={Boolean(service?.show_on_homepage)} /><span className={styles.switch} aria-hidden="true" /><span className="body-default">Show on homepage</span></label>

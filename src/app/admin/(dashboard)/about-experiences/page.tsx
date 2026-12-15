@@ -2,6 +2,8 @@ import Link from "next/link";
 import { AdminIcon } from "@/components/admin/AdminIcon/AdminIcon";
 import { getAllExperiencesAdmin, getSection } from "@/lib/about";
 import { AboutAdminHeader } from "@/components/admin/AboutAdminHeader/AboutAdminHeader";
+import { EmptyState } from "@/components/EmptyState/EmptyState";
+import { Button } from "@/components/Button/Button";
 import styles from "../admin.module.css";
 
 export const dynamic = "force-dynamic";
@@ -35,7 +37,7 @@ export default function AdminAboutExperiencesPage() {
           </div>
         </form>
       )}
-      {experiences.length === 0 ? <p className={`body-default ${styles.empty}`}>No experiences yet.</p> : (
+      {experiences.length === 0 ? <EmptyState variant="inline" title="No experiences yet" description="Add experience to the About page and CV." action={<Button variant="link" href="/admin/about-experiences/new">New experience</Button>} /> : (
         <ul className={styles.list}>
           {experiences.map((item) => (
             <li key={item.id} className={styles.listItem}>

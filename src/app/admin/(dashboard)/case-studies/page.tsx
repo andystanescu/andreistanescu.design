@@ -5,6 +5,8 @@ import type { CaseStudy } from "@/data/caseStudies";
 import { ReorderableList } from "@/components/admin/ReorderableList/ReorderableList";
 import { AdminTabs } from "@/components/admin/AdminTabs/AdminTabs";
 import { ContentStatusFilter } from "@/components/admin/ContentStatusFilter/ContentStatusFilter";
+import { EmptyState } from "@/components/EmptyState/EmptyState";
+import { Button } from "@/components/Button/Button";
 import { CASE_STUDIES_TABS } from "../adminTabs";
 import styles from "../admin.module.css";
 
@@ -32,10 +34,7 @@ export default async function AdminCaseStudiesPage({ searchParams }: { searchPar
       </div>
 
       {caseStudies.length === 0 ? (
-        <p className={`body-default ${styles.empty}`}>
-          {status === "draft" ? "No case-study drafts." : <>No published case studies yet. The homepage&apos;s &ldquo;Selected Impact&rdquo;
-          section stays hidden until you add one.</>}
-        </p>
+        <EmptyState variant="inline" headingLevel="h2" title={status === "draft" ? "No case-study drafts" : "No published case studies yet"} description={status === "draft" ? "New drafts will appear here." : "Selected Impact stays hidden until you publish a case study."} action={<Button variant="link" href="/admin/case-studies/new">New case study</Button>} />
       ) : (
         <ReorderableList
           key={status}

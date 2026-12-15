@@ -1,5 +1,12 @@
-.empty{display:flex;width:100%;min-height:260px;box-sizing:border-box;flex-direction:column;align-items:center;justify-content:center;gap:var(--space-150);padding:var(--space-600);border:1px dashed var(--border-default);border-radius:var(--radius-lg);background:var(--bg-subtle);text-align:center}
-.eyebrow{color:var(--text-accent);font:600 11px/1.3 var(--font-family-body);letter-spacing:.06em;text-transform:uppercase}.title{max-width:28ch;color:var(--text-primary);font:600 24px/1.25 var(--font-family-heading)}.empty p{max-width:54ch;color:var(--text-secondary);font:400 14px/1.55 var(--font-family-body)}
-.subtitle{color:var(--text-accent);font:500 16px/1.5 var(--font-family-body)}
-.action{margin-top:var(--space-150)}.action :global(button),.action :global(a){display:inline-flex;min-height:44px;align-items:center;justify-content:center;padding-inline:var(--space-250);border:1px solid var(--border-default);border-radius:var(--radius-md);background:var(--bg-surface);color:var(--text-primary);font:600 13px/1.2 var(--font-family-body);cursor:pointer}.action :global(button:hover),.action :global(button:focus-visible),.action :global(a:hover),.action :global(a:focus-visible){border-color:var(--accent-foundation);color:var(--text-accent)}
-@media(max-width:640px){.empty{min-height:200px;align-items:flex-start;padding:20px;text-align:left}.title{max-width:none;font-size:22px}.empty p{max-width:none}}
+.empty{display:flex;width:100%;box-sizing:border-box;align-items:center;gap:var(--space-300);border:1px solid var(--border-default);color:var(--text-primary)}
+.section{flex-direction:column;justify-content:center;padding:var(--space-800) var(--space-600);border-radius:var(--radius-lg);text-align:center}
+.inline{padding:var(--space-300);border-radius:var(--radius-md);text-align:left}
+.iconBox{display:grid;flex:0 0 48px;width:48px;height:48px;place-items:center;border-radius:var(--radius-md);background:var(--bg-subtle)}
+.icon{display:block;width:24px;height:24px;background:var(--text-primary);-webkit-mask:var(--empty-icon) center / contain no-repeat;mask:var(--empty-icon) center / contain no-repeat}
+.inline .iconBox{flex-basis:40px;width:40px;height:40px}.inline .icon{width:20px;height:20px}
+.text{display:flex;flex-direction:column;gap:var(--space-100);min-width:0}.section .text{align-items:center;width:min(100%,560px)}.inline .text{flex:1;gap:var(--space-50)}
+.title{margin:0;color:var(--text-primary);font:500 24px/1.3 var(--font-family-heading);letter-spacing:-.006em}.description{margin:0;color:var(--text-secondary);font:400 16px/1.7 var(--font-family-body)}
+.inline .title{font-size:18px;line-height:1.4}.inline .description{font-size:14px;line-height:1.6}
+.context{margin:0;color:var(--text-tertiary);font:500 12px/1.4 var(--font-family-mono);overflow-wrap:anywhere}
+.actions{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:var(--space-300);padding-top:var(--space-100)}.inline .actions{padding:0}.actions :global(a),.actions :global(button){min-height:44px}
+@media(max-width:767px){.section{padding:var(--space-600) var(--space-300)}.inline{flex-wrap:wrap}.inline:has(.iconBox) .text{flex-basis:calc(100% - 40px - var(--space-300))}.inline:has(.iconBox) .actions{margin-left:calc(40px + var(--space-300))}}

@@ -5,6 +5,7 @@ import { AdminIcon } from "@/components/admin/AdminIcon/AdminIcon";
 import { createPortal } from "react-dom";
 import styles from "./InlineSectionCard.module.css";
 import heroStyles from "@/components/about/AboutHero/AboutHero.module.css";
+import { useObjectUrl } from "@/components/admin/useObjectUrl";
 
 export function SectionLivePreview({ sectionKey, page, preview, children, photoInline = false }: { sectionKey: string; page: "homepage" | "about" | "contact"; preview?: ReactNode; children: ReactNode; photoInline?: boolean }) {
   const previewRef = useRef<HTMLDivElement>(null);
@@ -13,8 +14,7 @@ export function SectionLivePreview({ sectionKey, page, preview, children, photoI
   const [inlineReady, setInlineReady] = useState(false);
   const [inlineError, setInlineError] = useState("");
   const [photoTarget, setPhotoTarget] = useState<HTMLElement | null>(null);
-  const imageUrl = useRef<string | null>(null);
-  useEffect(() => () => { if (imageUrl.current) URL.revokeObjectURL(imageUrl.current); }, []);
+  const imageUrl = useObjectUrl();
 
   useEffect(() => {
     if (page === "contact") return;
@@ -120,11 +120,10 @@ export function SectionLivePreview({ sectionKey, page, preview, children, photoI
     if (page === "about" && sectionKey === "hero" && event.target instanceof HTMLInputElement && event.target.name === "about_hero_image" && event.target.files?.[0]) {
       const imageContainer = previewRef.current.querySelector<HTMLElement>(`.${heroStyles.personalMark}`);
       if (imageContainer) {
-        if (imageUrl.current) URL.revokeObjectURL(imageUrl.current);
-        imageUrl.current = URL.createObjectURL(event.target.files[0]);
+        const url = imageUrl.create(event.target.files[0]);
         const image = document.createElement("img");
         image.className = heroStyles.personalPhoto;
-        image.src = imageUrl.current;
+        image.src = url;
         image.alt = "About image preview";
         const previous = imageContainer.querySelector(`.${heroStyles.personalPhoto}, .${heroStyles.personalLogoPlaceholder}`);
         if (previous) previous.replaceWith(image); else imageContainer.prepend(image);

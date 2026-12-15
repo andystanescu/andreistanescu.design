@@ -64,7 +64,10 @@ test("related reading retains its type and target through the public parser", ()
 
 test("related reading preview and public card share content without a preview link", () => {
   const Link = ({ href, children, ...props }) => React.createElement("a", { href, ...props }, children);
-  const { RelatedInsightCardView } = load("src/components/RelatedInsightCard/RelatedInsightCardView.tsx", { "next/link": Link, "@/components/Icon/ArrowIcon": { ArrowIcon: () => null } });
+  const arrow = load("src/components/Icon/ArrowIcon.tsx");
+  const action = load("src/components/ContentCardAction/ContentCardAction.tsx", { "@/components/Icon/ArrowIcon": arrow });
+  const media = load("src/components/ContentCardMedia/ContentCardMedia.tsx");
+  const { RelatedInsightCardView } = load("src/components/RelatedInsightCard/RelatedInsightCardView.tsx", { "next/link": Link, "@/components/ContentCardAction/ContentCardAction": action, "@/components/ContentCardMedia/ContentCardMedia": media });
   const item = { slug: "example-project", title: "Example project", contentType: "case_study", minutes: 3, thumbnail: "/uploads/example.png" };
   const preview = renderToStaticMarkup(React.createElement(RelatedInsightCardView, { ...item, preview: true }));
   const published = renderToStaticMarkup(React.createElement(RelatedInsightCardView, item));

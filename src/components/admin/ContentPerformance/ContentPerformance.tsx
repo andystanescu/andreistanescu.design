@@ -4,6 +4,7 @@ import { reportingLabels } from "@/platform/extensions/reportingLabels";
 import type { ContentGroup, ContentPerformanceData, PerformanceGroup, PerformanceItem } from "@/lib/contentPerformance";
 import type { OverviewRange } from "@/lib/engagementOverview";
 import { AdminIcon } from "@/components/admin/AdminIcon/AdminIcon";
+import { EmptyState } from "@/components/EmptyState/EmptyState";
 import styles from "./ContentPerformance.module.css";
 
 type Labels = ReturnType<typeof reportingLabels>;
@@ -111,7 +112,7 @@ export function ContentPerformance({ data, range, titles, editLinks, journeyPage
           <div className={styles.desktopRows}><div className={styles.columns}><span>Title</span><span>Sessions</span><span>Engaged</span><span>Attention</span><span>Exposure</span><span>Deep</span><span /></div>{groups.map((group) => <GroupRows key={group.group} group={group} titles={titles} editLinks={editLinks} range={range} journeyPage={journeyPage} selected={Boolean(selectedGroup)} labels={labels} />)}</div>
           <div className={styles.mobileRows}>{groups.map((group, index) => <details className={styles.mobileGroup} key={group.group} open={index === 0 || Boolean(selectedGroup)}><summary><span><strong>{labels.groups[group.group]}</strong><small>{group.engaged} engaged sessions · median {duration(group.medianAttention)}</small></span><ExpandIcon /></summary>{group.items.map((item) => <Item key={item.pageKey} item={item} titles={titles} editLinks={editLinks} range={range} peers={group.items} labels={labels} />)}{!selectedGroup && group.itemCount > group.items.length && <Link className={styles.more} href={href(range, group.group, 1, journeyPage)}>View all {group.itemCount} pages →</Link>}</details>)}</div>
           {selectedGroup && pages > 1 && <nav className={styles.pagination} aria-label={`${labels.groups[selectedGroup]} performance pages`}><span>Page {page} of {pages}</span><div>{page > 1 && <Link href={href(range, selectedGroup, page - 1, journeyPage)}>← Previous</Link>}{page < pages && <Link href={href(range, selectedGroup, page + 1, journeyPage)}>Next →</Link>}</div></nav>}
-        </> : <p className={styles.empty}>No likely-human page sessions are available for this period. New exposure measurements will appear after the updated tracker collects enough data.</p>}
+        </> : <EmptyState variant="inline" headingLevel="h3" title="No likely-human page sessions for this period" description="New exposure measurements will appear after the tracker collects enough data." />}
         <p className={styles.note}>Sessions started in the selected period are included. Exposure is the average share of measurable sections that received at least five seconds of attentive visibility. Percentages require at least 20 measurable sessions; older visits have no exposure measurement.</p>
       </div>
       {groups.length > 0 && <aside className={styles.typePanel} aria-label="Content performance by type"><header><h3>By content type</h3><span>Engaged sessions</span></header><TypeSummary groups={groups} labels={labels} /><p>A session can appear in more than one type. Median attention is per page session.</p></aside>}

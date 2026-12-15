@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { SectionHeader } from "@/components/SectionHeader/SectionHeader";
 import styles from "./ServiceSection.module.css";
 
 export type ServiceSectionWidth = "contained" | "wide" | "full";
@@ -55,10 +56,15 @@ export function ServiceSectionHeader({
   titleId,
 }: ServiceSectionHeaderProps) {
   return (
-    <header className={`${styles.header} ${className}`.trim()}>
-      <h2 id={titleId} className={titleClassName}>{title}</h2>
-      <p className={`label-eyebrow section-subtitle ${styles.eyebrow} ${eyebrowClassName}`.trim()}>{eyebrow}</p>
-      {description && <p className={`${styles.description} ${descriptionClassName}`.trim()}>{description}</p>}
-    </header>
+    <SectionHeader
+      className={`${styles.header} ${className}`.trim()}
+      title={title}
+      titleId={titleId}
+      titleClassName={titleClassName}
+      eyebrow={eyebrow}
+      eyebrowClassName={`label-eyebrow section-subtitle ${styles.eyebrow} ${eyebrowClassName}`.trim()}
+      description={description}
+      descriptionClassName={`${styles.description} ${descriptionClassName}`.trim()}
+    />
   );
 }

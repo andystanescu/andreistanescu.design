@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ExtensionReporting } from "@/platform/extensions/contract";
 import { reportingLabels } from "@/platform/extensions/reportingLabels";
 import { AdminIcon } from "@/components/admin/AdminIcon/AdminIcon";
+import { EmptyState } from "@/components/EmptyState/EmptyState";
 import type { EngagementRange, getEngagementDashboardData } from "@/lib/analytics";
 import { displayJourneyCountry } from "@/lib/journeyContext";
 import styles from "./VisitorJourneys.module.css";
@@ -48,6 +49,6 @@ export function VisitorJourneys(props: Props) {
         </details>;
       })}
       <nav className={styles.footer} aria-label="Visitor journey pages"><span>Showing {(page - 1) * pageSize + 1}–{Math.min(page * pageSize, total)} of {total} qualifying journeys</span><div>{page > 1 && <Link href={href(props, page - 1)}>Previous</Link>}{page < pages && <Link href={href(props, page + 1)}>Show more journeys</Link>}</div></nav>
-    </> : <p className={styles.empty}>No qualifying journeys are available for this period.</p>}
+    </> : <EmptyState variant="inline" headingLevel="h3" title="No journeys for this period" description="Qualifying journeys will appear here when they are available." />}
   </section>;
 }
