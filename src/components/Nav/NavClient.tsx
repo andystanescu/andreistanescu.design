@@ -11,6 +11,7 @@ import { ArrowIcon } from "@/components/Icon/ArrowIcon";
 import { ThemeSwitch } from "@/components/ThemeSwitch/ThemeSwitch";
 import { NavigationIcon } from "@/components/Nav/NavigationIcon";
 import type { NavLink } from "@/lib/pages";
+import type { NavigationStyle } from "@/lib/navigationStyle";
 import styles from "./Nav.module.css";
 
 type NavClientProps = {
@@ -18,14 +19,15 @@ type NavClientProps = {
   logoIdentity: "business" | "personal";
   logoImage: string;
   logoIconImage: string;
-  navigationStyle: "default" | "masthead" | "islands" | "menu-first" | "floating-rail";
+  navigationStyle: NavigationStyle;
+  authorImage: string;
+  authorName: string;
 };
 
-export function NavClient({ links, logoIdentity, logoImage, logoIconImage, navigationStyle }: NavClientProps) {
+export function NavClient({ links, logoIdentity, logoImage, logoIconImage, navigationStyle, authorImage, authorName }: NavClientProps) {
   const pathname = usePathname();
   const isContactPage = pathname === "/contact";
   const [scrolled, setScrolled] = useState(false);
-  const [mastheadCollapsed, setMastheadCollapsed] = useState(false);
   const [readingNavHidden, setReadingNavHidden] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const lastScrollY = useRef(0);
@@ -46,32 +48,11 @@ export function NavClient({ links, logoIdentity, logoImage, logoIconImage, navig
     let frame = 0;
     let direction = 0;
     let directionStartY = window.scrollY;
-    let mastheadDirection = 0;
-    let mastheadDirectionStartY = window.scrollY;
-    let initialiseMasthead = true;
     const update = () => {
       frame = 0;
       const currentY = window.scrollY;
       const delta = currentY - lastScrollY.current;
       setScrolled(currentY > 8);
-
-      if (initialiseMasthead) {
-        setMastheadCollapsed(currentY > 8);
-        initialiseMasthead = false;
-      } else if (currentY <= 8) {
-        setMastheadCollapsed(false);
-        mastheadDirection = 0;
-        mastheadDirectionStartY = currentY;
-      } else if (delta !== 0) {
-        const nextDirection = Math.sign(delta);
-        if (nextDirection !== mastheadDirection) {
-          mastheadDirection = nextDirection;
-          mastheadDirectionStartY = lastScrollY.current;
-        }
-        if (Math.abs(currentY - mastheadDirectionStartY) > 10) {
-          setMastheadCollapsed(mastheadDirection > 0);
-        }
-      }
 
       if (!isReadingPage || window.innerWidth > 900 || currentY < 160) {
         setReadingNavHidden(false);
@@ -152,6 +133,22 @@ export function NavClient({ links, logoIdentity, logoImage, logoIconImage, navig
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href);
 
+  if (navigationStyle === "full-screen-index" || navigationStyle === "hanging-tab") {
+    const hanging = navigationStyle === "hanging-tab";
+    const midpoint = Math.ceil(links.length / 2);
+    const navLinks = (items: NavLink[]) => items.map((link) => <Link key={link.href} href={link.href} onClick={closeMenu} aria-current={isActive(link.href) ? "page" : undefined}>{link.label}</Link>);
+    return <header data-navigation-style={navigationStyle} className={`${styles.indexNavigation} ${hanging ? styles.hangingNavigation : ""} ${readingNavHidden && !menuOpen ? styles.indexNavigationHidden : ""}`}>
+      <div className={styles.indexBrand}><Link href="/" aria-label="Home"><Logo variant="compact" identity={logoIdentity} imageUrl={logoImage} navMobile="responsive" /></Link></div>
+      {hanging && <><div className={styles.hangingDesktop}><nav className={styles.hangingLinks} aria-label="Primary"><span>{navLinks(links.slice(0, midpoint))}</span><span className={styles.hangingRight}>{navLinks(links.slice(midpoint))}{!isContactPage && <span className={styles.hangingCta}><Button variant="tertiary" href="/contact" icon={<ArrowIcon size={16} />}>Let&apos;s talk</Button></span>}</span></nav><Link className={styles.hangingLogo} href="/" aria-label="Home"><LogoIcon identity={logoIdentity} imageUrl={logoIconImage} /></Link></div><div className={styles.hangingTheme}><ThemeSwitch horizontal /></div></>}
+      <div className={styles.indexBar}><div className={styles.indexBarBrand}><Link href="/" aria-label="Home"><Logo variant="compact" identity={logoIdentity} imageUrl={logoImage} navMobile="responsive" /></Link></div>{!hanging && <ThemeSwitch horizontal />}{!isContactPage && <span className={hanging ? styles.hangingCta : undefined}><Button variant="tertiary" href="/contact" icon={<ArrowIcon size={16} />}>Let&apos;s talk</Button></span>}<button ref={menuToggleRef} type="button" className={styles.indexTrigger} aria-label={hanging ? "Open menu" : undefined} aria-expanded={menuOpen} aria-controls="index-menu" onClick={() => setMenuOpen(true)}><span className={styles.indexMenuIcon} aria-hidden="true" /><span className={styles.indexMenuLabel}>Menu</span><span className={styles.indexCurrent}>{links.find((link) => isActive(link.href))?.label}</span></button>{hanging && <Link className={styles.hangingMobileLogo} href="/" aria-label="Home"><LogoIcon identity={logoIdentity} imageUrl={logoIconImage} forceDark /></Link>}</div>
+      {mounted && menuOpen && createPortal(<div className={styles.indexScrim} onClick={closeMenu}><div ref={overlayRef} id="index-menu" role="dialog" aria-modal="true" aria-label="Navigation menu" className={styles.indexSheet} onClick={(event) => event.stopPropagation()}>
+        <div className={styles.indexMain}><div className={styles.indexSheetBrand}><Link href="/" aria-label="Home" onClick={closeMenu}><Logo variant="compact" identity={logoIdentity} imageUrl={logoImage} /></Link></div><nav className={styles.indexLinks} aria-label="Primary">{navLinks(links)}</nav></div>
+        <aside className={styles.indexPersonal}><button type="button" className={styles.indexCloseDesktop} onClick={closeMenu} aria-label="Close menu">×</button>{authorImage && <img src={authorImage} alt="" className={styles.indexPhoto} />}<span>{authorName}</span>{!isContactPage && <Button variant="tertiary" href="/contact" onClick={closeMenu} icon={<ArrowIcon size={16} />}>Let&apos;s talk</Button>}</aside>
+        <div className={styles.indexSheetFooter}><button type="button" className={styles.indexTrigger} onClick={closeMenu}>× Close</button>{!isContactPage && <Button variant="tertiary" href="/contact" onClick={closeMenu} icon={<ArrowIcon size={16} />}>Let&apos;s talk</Button>}<ThemeSwitch horizontal /></div>
+      </div></div>, document.body)}
+    </header>;
+  }
+
   if (navigationStyle === "floating-rail") {
     return <header data-navigation-style="floating-rail" className={`${styles.floatingRail} ${readingNavHidden ? styles.floatingRailHidden : ""}`}>
       <Link className={styles.railBrand} href="/" aria-label="Home"><LogoIcon identity={logoIdentity} imageUrl={logoIconImage} /></Link>
@@ -193,7 +190,7 @@ export function NavClient({ links, logoIdentity, logoImage, logoIconImage, navig
   }
 
   if (navigationStyle === "masthead") {
-    return <header data-navigation-style="masthead" data-masthead-collapsed={mastheadCollapsed || undefined} className={`${styles.masthead} ${readingNavHidden ? styles.mastheadReadingHidden : ""}`}>
+    return <header data-navigation-style="masthead" className={`${styles.masthead} ${readingNavHidden ? styles.mastheadReadingHidden : ""}`}>
       <div className={styles.mastheadBrandRow}>
         <div className={styles.mastheadTheme}><ThemeSwitch horizontal /></div>
         <Link className={styles.mastheadLogo} href="/" aria-label="Home"><Logo variant="compact" identity={logoIdentity} imageUrl={logoImage} navMobile="responsive" /></Link>

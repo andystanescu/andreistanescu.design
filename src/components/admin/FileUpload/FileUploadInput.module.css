@@ -1,0 +1,5 @@
+.input{font-family:var(--font-family-body);font-size:14px;color:var(--text-secondary)}
+.input::file-selector-button{margin-right:var(--space-150);padding:var(--space-100) var(--space-200);border:1px solid var(--border-default);border-radius:var(--radius-md);background:var(--bg-subtle);color:var(--text-primary);font:500 13px var(--font-family-body);cursor:pointer;transition:background-color .15s ease,border-color .15s ease}
+.input::file-selector-button:hover{background:var(--bg-inset);border-color:var(--accent-foundation)}
+.input:focus-visible{outline:2px solid var(--border-focus);outline-offset:2px}
+.visuallyHidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

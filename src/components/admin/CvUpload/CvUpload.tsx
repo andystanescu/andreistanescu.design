@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { AdminIcon } from "@/components/admin/AdminIcon/AdminIcon";
+import { FileUploadInput } from "@/components/admin/FileUpload/FileUploadInput";
 import styles from "./CvUpload.module.css";
 
 function formatSize(bytes: number) {
@@ -33,7 +34,7 @@ export function CvUpload({ currentUrl, currentName, currentSize }: { currentUrl:
         </div>
       </div>
     </div>
-    <input ref={inputRef} className={styles.input} type="file" name="about_cv" accept="application/pdf,.pdf" tabIndex={-1} aria-label="Upload CV PDF" onChange={(event) => {
+    <FileUploadInput ref={inputRef} visuallyHidden name="about_cv" accept="application/pdf,.pdf" tabIndex={-1} aria-label="Upload CV PDF" onChange={(event) => {
       const selected = event.target.files?.[0];
       if (!selected) return;
       if (selected.type !== "application/pdf" || selected.size > 5 * 1024 * 1024) { setError("Choose a PDF no larger than 5 MB."); event.target.value = ""; setFile(null); return; }

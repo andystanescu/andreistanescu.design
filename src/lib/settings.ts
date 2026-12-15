@@ -1,5 +1,6 @@
 import { db } from "@/lib/db";
 import { persistDefaultTheme, persistPublishedTheme } from "@/lib/themePersistence";
+import { isNavigationStyle, type NavigationStyle } from "@/lib/navigationStyle";
 
 export type SettingsMap = {
   author_name: string;
@@ -7,7 +8,7 @@ export type SettingsMap = {
   site_meta_title: string;
   site_meta_description: string;
   logo_identity: "business" | "personal";
-  navigation_style: "default" | "masthead" | "islands" | "menu-first" | "floating-rail";
+  navigation_style: NavigationStyle;
   work_outcome_title: string;
   work_outcome_body: string;
   approach_principle_eyebrow: string;
@@ -157,7 +158,7 @@ export function getSettings(): SettingsMap {
     site_meta_title: siteMetaTitle,
     site_meta_description: siteMetaDescription,
     logo_identity: logoIdentity,
-    navigation_style: map.navigation_style === "masthead" || map.navigation_style === "islands" || map.navigation_style === "menu-first" || map.navigation_style === "floating-rail" ? map.navigation_style : "default",
+    navigation_style: isNavigationStyle(map.navigation_style) ? map.navigation_style : "default",
     work_outcome_title: map.work_outcome_title ?? "Better systems make better work repeatable.",
     work_outcome_body: map.work_outcome_body ?? "Clarity compounds: decisions become easier, teams move with more confidence and products improve over time.",
     approach_principle_eyebrow: map.approach_principle_eyebrow ?? "THE PRINCIPLE",

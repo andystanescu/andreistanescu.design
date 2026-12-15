@@ -1,5 +1,6 @@
 "use client";
 import { SegmentedToggle } from "@/components/admin/SegmentedToggle/SegmentedToggle";
+import type { NavigationStyle } from "@/lib/navigationStyle";
 import { StatusBanner } from "@/components/admin/StatusBanner/StatusBanner";
 
 import { createContext, useContext, useState, type ReactNode } from "react";
@@ -111,7 +112,7 @@ function Example({ title, rule, children, code }: { title: string; rule: string;
   return <article className={styles.example}><div className={styles.exampleHeader}><h3 className="heading-03">{title}</h3><p className="body-small">{rule}</p></div><div className={styles.canvas}>{children}</div>{usage && <details className={styles.sourceDetails}><summary>Usage code</summary><CodeBlock label="Example usage · TSX" code={usage} /></details>}</article>;
 }
 
-export function DesignSystem({ palettes, icons, iconSources, section, sources, identity, logoImage, logoIconImage, navigationStyle, extensionExamples }: { palettes: Record<"primary" | "secondary" | "accent" | "neutral", Palette>; icons: string[]; iconSources: Record<string, string>; section?: string; sources: Source[]; identity: "personal" | "business"; logoImage: string; logoIconImage: string; navigationStyle: "default" | "masthead" | "islands" | "menu-first" | "floating-rail"; extensionExamples: DesignSystemExample[] }) {
+export function DesignSystem({ palettes, icons, iconSources, section, sources, identity, logoImage, logoIconImage, navigationStyle, extensionExamples }: { palettes: Record<"primary" | "secondary" | "accent" | "neutral", Palette>; icons: string[]; iconSources: Record<string, string>; section?: string; sources: Source[]; identity: "personal" | "business"; logoImage: string; logoIconImage: string; navigationStyle: NavigationStyle; extensionExamples: DesignSystemExample[] }) {
   const [notice, setNotice] = useState("");
   const [emptyAction, setEmptyAction] = useState(false);
   const [toggle, setToggle] = useState(false);

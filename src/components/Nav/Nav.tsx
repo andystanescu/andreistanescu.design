@@ -12,5 +12,5 @@ export async function Nav() {
   const links = getNavLinks();
   const token = (await cookies()).get(SESSION_COOKIE_NAME)?.value;
   if (verifySessionToken(token)) links.push({ label: "Admin", href: "/admin" });
-  return <NavClient links={links} logoIdentity={settings.logo_identity} logoImage={settings.logo_image} logoIconImage={settings.logo_icon_image} navigationStyle={settings.navigation_style} />;
+  return <NavClient links={links} logoIdentity={settings.logo_identity} logoImage={settings.logo_image} logoIconImage={settings.logo_icon_image} navigationStyle={settings.navigation_style} authorImage={settings.about_hero_image} authorName={settings.author_name} />;
 }

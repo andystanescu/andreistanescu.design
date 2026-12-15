@@ -34,7 +34,7 @@ export default async function AdminPagesPage({ searchParams }: { searchParams: P
           Arrange the public navigation in the preview. Use each page&apos;s settings to change its label or whether it appears in the navigation.
         </p>
       </div>
-      <NavigationPreview items={navPages.map((page) => ({ id: page.slug, label: page.nav_label || page.title }))} logoIdentity={settings.logo_identity} logoImage={settings.logo_image} logoIconImage={settings.logo_icon_image} initialStyle={settings.navigation_style} />
+      <NavigationPreview items={navPages.map((page) => ({ id: page.slug, label: page.nav_label || page.title }))} logoIdentity={settings.logo_identity} logoImage={settings.logo_image} logoIconImage={settings.logo_icon_image} authorImage={settings.about_hero_image} initialStyle={settings.navigation_style} />
 
       <div className={styles.pageColumns}>
         {otherPages.length > 0 && <section className={styles.pageColumn}>

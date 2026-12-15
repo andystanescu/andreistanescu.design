@@ -12,7 +12,6 @@
 .remove{border-color:transparent;color:var(--text-primary)}
 .choose:hover,.remove:hover{border-color:var(--accent-foundation)}
 .choose:focus-visible,.remove:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
-.input{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .helper{color:var(--text-tertiary);font:400 14px/1.6 var(--font-family-body)}
 .error{color:var(--text-error);font:400 14px/1.6 var(--font-family-body)}
 @media(max-width:600px){.fileRow{flex-wrap:wrap}.fileInfo{flex:1 1 calc(100% - 64px)}.actions{width:100%;justify-content:flex-end}}

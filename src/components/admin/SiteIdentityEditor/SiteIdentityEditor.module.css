@@ -20,7 +20,6 @@
 .logoFallback>span{flex-shrink:0;transform:scale(.65)}
 .logoPreview:hover{border-color:var(--text-accent)}
 .logoPreview:focus-within{outline:2px solid var(--border-focus);outline-offset:2px}
-.logoFileInput{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .logoVariant:has(.logoFileInput:focus-visible) .logoPreview{outline:2px solid var(--border-focus);outline-offset:2px}
 .uploadIcon{position:absolute;right:var(--space-200);bottom:var(--space-200);display:grid;place-items:center;width:var(--space-400);height:var(--space-400);border:1px solid var(--border-default);border-radius:var(--radius-md);background:var(--bg-surface);color:var(--text-primary);pointer-events:none}
 .uploadIcon svg{width:var(--space-200);height:var(--space-200)}

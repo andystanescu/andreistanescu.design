@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useObjectUrl } from "@/components/admin/useObjectUrl";
+import { FileUploadInput } from "@/components/admin/FileUpload/FileUploadInput";
 import styles from "./ImageField.module.css";
 
 type ImageFieldProps = {
@@ -24,11 +25,9 @@ export function ImageField({ name, currentUrl }: ImageFieldProps) {
         style={preview ? { backgroundImage: `url(${preview})` } : undefined}
         aria-hidden="true"
       />
-      <input
-        type="file"
+      <FileUploadInput
         name={name}
         accept="image/*"
-        className={styles.fileInput}
         onChange={(e) => {
           const file = e.target.files?.[0];
           if (file) setPreview(create(file));

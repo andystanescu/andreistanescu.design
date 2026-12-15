@@ -5,6 +5,7 @@ import { DashboardGreeting } from "@/components/admin/DashboardGreeting/Dashboar
 import { EngagementOverview } from "@/components/admin/EngagementOverview/EngagementOverview";
 import { ContentPerformance } from "@/components/admin/ContentPerformance/ContentPerformance";
 import { VisitorJourneys } from "@/components/admin/VisitorJourneys/VisitorJourneys";
+import { EmptyState } from "@/components/EmptyState/EmptyState";
 import { readContentPerformance } from "@/lib/contentPerformance";
 import { readEngagementOverview } from "@/lib/engagementOverview";
 import { getEngagementDashboardData, type EngagementRange } from "@/lib/analytics";
@@ -76,7 +77,7 @@ export default async function AdminHomePage({ searchParams }: { searchParams?: P
       <p className={styles.coverageNote}>This range applies to engagement, content signals and journeys. Published and draft counts are all-time totals.</p>
       <EngagementOverview data={overview} range={range} />
       <details className={styles.countingDetails}>
-        <summary>How this is counted</summary>
+        <summary>How this is counted <span className={styles.disclosureIcon} aria-hidden="true" /></summary>
         <div className={styles.countingContent}>
           <p><strong>Sessions.</strong> A session is a single browser tab, not an identified person. The overview includes only sessions classified as likely human; the detailed reports below also include uncertain sessions. Of the sessions in this range, {engagement.counts.uncertain} remain uncertain and {engagement.counts.likelyBot + engagement.counts.verifiedBot} are classified as automation ({engagement.counts.verifiedBot} verified, {engagement.counts.likelyBot} likely). Classification is a best-effort estimate, not identity verification.</p>
           <p><strong>Enquiries.</strong> Counts include non-blocked contact submissions received during the selected period, whether or not the email notification was delivered. New submissions can be associated with a tab session when tracking is available; this does not establish which page caused the enquiry. Previously blocked submissions that were manually unblocked are included.</p>
@@ -98,15 +99,15 @@ export default async function AdminHomePage({ searchParams }: { searchParams?: P
           <p className={styles.coverageNote}>{insightsAvailable() ? "Drafts and scheduled articles, missing essentials, and metadata that needs correction." : "Drafts, missing essentials, and metadata that needs correction."}</p>
           {contentChecks.length ? <>
             {visibleContentChecks.map((item, index) => <Link key={`${item.href}-${item.group}-${item.detail}-${index}`} href={item.href} className={styles.attentionRow}><span className={styles.alert} aria-hidden="true">!</span><span><strong>{item.label}</strong><small className={styles.attentionDetail}>{item.group} · {item.detail}</small></span><span className={styles.attentionAction}>Fix →</span></Link>)}
-            {remainingContentChecks.length > 0 && <details className={styles.queueMore}><summary>Show {remainingContentChecks.length} more items</summary>{remainingContentChecks.map((item, index) => <Link key={`${item.href}-${item.group}-${item.detail}-${index + 5}`} href={item.href} className={styles.attentionRow}><span className={styles.alert} aria-hidden="true">!</span><span><strong>{item.label}</strong><small className={styles.attentionDetail}>{item.group} · {item.detail}</small></span><span className={styles.attentionAction}>Fix →</span></Link>)}</details>}
-          </> : <p className={styles.queueEmpty}>No publishing, essential-content or metadata issues found.</p>}
+            {remainingContentChecks.length > 0 && <details className={styles.queueMore}><summary>Show {remainingContentChecks.length} more items <span className={styles.disclosureIcon} aria-hidden="true" /></summary>{remainingContentChecks.map((item, index) => <Link key={`${item.href}-${item.group}-${item.detail}-${index + 5}`} href={item.href} className={styles.attentionRow}><span className={styles.alert} aria-hidden="true">!</span><span><strong>{item.label}</strong><small className={styles.attentionDetail}>{item.group} · {item.detail}</small></span><span className={styles.attentionAction}>Fix →</span></Link>)}</details>}
+          </> : <EmptyState variant="inline" headingLevel="h4" showIcon={false} title="No content issues found" description="The current checks found no publishing, essential-content or metadata issues." />}
         </div>
         <div className={styles.actionQueueColumn}>
           <div className={styles.queueColumnHeader}><h3 className="heading-04">Recent submissions</h3><Link href="/admin/submissions" className={styles.queueViewAll}>View all {submissions.length}<span aria-hidden="true">→</span></Link></div>
           {recentSubmissions.length ? <>
             {recentSubmissions.map((submission) => <Link key={submission.id} href={`/admin/submissions?category=${submission.emailed ? "submitted" : "failed"}#submission-${submission.id}`} className={styles.submissionRow}><span className={styles.submissionMeta}><strong>{submission.name}</strong><time>{formatSubmissionDate(submission.created_at)}</time></span><span className={styles.submissionMessage}>{submission.message}</span><small className={styles.attentionAction}>Review submission →</small></Link>)}
-            {olderSubmissions.length > 0 && <details className={styles.queueMore}><summary>Show {olderSubmissions.length} earlier submissions</summary>{olderSubmissions.map((submission) => <Link key={submission.id} href={`/admin/submissions?category=${submission.emailed ? "submitted" : "failed"}#submission-${submission.id}`} className={styles.submissionRow}><span className={styles.submissionMeta}><strong>{submission.name}</strong><time>{formatSubmissionDate(submission.created_at)}</time></span><span className={styles.submissionMessage}>{submission.message}</span><small className={styles.attentionAction}>Review submission →</small></Link>)}</details>}
-          </> : <p className={styles.queueEmpty}>No contact submissions yet.</p>}
+            {olderSubmissions.length > 0 && <details className={styles.queueMore}><summary>Show {olderSubmissions.length} earlier submissions <span className={styles.disclosureIcon} aria-hidden="true" /></summary>{olderSubmissions.map((submission) => <Link key={submission.id} href={`/admin/submissions?category=${submission.emailed ? "submitted" : "failed"}#submission-${submission.id}`} className={styles.submissionRow}><span className={styles.submissionMeta}><strong>{submission.name}</strong><time>{formatSubmissionDate(submission.created_at)}</time></span><span className={styles.submissionMessage}>{submission.message}</span><small className={styles.attentionAction}>Review submission →</small></Link>)}</details>}
+          </> : <EmptyState variant="inline" headingLevel="h4" title="No contact submissions yet" description="New submissions will appear here." />}
         </div>
       </div>
     </section>

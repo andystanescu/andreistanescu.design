@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { EmptyState } from "@/components/EmptyState/EmptyState";
 import styles from "./dashboard-home.module.css";
 
 export type MostReadItem = {
@@ -49,7 +50,7 @@ export function MostReadPanel({ items }: { items: MostReadItem[] }) {
           )}
         </>
       ) : (
-        <p className="body-small" style={{ color: "var(--text-tertiary)" }}>No content views have been recorded yet.</p>
+        <EmptyState variant="inline" headingLevel="h3" title="No content views yet" description="Recorded views will appear here." />
       )}
     </section>
   );

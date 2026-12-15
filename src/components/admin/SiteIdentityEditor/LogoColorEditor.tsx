@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useMemo, useState, type ChangeEvent, type CSSProperties } from "react";
 import { AdminIcon } from "@/components/admin/AdminIcon/AdminIcon";
+import { FileUploadInput } from "@/components/admin/FileUpload/FileUploadInput";
 import { Logo } from "@/components/Logo/Logo";
 import { extractLogoColors, emptyLogoColorMapping, parseLogoColorMapping, recolorLogoSvg, resolveLogoColor, type LogoColorMapping } from "@/lib/logoColors";
 import { THEME_TONES, type PaletteRole, type ThemePalettes } from "@/lib/themePalette";
@@ -43,7 +44,7 @@ export function LogoColorEditor({ label, source, isSvg, savedSource, initialMapp
   return <div className={styles.logoVariant}>
     <span className={styles.logoVariantLabel}>{icon ? "Icon only · favicon" : "Full logo"}</span>
     <input type="hidden" name={field} value={source && isSvg ? JSON.stringify(mapping) : "{}"} />
-    <input id={uploadId} className={styles.logoFileInput} type="file" name={uploadName} accept=".png,.svg,image/png,image/svg+xml" onChange={onUpload} aria-label={`Upload ${icon ? "icon" : "full logo"}`} />
+    <FileUploadInput id={uploadId} className={styles.logoFileInput} visuallyHidden name={uploadName} accept=".png,.svg,image/png,image/svg+xml" onChange={onUpload} aria-label={`Upload ${icon ? "icon" : "full logo"}`} />
     <div className={styles.logoPreviewGrid}>
       {modes.map((theme, index) => {
         const preview = svg ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(recolorLogoSvg(svg, mapping[theme], palettes))}` : source;
