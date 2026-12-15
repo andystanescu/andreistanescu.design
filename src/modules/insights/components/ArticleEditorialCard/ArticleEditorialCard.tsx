@@ -13,7 +13,7 @@ export type ArticleEditorialCardProps = {
   authorImage?: string;
   minutes: number;
   image?: string;
-  variant: "hero" | "cover" | "text";
+  variant: "hero" | "cover" | "text" | "sectionLead";
   className?: string;
 };
 
@@ -26,7 +26,7 @@ export function ArticleEditorialCard({ slug, title, excerpt, topic, date, author
     {variant === "hero" ? <>
       <div className={styles.heroBody}>{kicker}<div className={styles.heroRow}><h2 className={`display-large ${styles.title}`}>{title}</h2><div className={styles.heroDetails}><p className={`body-large ${styles.excerpt}`}>{excerpt}</p>{author && <p className={styles.byline}>{authorImage && <img src={authorImage} alt="" aria-hidden="true" />}<span>{author}</span></p>}{action}</div></div></div>
       {media}
-    </> : variant === "cover" ? <>
+    </> : variant === "cover" || variant === "sectionLead" ? <>
       {media}<div className={styles.coverBody}>{kicker}<h3 className={`heading-01 ${styles.title}`}>{title}</h3><p className={`body-default ${styles.excerpt}`}>{excerpt}</p>{action}</div>
     </> : <>
       <div className={styles.margin}>{date && <time>{date}</time>}<span>{readTime}</span></div>

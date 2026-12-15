@@ -144,6 +144,7 @@
 }
 .homepageSectionList { max-width: none; width: 100%; }
 .contentCardList { max-width: none; width: 100%; }
+.contactPageForm:has([role="tabpanel"][id$="-panel-contact-content"]:not([hidden])) > .formActions { display: none; }
 .serviceCategoryList { max-width: none; width: 100%; }
 .serviceSectionOrderItem { min-width:0; }
 .serviceSectionOrderItem > :last-child { flex:1; min-width:0; }

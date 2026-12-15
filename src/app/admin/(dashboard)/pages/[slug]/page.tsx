@@ -34,12 +34,12 @@ export default async function EditPagePage({
     <>
       {error && <p style={{ color: "var(--border-error)" }}>{error}</p>}
       <form
-        className={styles.form}
+        className={`${styles.form} ${contactSettings ? styles.contactPageForm : ""}`}
         action={`/api/admin/pages/${page.slug}`}
         method="POST"
       >
         {dedicatedPath && <input type="hidden" name="redirect" value={dedicatedPath} />}
-        <AdminContentTabs header={<div className={styles.pageHeader}><h1 className="heading-01">{contactSettings ? "Contact" : `Edit page: ${page.title}`}</h1>{contactSettings && <p className={`body-small ${styles.helper}`}>Edit contact section content in the live previews and control which sections are visible.</p>}</div>} initialTab={contactSettings ? "contact-content" : undefined} tabs={[
+        <AdminContentTabs header={<div className={styles.pageHeader}><h1 className="heading-01">{contactSettings ? "Contact" : `Edit page: ${page.title}`}</h1>{contactSettings && <p className={`body-small ${styles.helper}`}>Edit each section in its live preview. Reorder sections with the handle or arrows. The hero stays at the top.</p>}</div>} initialTab={contactSettings ? "contact-content" : undefined} tabs={[
           ...(contactSettings ? [{ id: "layout", label: "Layout preview", content: <div className={styles.panel}><p className="body-small">Preview of the saved contact page.</p><iframe title="Contact page layout preview" src="/contact" tabIndex={-1} style={{ width: "100%", height: 640, border: "1px solid var(--border-default)", pointerEvents: "none" }} /></div> }, { id: "contact-content", label: "Sections", content: <ContactContentEditor initial={getContactContent()} author={contactSettings.author_name} photo={contactSettings.about_hero_image} testimonials={getTestimonials().map((item) => ({ ...item }))} /> }] : []),
           { id: "details", label: "Details", content: <div>
         <label className={styles.field}>

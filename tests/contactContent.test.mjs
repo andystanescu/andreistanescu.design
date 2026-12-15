@@ -15,3 +15,8 @@ test("contact content safely preserves editable sections and handles invalid dat
   assert.equal(hidden.stepsVisible, false);
   assert.equal(hidden.faqVisible, false);
 });
+
+test("contact section order preserves old pages and repairs incomplete or invalid orders", () => {
+  assert.deepEqual(parseContactContent("{}").sectionOrder, ["testimonials", "steps", "faq"]);
+  assert.deepEqual(parseContactContent(JSON.stringify({ sectionOrder: ["faq", "faq", "unknown", "testimonials"] })).sectionOrder, ["faq", "testimonials", "steps"]);
+});
