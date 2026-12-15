@@ -1,3 +1,4 @@
+import { SegmentedToggle } from "@/components/admin/SegmentedToggle/SegmentedToggle";
 import type { Page } from "@/lib/pages";
 import { RichTextEditor } from "@/components/admin/RichTextEditor/RichTextEditor";
 import { getSettings } from "@/lib/settings";
@@ -50,11 +51,7 @@ export function PageSettingsForm({ page, error, redirect, note }: PageSettingsFo
         </label>
 
         {page.slug !== "home" && (
-          <label className={styles.checkboxField}>
-            <input type="checkbox" name="visible" defaultChecked={!!page.visible} />
-            <span className={styles.switch} aria-hidden="true" />
-            <span className="body-default">Publish page on the site</span>
-          </label>
+          <SegmentedToggle name="visible" label="Page publication" onLabel="Published" offLabel="Draft" defaultChecked={!!page.visible} />
         )}
 
         <label className={styles.field}>
@@ -70,15 +67,7 @@ export function PageSettingsForm({ page, error, redirect, note }: PageSettingsFo
           />
         </label>
 
-        <label className={styles.checkboxField}>
-          <input
-            type="checkbox"
-            name="show_in_nav"
-            defaultChecked={!!page.show_in_nav}
-          />
-          <span className={styles.switch} aria-hidden="true" />
-          <span className="body-default">Show in main nav</span>
-        </label>
+        <SegmentedToggle name="show_in_nav" label="in main nav" onLabel="Show" offLabel="Hide" defaultChecked={!!page.show_in_nav} />
 
         <label className={styles.field}>
           <span className="label-small" style={{ color: "var(--text-secondary)" }}>

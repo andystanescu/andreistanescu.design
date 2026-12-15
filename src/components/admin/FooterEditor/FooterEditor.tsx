@@ -1,5 +1,6 @@
 "use client";
 
+import { SegmentedToggle } from "@/components/admin/SegmentedToggle/SegmentedToggle";
 import { useState, type KeyboardEvent } from "react";
 import { Logo } from "@/components/Logo/Logo";
 import styles from "@/app/admin/(dashboard)/admin.module.css";
@@ -35,8 +36,8 @@ export function FooterEditor({ initial, logoIdentity, logoImage, extensionSectio
     <div className={previewStyles.layout}>
       <form className={styles.form} action="/api/admin/footer" method="POST">
         <input type="hidden" name="footer_message" value={draft.message} /><input type="hidden" name="footer_contact_label" value={draft.label} /><input type="hidden" name="footer_copyright" value={draft.copyright} /><input type="hidden" name="footer_contact_title" value={draft.contactTitle} /><input type="hidden" name="footer_contact_message" value={draft.contactMessage} />
-        {extensionSections.map((section) => <label className={styles.checkboxField} key={section.settingKey}><input type="checkbox" name={section.settingKey} checked={sectionVisibility[section.settingKey] ?? false} onChange={(event) => setSectionVisibility({ ...sectionVisibility, [section.settingKey]: event.target.checked })} /><span className={styles.switch} aria-hidden="true" /><span className="body-default">Show {section.title}</span></label>)}
-        {([ ["navigation", "Navigation"], ["contact", "Contact"] ] as const).map(([key, label]) => <label className={styles.checkboxField} key={key}><input type="checkbox" name={`footer_show_${key}`} checked={draft[key]} onChange={(event) => setDraft({ ...draft, [key]: event.target.checked })} /><span className={styles.switch} aria-hidden="true" /><span className="body-default">Show {label}</span></label>)}
+        {extensionSections.map((section) => <SegmentedToggle key={section.settingKey} name={section.settingKey} label={section.title} onLabel="Show" offLabel="Hide" checked={sectionVisibility[section.settingKey] ?? false} onCheckedChange={(value) => setSectionVisibility({ ...sectionVisibility, [section.settingKey]: value })} />)}
+        {([ ["navigation", "Navigation"], ["contact", "Contact"] ] as const).map(([key, label]) => <SegmentedToggle key={key} name={`footer_show_${key}`} label={label} onLabel="Show" offLabel="Hide" checked={draft[key]} onCheckedChange={(value) => setDraft({ ...draft, [key]: value })} />)}
         <div className={styles.formActions}><button type="button" className={styles.tertiaryButton} onClick={() => { setDraft(initial); setSectionVisibility(Object.fromEntries(extensionSections.map((section) => [section.settingKey, section.visible]))); }}>Discard changes</button><button type="submit" className={styles.submit}>Save footer</button></div>
       </form>
       <div className={previewStyles.preview} aria-label="Footer preview">

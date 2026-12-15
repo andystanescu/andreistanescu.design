@@ -1,5 +1,6 @@
 "use client";
 
+import { SegmentedToggle } from "@/components/admin/SegmentedToggle/SegmentedToggle";
 import { useState } from "react";
 import { TagSuggestions } from "@/components/admin/TagSuggestions/TagSuggestions";
 import { AdminIcon } from "@/components/admin/AdminIcon/AdminIcon";
@@ -35,7 +36,7 @@ export function InsightEditor({ action, categories, settingsAuthor, relatedReadi
         <TagEditor initialValue={String(value("tags"))} existingTags={existingTags} />
         <label className={styles.field}><span className="label-small">Published date</span><input type="date" name="published_at" defaultValue={dateInputValue(String(value("published_at")) || todayInputValue())} className={styles.input} /></label>
         <label className={styles.field}><span className="label-small">Schedule publishing (UK time)</span><input type="datetime-local" name="scheduled_at" defaultValue={String(value("scheduled_at"))} className={styles.input} /><span className="body-small" style={{ color: "var(--text-tertiary)" }}>Leave empty to publish immediately when Published is enabled.</span></label>
-        <label className={styles.checkboxField}><input type="checkbox" name="published" defaultChecked={Boolean(insight?.published)} /><span className={styles.switch} aria-hidden="true" /><span className="body-default">Published</span></label>
+        <SegmentedToggle name="published" label="Publication status" onLabel="Published" offLabel="Draft" defaultChecked={Boolean(insight?.published)} />
     </section>
     <section id="insight-panel-body" role="tabpanel" aria-label="Body" hidden={tab !== "body"} className={editorStyles.panel}>
         <div className={`${styles.field} ${styles.fieldWide}`}><span className="label-small">Body</span><RichTextEditor name="body" defaultValue={String(value("body"))} relatedReadings={relatedReadings} /></div>

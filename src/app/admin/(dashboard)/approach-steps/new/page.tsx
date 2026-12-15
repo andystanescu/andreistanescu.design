@@ -1,3 +1,4 @@
+import { SegmentedToggle } from "@/components/admin/SegmentedToggle/SegmentedToggle";
 import Link from "next/link";
 import { ImageField } from "@/components/admin/ImageField/ImageField";
 import styles from "../../admin.module.css";
@@ -40,15 +41,9 @@ export default async function NewApproachStepPage({
           <ImageField name="icon" />
         </label>
 
-        <label className={styles.checkboxField}>
-          <input type="checkbox" name="show_on_homepage" defaultChecked />
-          <span className="body-default">Show on homepage</span>
-        </label>
+        <SegmentedToggle name="show_on_homepage" label="on homepage" onLabel="Show" offLabel="Hide" defaultChecked />
 
-        <label className={styles.checkboxField}>
-          <input type="checkbox" name="published" defaultChecked />
-          <span className="body-default">Published</span>
-        </label>
+        <SegmentedToggle name="published" label="Publication status" onLabel="Published" offLabel="Draft" defaultChecked />
 
         <div className={styles.formActions}>
           <Link href="/admin/approach-steps" className={styles.tertiaryButton}>Cancel</Link>

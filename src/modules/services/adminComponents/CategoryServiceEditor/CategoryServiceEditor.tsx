@@ -1,5 +1,6 @@
 "use client";
 
+import { SegmentedToggle } from "@/components/admin/SegmentedToggle/SegmentedToggle";
 import { useDeferredValue, useState, type ReactNode } from "react";
 import { useCategoryEditor } from "@/components/admin/CategoryEditor/CategoryEditor";
 import { ImageField } from "@/components/admin/ImageField/ImageField";
@@ -50,9 +51,7 @@ export function CategoryServiceEditor({ service, initialTemplate }: {
     const index = sectionOrder.indexOf(key);
     return <><button type="button" disabled={index === 0} aria-label={`Move ${key} up`} onClick={(event) => { event.preventDefault(); event.stopPropagation(); moveSection(key, index - 1); }}><AdminIcon name="direction-arrow-up" /></button><button type="button" disabled={index === sectionOrder.length - 1} aria-label={`Move ${key} down`} onClick={(event) => { event.preventDefault(); event.stopPropagation(); moveSection(key, index + 1); }}><AdminIcon name="direction-arrow-down" /></button></>;
   };
-  const visibilityToggle = (key: ServiceSectionKey, label: string) => <label className={styles.checkboxField} onClick={(event) => event.stopPropagation()} onKeyDown={(event) => event.stopPropagation()}>
-    <input type="checkbox" role="switch" aria-label={`${label} visible on site`} checked={sectionVisible(sectionSettings, key, template)} onChange={(event) => setVisible(key, event.target.checked)} /><span className={styles.switch} aria-hidden="true" /><span className="body-small">Visible on site</span>
-  </label>;
+  const visibilityToggle = (key: ServiceSectionKey, label: string) => <span onClick={(event) => event.stopPropagation()} onKeyDown={(event) => event.stopPropagation()}><SegmentedToggle label={`${label} visible on site`} hideLabel onLabel="Show" offLabel="Hide" checked={sectionVisible(sectionSettings, key, template)} onCheckedChange={(value) => setVisible(key, value)} /></span>;
   const controls = (layout: SectionLayoutKey) => <div className={styles.form} style={{ padding: "var(--space-300)" }}>
     <fieldset className={navigationStyles.styleOptions}><legend>Section layout</legend><div className={filterStyles.filters}>{SECTION_LAYOUT_OPTIONS[layout].map(([id, label]) => <FilterPill key={id} selected={canonicalSectionLayout(layout, sectionLayout(sectionSettings, layout, template)) === id} onClick={() => { if (canonicalSectionLayout(layout, sectionLayout(sectionSettings, layout, template)) !== id) setLayout(layout, id); }}>{label}</FilterPill>)}</div></fieldset>
   </div>;
@@ -113,7 +112,7 @@ export function CategoryServiceEditor({ service, initialTemplate }: {
   };
 return <>
     <input type="hidden" name="service_editor" value="1" />
-    <label className={styles.checkboxField}><input type="checkbox" role="switch" name="service_enabled" checked={enabled} onChange={(event) => setEnabled(event.target.checked)} /><span className={styles.switch} aria-hidden="true" /><span className="body-default">Dedicated service</span></label>
+    <SegmentedToggle name="service_enabled" label="Dedicated service" checked={enabled} onCheckedChange={setEnabled} />
     <p className="body-small">Save changes to update whether the dedicated service is published. Turning it off retains its page content.</p>
     <div className={styles.form} hidden={!enabled} style={{ display: enabled ? undefined : "none" }}>
       <label className={styles.field}><span className="label-small">Service URL slug</span><input className={styles.input} name="slug" defaultValue={service?.slug ?? ""} placeholder="Generated automatically if left empty" /><small>Used in /services/…</small></label>
@@ -153,7 +152,7 @@ return <>
         </SectionCard></div>
       </div>
       <label className={styles.field}><span className="label-small">Icon</span><ImageField name="icon" currentUrl={service?.icon} /></label>
-      <label className={styles.checkboxField}><input type="checkbox" name="show_on_homepage" defaultChecked={Boolean(service?.show_on_homepage)} /><span className={styles.switch} aria-hidden="true" /><span className="body-default">Show on homepage</span></label>
+      <SegmentedToggle name="show_on_homepage" label="Homepage" onLabel="Show" offLabel="Hide" defaultChecked={Boolean(service?.show_on_homepage)} />
     </div>
   </>;
 }

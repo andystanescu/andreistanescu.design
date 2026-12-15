@@ -1,3 +1,4 @@
+import { SegmentedToggle } from "@/components/admin/SegmentedToggle/SegmentedToggle";
 import Link from "next/link";
 import { ImageField } from "@/components/admin/ImageField/ImageField";
 import styles from "../../admin.module.css";
@@ -40,10 +41,7 @@ export default async function NewPhilosophyItemPage({
           <ImageField name="icon" />
         </label>
 
-        <label className={styles.checkboxField}>
-          <input type="checkbox" name="published" defaultChecked />
-          <span className="body-default">Published</span>
-        </label>
+        <SegmentedToggle name="published" label="Publication status" onLabel="Published" offLabel="Draft" defaultChecked />
 
         <div className={styles.formActions}>
           <Link href="/admin/about-philosophy" className={styles.tertiaryButton}>Cancel</Link>

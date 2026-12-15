@@ -1,4 +1,5 @@
 "use client";
+import { SegmentedToggle } from "@/components/admin/SegmentedToggle/SegmentedToggle";
 import { Children, isValidElement, useState, type ReactNode } from "react";
 import Link from "next/link";
 import type { ContactContent, ContactPair } from "@/lib/contactContent";
@@ -17,7 +18,7 @@ function Editable({ value, label, onChange, className = "" }: { value: string; l
 function Section({ title, children, visible, onVisibilityChange }: { title: string; children: ReactNode; visible?: boolean; onVisibilityChange?: (visible: boolean) => void }) {
   const [controls, previewWrapper] = Children.toArray(children);
   const preview = isValidElement<{ children: ReactNode }>(previewWrapper) ? Children.toArray(previewWrapper.props.children)[1] : null;
-  return <li className={admin.listItem}><SectionCard label={title} hidden={visible === false}><SectionLivePreview sectionKey={title} page="contact" preview={preview}><div>{controls}<div className={styles.sectionActions}>{onVisibilityChange && <label className={admin.checkboxField}><input type="checkbox" checked={visible} onChange={(event) => onVisibilityChange(event.target.checked)} /><span className={admin.switch} /><span className="body-default">Visible on site</span></label>}<div className={admin.formActions}><Link href="/admin/contact" className={admin.tertiaryButton}>Cancel</Link><button type="submit" className={admin.submit}><span className="label-button">Save changes</span></button></div></div></div></SectionLivePreview></SectionCard></li>;
+  return <li className={admin.listItem}><SectionCard label={title} hidden={visible === false}><SectionLivePreview sectionKey={title} page="contact" preview={preview}><div>{controls}<div className={styles.sectionActions}>{onVisibilityChange && <SegmentedToggle label="Visible on site" onLabel="Show" offLabel="Hide" checked={visible} onCheckedChange={onVisibilityChange} />}<div className={admin.formActions}><Link href="/admin/contact" className={admin.tertiaryButton}>Cancel</Link><button type="submit" className={admin.submit}><span className="label-button">Save changes</span></button></div></div></div></SectionLivePreview></SectionCard></li>;
 }
 export function ContactContentEditor({ initial, author, photo, testimonials }: { initial: ContactContent; author: string; photo: string; testimonials: Testimonial[] }) {
   const [data, setData] = useState(initial);

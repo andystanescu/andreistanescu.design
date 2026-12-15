@@ -1,3 +1,4 @@
+import { SegmentedToggle } from "@/components/admin/SegmentedToggle/SegmentedToggle";
 import type { AboutSection } from "@/lib/about";
 import type { HomepageSection } from "@/lib/homepage";
 import type { ReactNode } from "react";
@@ -58,7 +59,7 @@ export function InlineSectionCard({ section, label, parent, fixed = false, reord
             <label className={adminStyles.field}><span className="label-small">Primary button destination</span><input name="cta_primary_href" defaultValue={(section as HomepageSection).cta_primary_href} className={adminStyles.input} /></label>
             <label className={adminStyles.field}><span className="label-small">Secondary button destination</span><input name="cta_secondary_href" defaultValue={(section as HomepageSection).cta_secondary_href} className={adminStyles.input} /></label>
           </>}
-          <label className={adminStyles.checkboxField}><input type="checkbox" name="visible" defaultChecked={!!section.visible} /><span className={adminStyles.switch} /><span className="body-default">Visible on site</span></label>
+          <SegmentedToggle name="visible" label="Visible on site" onLabel="Show" offLabel="Hide" defaultChecked={!!section.visible} />
           <div className={adminStyles.formActions}><a href="" className={adminStyles.tertiaryButton}>Cancel</a><button type="submit" className={adminStyles.submit}><span className="label-button">Save section</span></button></div>
         </form>
         </SectionLivePreview>

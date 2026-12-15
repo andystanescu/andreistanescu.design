@@ -1,3 +1,4 @@
+import { SegmentedToggle } from "@/components/admin/SegmentedToggle/SegmentedToggle";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
@@ -17,7 +18,7 @@ export default async function EditTestimonial({ params }: { params: Promise<{ id
       <label className={styles.field}><span>Name</span><input className={styles.input} name="name" defaultValue={item.name} required maxLength={200} /></label>
       <label className={styles.field}><span>Title and company</span><input className={styles.input} name="title_company" defaultValue={item.title_company} maxLength={300} /></label>
       <label className={styles.field}><span>Source</span><input className={styles.input} name="source" defaultValue={item.source} maxLength={1000} /><small>For a linked recommendation, enter its full URL.</small></label>
-      <label className={styles.checkboxField}><input type="checkbox" name="published" defaultChecked={!!item.published} /><span className={styles.switch} /><span>Published</span></label>
+      <SegmentedToggle name="published" label="Publication status" onLabel="Published" offLabel="Draft" defaultChecked={!!item.published} />
       <div className={styles.formActions}><Link className={styles.tertiaryButton} href="/admin/testimonials">Cancel</Link><button className={styles.submit} type="submit">Save testimonial</button></div>
     </form></>;
 }

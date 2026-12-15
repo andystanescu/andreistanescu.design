@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { AdminIcon } from "@/components/admin/AdminIcon/AdminIcon";
+import { SegmentedToggle } from "@/components/admin/SegmentedToggle/SegmentedToggle";
 import { db } from "@/lib/db";
 import type { Insight } from "@/modules/insights/insights";
 import { ReorderableList } from "@/components/admin/ReorderableList/ReorderableList";
@@ -38,7 +39,7 @@ export default async function AdminInsightsPage({ searchParams }: { searchParams
       ) : (
         <ReorderableList
           key={status}
-          className={styles.list}
+          className={`${styles.list} ${styles.contentCardList}`}
           itemClassName={styles.listItem}
           reorderUrl="/api/admin/insights/reorder"
           items={insights.map((insight, index) => ({
@@ -81,10 +82,9 @@ export default async function AdminInsightsPage({ searchParams }: { searchParams
                       <AdminIcon name="action-delete" />
                     </button>
                   </form>
-                  <form action={`/api/admin/insights/${insight.id}/toggle`} method="POST">
-                    <button type="submit" className={`${styles.publishSwitch} ${insight.published ? styles.publishSwitchOn : ""}`} aria-label={insight.published ? "Unpublish article" : "Publish article"} aria-pressed={Boolean(insight.published)} title={insight.published ? "Unpublish article" : "Publish article"}>
-                      <span className={styles.publishSwitchKnob} aria-hidden="true" />
-                    </button>
+                  <form className={styles.publicationForm} action={`/api/admin/insights/${insight.id}/toggle`} method="POST">
+                    <SegmentedToggle label={`Publication status for ${insight.title}`} hideLabel onLabel="Published" offLabel="Draft" defaultChecked={Boolean(insight.published)} autoSubmit />
+                    <noscript><button type="submit">Change publication status</button></noscript>
                   </form>
                 </div>
               </>

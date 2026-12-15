@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { AdminIcon } from "@/components/admin/AdminIcon/AdminIcon";
+import { SegmentedToggle } from "@/components/admin/SegmentedToggle/SegmentedToggle";
 import { db } from "@/lib/db";
 import type { CaseStudy } from "@/data/caseStudies";
 import { ReorderableList } from "@/components/admin/ReorderableList/ReorderableList";
@@ -38,7 +39,7 @@ export default async function AdminCaseStudiesPage({ searchParams }: { searchPar
       ) : (
         <ReorderableList
           key={status}
-          className={styles.list}
+          className={`${styles.list} ${styles.contentCardList}`}
           itemClassName={styles.listItem}
           reorderUrl="/api/admin/case-studies/reorder"
           items={caseStudies.map((study, index) => ({
@@ -84,10 +85,9 @@ export default async function AdminCaseStudiesPage({ searchParams }: { searchPar
                       <AdminIcon name="action-delete" />
                     </button>
                   </form>
-                  <form action={`/api/admin/case-studies/${study.id}/toggle`} method="POST">
-                    <button type="submit" className={`${styles.publishSwitch} ${study.published ? styles.publishSwitchOn : ""}`} aria-label={study.published ? "Unpublish case study" : "Publish case study"} aria-pressed={Boolean(study.published)} title={study.published ? "Unpublish case study" : "Publish case study"}>
-                      <span className={styles.publishSwitchKnob} aria-hidden="true" />
-                    </button>
+                  <form className={styles.publicationForm} action={`/api/admin/case-studies/${study.id}/toggle`} method="POST">
+                    <SegmentedToggle label={`Publication status for ${study.title}`} hideLabel onLabel="Published" offLabel="Draft" defaultChecked={Boolean(study.published)} autoSubmit />
+                    <noscript><button type="submit">Change publication status</button></noscript>
                   </form>
                 </div>
               </>

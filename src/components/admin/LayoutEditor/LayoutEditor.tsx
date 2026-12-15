@@ -1,4 +1,5 @@
 "use client";
+import { SegmentedToggle } from "@/components/admin/SegmentedToggle/SegmentedToggle";
 import { StatusBanner } from "@/components/admin/StatusBanner/StatusBanner";
 
 import { useEffect, useRef, useState } from "react";
@@ -85,7 +86,7 @@ export function LayoutEditor({ page, initial, previewOnly = false }: { page: Lay
         <ol>{draft.map((section, index) => <li key={section.key} draggable={!section.fixed && !saving} onDragStart={() => setDragged(section.key)} onDragEnd={() => setDragged(null)} onDragOver={(event) => { if (!section.fixed) event.preventDefault(); }} onDrop={(event) => { event.preventDefault(); if (dragged) move(dragged, index); setDragged(null); }}>
           <strong>{section.label}</strong>
           {section.fixed ? <span className={styles.note}>Fixed position</span> : <div className={styles.rowControls}>
-            <label><input type="checkbox" role="switch" checked={section.visible} onChange={(event) => { setDraft(draft.map((item) => item.key === section.key ? { ...item, visible: event.target.checked } : item)); setMessage(""); }} /> Visible</label>
+            <SegmentedToggle label={`${section.label} visibility`} hideLabel onLabel="Show" offLabel="Hide" checked={section.visible} onCheckedChange={(value) => { setDraft(draft.map((item) => item.key === section.key ? { ...item, visible: value } : item)); setMessage(""); }} />
             <button type="button" disabled={index === 0 || draft[index - 1].fixed} aria-label={`Move ${section.label} up`} onClick={() => move(section.key, index - 1)}><AdminIcon name="direction-arrow-up" /></button>
             <button type="button" disabled={index === draft.length - 1 || draft[index + 1].fixed} aria-label={`Move ${section.label} down`} onClick={() => move(section.key, index + 1)}><AdminIcon name="direction-arrow-down" /></button>
           </div>}

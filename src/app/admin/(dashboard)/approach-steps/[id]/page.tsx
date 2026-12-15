@@ -1,3 +1,4 @@
+import { SegmentedToggle } from "@/components/admin/SegmentedToggle/SegmentedToggle";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
@@ -67,19 +68,9 @@ export default async function EditApproachStepPage({
           <ImageField name="icon" currentUrl={step.icon} />
         </label>
 
-        <label className={styles.checkboxField}>
-          <input
-            type="checkbox"
-            name="show_on_homepage"
-            defaultChecked={!!step.show_on_homepage}
-          />
-          <span className="body-default">Show on homepage</span>
-        </label>
+        <SegmentedToggle name="show_on_homepage" label="on homepage" onLabel="Show" offLabel="Hide" defaultChecked={!!step.show_on_homepage} />
 
-        <label className={styles.checkboxField}>
-          <input type="checkbox" name="published" defaultChecked={!!step.published} />
-          <span className="body-default">Published</span>
-        </label>
+        <SegmentedToggle name="published" label="Publication status" onLabel="Published" offLabel="Draft" defaultChecked={!!step.published} />
 
         <div className={styles.formActions}>
           <Link href="/admin/approach-steps" className={styles.tertiaryButton}>Cancel</Link>

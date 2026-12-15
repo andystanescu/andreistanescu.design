@@ -1,3 +1,4 @@
+import { SegmentedToggle } from "@/components/admin/SegmentedToggle/SegmentedToggle";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
@@ -67,10 +68,7 @@ export default async function EditHighlightItemPage({
           <ImageField name="icon" currentUrl={item.icon} />
         </label>
 
-        <label className={styles.checkboxField}>
-          <input type="checkbox" name="published" defaultChecked={!!item.published} />
-          <span className="body-default">Published</span>
-        </label>
+        <SegmentedToggle name="published" label="Publication status" onLabel="Published" offLabel="Draft" defaultChecked={!!item.published} />
 
         <div className={styles.formActions}>
           <Link href="/admin/about-highlights" className={styles.tertiaryButton}>Cancel</Link>

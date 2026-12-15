@@ -1,5 +1,6 @@
 "use client";
 
+import { SegmentedToggle } from "@/components/admin/SegmentedToggle/SegmentedToggle";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { TagSuggestions } from "@/components/admin/TagSuggestions/TagSuggestions";
 import { AdminIcon } from "@/components/admin/AdminIcon/AdminIcon";
@@ -181,7 +182,7 @@ export function CaseStudyEditor({ study, metrics, assessment, categories, select
         <Field label="The situation"><textarea name="overview_situation" defaultValue={overview.situation} className={adminStyles.textarea} rows={4} /></Field>
         <Field label="What I did"><textarea name="overview_contribution" defaultValue={overview.contribution} className={adminStyles.textarea} rows={4} /></Field>
         <Field label="What changed"><textarea name="overview_change" defaultValue={overview.change} className={adminStyles.textarea} rows={4} /></Field>
-        <label className={adminStyles.checkboxField}><input type="checkbox" name="overview_public" role="switch" defaultChecked={overview.publicWhenProtected} /><span className={adminStyles.switch} aria-hidden="true" /><span>Show overview without a password</span></label>
+        <SegmentedToggle name="overview_public" label="Overview without a password" onLabel="Show" offLabel="Hide" defaultChecked={overview.publicWhenProtected} />
         <p className="body-small">When off, the overview is visible only after a protected case study is unlocked. Unprotected case studies show it normally.</p>
       </section>
 
@@ -233,7 +234,7 @@ export function CaseStudyEditor({ study, metrics, assessment, categories, select
 
       <section id="case-study-panel-content" role="tabpanel" aria-labelledby="case-study-tab-content" hidden={tab !== "content"} className={editorStyles.panel} aria-label="Case study content">
         <p className="body-small">Save keeps your working body in the admin. Publish updates the live body unless Draft is switched on.</p>
-        <div className={`${adminStyles.field} ${adminStyles.fieldWide}`}><span className="label-small" style={{ color: "var(--text-secondary)" }}>Body</span><RichTextEditor key={bodyEditorKey} name="body" defaultValue={bodyValue} allowAssessment assessmentPreview={{ overall: overallLabel, interpretation: assessmentDescription, dimensions: assessmentCriteriaList.map((criterion) => ({ label: criterion.label, score: Number(scores[criterion.key]) || 0 })), categories: activityCategories }} onEditAssessment={() => setTab("assessment")} onContentChange={(html) => { setBodyValue(html); markUnsaved(); }} relatedReadings={relatedReadings} toolbarAddon={<><label className={styles.bodyDraftSwitch}><input type="checkbox" name="body_draft_enabled" checked={bodyDraftEnabled} onChange={(event) => setBodyDraftEnabled(event.target.checked)} /><span aria-hidden="true" /><strong>Draft</strong></label>{bodyDiffersFromLive && <button type="button" className={styles.discardBodyDraft} onClick={() => void discardBodyDraft()}>Discard body draft</button>}</>} /></div>
+        <div className={`${adminStyles.field} ${adminStyles.fieldWide}`}><span className="label-small" style={{ color: "var(--text-secondary)" }}>Body</span><RichTextEditor key={bodyEditorKey} name="body" defaultValue={bodyValue} allowAssessment assessmentPreview={{ overall: overallLabel, interpretation: assessmentDescription, dimensions: assessmentCriteriaList.map((criterion) => ({ label: criterion.label, score: Number(scores[criterion.key]) || 0 })), categories: activityCategories }} onEditAssessment={() => setTab("assessment")} onContentChange={(html) => { setBodyValue(html); markUnsaved(); }} relatedReadings={relatedReadings} toolbarAddon={<><SegmentedToggle name="body_draft_enabled" label="Body draft" checked={bodyDraftEnabled} onCheckedChange={setBodyDraftEnabled} />{bodyDiffersFromLive && <button type="button" className={styles.discardBodyDraft} onClick={() => void discardBodyDraft()}>Discard body draft</button>}</>} /></div>
       </section>
 
       <section id="case-study-panel-metadata" role="tabpanel" aria-labelledby="case-study-tab-metadata" hidden={tab !== "metadata"} className={editorStyles.panel} aria-label="Case study metadata and SEO">
@@ -243,8 +244,8 @@ export function CaseStudyEditor({ study, metrics, assessment, categories, select
 
       <section id="case-study-panel-visibility" role="tabpanel" aria-labelledby="case-study-tab-visibility" hidden={tab !== "visibility"} className={editorStyles.panel} aria-label="Case study visibility">
         <div className={styles.sectionIntro}><span className="label-eyebrow">Visibility</span><p className="body-default">Control what visitors can see while you develop and publish this case study.</p></div>
-        <label className={styles.visibilitySwitch}><span><strong>In progress</strong><small>Keep the introduction and outcomes live, while replacing the assessment and full write-up with an In Progress message.</small></span><input type="checkbox" name="in_progress" defaultChecked={Boolean(study.in_progress)} /><span aria-hidden="true" /></label>
-        <label className={styles.visibilitySwitch}><span><strong>Password required</strong><small>When enabled, visitors can see the hero and outcomes, but must enter a password to read the case study.</small></span><input type="checkbox" name="password_required" defaultChecked={passwordRequired} /><span aria-hidden="true" /></label>
+        <div className={styles.visibilitySwitch}><span><strong>In progress</strong><small>Keep the introduction and outcomes live, while replacing the assessment and full write-up with an In Progress message.</small></span><SegmentedToggle className={styles.visibilityControl} name="in_progress" label="In progress" hideLabel defaultChecked={Boolean(study.in_progress)} /></div>
+        <div className={styles.visibilitySwitch}><span><strong>Password required</strong><small>When enabled, visitors can see the hero and outcomes, but must enter a password to read the case study.</small></span><SegmentedToggle className={styles.visibilityControl} name="password_required" label="Password required" hideLabel defaultChecked={passwordRequired} /></div>
         <div className={styles.passwordManager}><div className={styles.passwordManagerHeader}><div><h2 className="heading-03">Accepted passwords</h2><p className="body-small">{savedPasswords.length - removedPasswords.length} active {savedPasswords.length - removedPasswords.length === 1 ? "password" : "passwords"}. Save to apply changes.</p></div></div><PasswordManager studyId={study.id} passwordEntries={savedPasswords} pending={pendingPasswords} setPending={setPendingPasswords} removed={removedPasswords} setRemoved={setRemovedPasswords} disabled={saveState === "saving"} onCommit={markUnsaved} /></div>
       </section>
 

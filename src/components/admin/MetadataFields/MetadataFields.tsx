@@ -1,3 +1,4 @@
+import { SegmentedToggle } from "@/components/admin/SegmentedToggle/SegmentedToggle";
 import styles from "@/app/admin/(dashboard)/admin.module.css";
 
 type MetadataValues = { meta_title?: string; meta_description?: string; meta_keywords?: string; canonical_url?: string; og_image?: string; thumbnail_image?: string; no_index?: number };
@@ -9,6 +10,6 @@ export function MetadataFields({ values = {}, homepage = false }: { values?: Met
     <label className={styles.field}><span className="label-small">Search keywords</span><input name="meta_keywords" defaultValue={values.meta_keywords || ""} placeholder="systems, product design, strategy" className={styles.input} /><small className="body-small">Optional comma-separated terms. These support editing and content planning.</small></label>
     <label className={styles.field}><span className="label-small">Canonical URL</span><input type="url" name="canonical_url" defaultValue={values.canonical_url || ""} placeholder="https://andreistanescu.design/page" className={styles.input} /><small className="body-small">Leave blank to use this page’s normal URL.</small></label>
     {!homepage && <label className={styles.field}><span className="label-small">Social sharing image URL</span><input type="text" name="og_image" defaultValue={values.og_image || values.thumbnail_image || ""} placeholder="Uses the thumbnail by default" className={styles.input} /><small className="body-small">Uses the thumbnail automatically unless you enter a different image.</small></label>}
-    <label className={styles.checkboxField}><input type="checkbox" name="no_index" defaultChecked={values.no_index === 1} /><span className={styles.switch} aria-hidden="true" /><span className="body-default">Ask search engines not to index this page</span></label>
+    <SegmentedToggle className={styles.checkboxField} name="no_index" label="Ask search engines not to index this page" defaultChecked={values.no_index === 1} />
   </div>;
 }

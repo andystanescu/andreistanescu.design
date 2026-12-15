@@ -143,6 +143,7 @@
   max-width: 720px;
 }
 .homepageSectionList { max-width: none; width: 100%; }
+.contentCardList { max-width: none; width: 100%; }
 .serviceCategoryList { max-width: none; width: 100%; }
 .serviceSectionOrderItem { min-width:0; }
 .serviceSectionOrderItem > :last-child { flex:1; min-width:0; }
@@ -204,65 +205,12 @@
   flex-shrink: 0;
 }
 
-.publishSwitch {
-  position: relative;
-  display: inline-flex;
-  width: 38px;
-  height: 22px;
-  align-items: center;
-  padding: 0;
-  border: 1px solid var(--border-field);
-  border-radius: var(--radius-full);
-  background: var(--bg-subtle);
-  transition: background-color 0.15s ease, border-color 0.15s ease;
-}
-
-.publishSwitch:hover,
-.publishSwitch:focus-visible {
-  border-color: var(--accent-foundation);
-}
-
-.publishSwitchKnob {
-  width: 16px;
-  height: 16px;
-  margin-left: var(--space-50);
-  border-radius: var(--radius-full);
-  background: var(--text-tertiary);
-  transition: transform 0.15s ease, background-color 0.15s ease;
-}
-
-.publishSwitchOn {
-  border-color: var(--accent-foundation);
-  background: var(--accent-foundation);
-}
-
-.publishSwitchOn .publishSwitchKnob {
-  background: var(--bg-surface);
-  transform: translateX(16px);
-}
-
-.listItemActions .publishSwitch {
-  width: 38px !important;
-  height: 22px !important;
-  border-radius: var(--radius-full) !important;
-  color: inherit;
-  flex-shrink: 0;
-  box-sizing: border-box;
-  appearance: none;
-}
-.listItemActions .publishSwitch:not(.publishSwitchOn) { background: var(--bg-subtle); border-color: var(--border-field); }
-.listItemActions .publishSwitch:not(.publishSwitchOn) .publishSwitchKnob { transform: translateX(0); background: var(--text-tertiary); }
-.listItemActions .publishSwitchKnob { position: absolute; top: 2px; left: 2px; margin: 0; }
-.listItemActions .publishSwitch.publishSwitchOn .publishSwitchKnob { transform: translateX(16px); background: var(--action-on-deep-bg); }
-.listItemActions .publishSwitch:not(.publishSwitchOn):hover,
-.listItemActions .publishSwitch:not(.publishSwitchOn):focus-visible { background: var(--bg-subtle); }
-.listItemActions .publishSwitch.publishSwitchOn:hover,
-.listItemActions .publishSwitch.publishSwitchOn:focus-visible { background: var(--accent-foundation); }
+.publicationForm { flex-shrink: 0; }
 
 /* Move up/down — the only buttons in a row with no className of their own
    (see case-studies/insights/services/approach-steps list pages), scoped
    off the .deleteForm sibling so this doesn't also catch Delete. */
-.listItemActions form:not(.deleteForm) button {
+.listItemActions form:not(.deleteForm):not(.publicationForm) button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -274,13 +222,13 @@
   transition: background-color 0.15s ease, color 0.15s ease;
 }
 
-.listItemActions form:not(.deleteForm) button:hover,
-.listItemActions form:not(.deleteForm) button:focus-visible {
+.listItemActions form:not(.deleteForm):not(.publicationForm) button:hover,
+.listItemActions form:not(.deleteForm):not(.publicationForm) button:focus-visible {
   background: var(--bg-subtle);
   color: var(--text-primary);
 }
 
-.listItemActions form:not(.deleteForm) button:disabled {
+.listItemActions form:not(.deleteForm):not(.publicationForm) button:disabled {
   color: var(--border-default);
   cursor: not-allowed;
 }
@@ -337,7 +285,7 @@
     gap: var(--space-300);
   }
 
-  .listItemActions form:not(.deleteForm) button,
+  .listItemActions form:not(.deleteForm):not(.publicationForm) button,
   .deleteButton,
   .editLink {
     width: 44px;
@@ -346,13 +294,7 @@
     min-height: 44px;
   }
 
-  .listItemActions form:has(.publishSwitch) {
-    display: grid;
-    width: 48px;
-    min-width: 48px;
-    height: 44px;
-    place-items: center;
-  }
+
 
   .pageHeader,
   .pageHeaderTop,

@@ -1,5 +1,6 @@
 "use client";
 
+import { SegmentedToggle } from "@/components/admin/SegmentedToggle/SegmentedToggle";
 import { useState, type ChangeEvent } from "react";
 import { TRANSFER_GROUPS, type TransferKey, type TransferGroup } from "@/lib/contentTransfer";
 import { StatusBanner } from "@/components/admin/StatusBanner/StatusBanner";
@@ -15,7 +16,7 @@ function Choices({ selection, setSelection, groups }: { selection: Selection; se
   }
   return <fieldset className={transfer.choices}><legend className="body-default">Choose what to include</legend>{groups.map(({ key, label, description, images }) => <div className={`${transfer.group} ${selection.content.includes(key) ? transfer.selected : ""}`} key={key}>
     <label className={transfer.cardOption}><input type="checkbox" checked={selection.content.includes(key)} onChange={(event) => toggle(key, "content", event.target.checked)} /><span className={transfer.cardCopy}><span>{label}</span><span className={`body-small ${transfer.cardDescription}`}>{description}</span></span><span className={transfer.selectionIndicator} aria-hidden="true">✓</span></label>
-    {images && selection.content.includes(key) && <label className={`${styles.checkboxField} ${transfer.imageToggle}`}><input type="checkbox" role="switch" aria-label={`Include images for ${label}`} checked={selection.images.includes(key)} onChange={(event) => toggle(key, "images", event.target.checked)} /><span className={styles.switch} aria-hidden="true" /><span>Include images</span></label>}
+    {images && selection.content.includes(key) && <SegmentedToggle className={transfer.imageToggle} label={`Include images for ${label}`} checked={selection.images.includes(key)} onCheckedChange={(value) => toggle(key, "images", value)} />}
   </div>)}</fieldset>;
 }
 

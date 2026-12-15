@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { SegmentedToggle } from "@/components/admin/SegmentedToggle/SegmentedToggle";
 import styles from "@/app/admin/(dashboard)/admin.module.css";
 import extensionStyles from "@/app/admin/(dashboard)/extensions/extensions.module.css";
 
@@ -14,11 +15,7 @@ export function ExtensionToggle({ id, name, enabled, hidden, retained, previewOn
     <form ref={form} action="/api/admin/extensions" method="post" onSubmit={previewOnly ? (event) => event.preventDefault() : undefined}>
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="enabled" value={currentEnabled ? "0" : "1"} />
-      <label className={`${styles.checkboxField} ${extensionStyles.toggle}`}>
-        <span className="label-small">{currentEnabled ? "On" : "Off"}</span>
-        <input type="checkbox" role="switch" checked={currentEnabled} onChange={() => currentEnabled ? dialog.current?.showModal() : submit()} aria-label={`Enable ${name}`} />
-        <span className={styles.switch} aria-hidden="true" />
-      </label>
+      <SegmentedToggle className={extensionStyles.toggle} label={name} hideLabel checked={currentEnabled} onCheckedChange={(next) => next ? submit() : dialog.current?.showModal()} />
       <noscript><button type="submit">{enabled ? `Turn off ${name}` : `Turn on ${name}`}</button></noscript>
     </form>
     <dialog ref={dialog} className={extensionStyles.dialog} aria-labelledby={`disable-${id}`}>
