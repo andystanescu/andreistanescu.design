@@ -1,0 +1,44 @@
+services:
+  - type: web
+    name: conscept-update-test
+    runtime: node
+    region: oregon
+    plan: starter
+    autoDeployTrigger: off
+    numInstances: 1
+    buildCommand: bash scripts/install-render-update-cli.sh
+    startCommand: bash scripts/start-render-update-service.sh
+    healthCheckPath: /healthz
+    disk:
+      name: update-test-jobs
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_VERSION
+        value: 22.22.0
+      - key: NODE_SKIP_DEFAULT_INSTALL
+        value: "true"
+      - key: UPDATE_TEST_SERVICE_DB
+        value: /var/data/update-tests.db
+      - key: UPDATE_TEST_RENDER_IMAGE
+        value: sbb-dcip2fcnvj2g00e6bh50
+      - key: UPDATE_TEST_RENDER_GROUP
+        value: sbg-dciovn4s728c73dq5hqg
+      - key: UPDATE_TEST_RENDER_NODE_VERSION
+        value: 22.13.0
+      - key: UPDATE_TEST_BASELINE_SIGNATURE_FILE
+        value: /etc/secrets/core.signed.json
+      - key: UPDATE_TEST_SERVICE_TOKEN
+        sync: false
+      - key: UPDATE_TEST_BASELINE_URL
+        sync: false
+      - key: UPDATE_TEST_BASELINE_SHA256
+        sync: false
+      - key: UPDATE_TEST_BASELINE_PUBLIC_KEY
+        sync: false
+      - key: UPDATE_TRUSTED_PUBLIC_KEY
+        sync: false
+      - key: RENDER_API_KEY
+        sync: false
+      - key: UPDATE_TEST_RENDER_WORKSPACE
+        value: tea-dafhle5bedkc7399ofn0

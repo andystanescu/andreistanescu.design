@@ -14,6 +14,8 @@ next-env.d.ts
 .DS_Store
 /data/
 /public/uploads/*
+/tmp/core-baseline-*
 !/public/uploads/.gitkeep
 !/public/uploads/legacy-dashboard-after.png
 !/public/uploads/legacy-dashboard-before.png
+/tmp/update-https-*/

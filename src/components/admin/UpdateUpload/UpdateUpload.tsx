@@ -1,0 +1,120 @@
+"use client";
+
+import { useEffect, useRef, useState, type DragEvent } from "react";
+import { AdminIcon } from "@/components/admin/AdminIcon/AdminIcon";
+import { Button } from "@/components/Button/Button";
+import { StatusBanner } from "@/components/admin/StatusBanner/StatusBanner";
+import styles from "./UpdateUpload.module.css";
+
+type Staged = { id: string; stagedAt: string; version?: string; minimumNode?: string; minimumCore?: string; files?: { path: string; size: number }[]; error?: string };
+type Job = { status: "queued" | "running" | "passed" | "failed" | "cancelled"; message: string; stagedId?: string };
+const limit = 50 * 1024 * 1024;
+
+export function UpdateUpload({ configured, testConfigured, currentVersion }: { configured: boolean; testConfigured: boolean; currentVersion: string }) {
+  const input = useRef<HTMLInputElement>(null);
+  const busyRef = useRef(false);
+  const [busy, setBusy] = useState(false);
+  const [dragging, setDragging] = useState(false);
+  const [error, setError] = useState("");
+  const [staged, setStaged] = useState<Staged | null>(null);
+  const [job, setJob] = useState<Job | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [attempt, setAttempt] = useState(0);
+  const [statusUnavailable, setStatusUnavailable] = useState(false);
+  const testActive = job?.status === "queued" || job?.status === "running";
+
+  useEffect(() => {
+    const controller = new AbortController();
+    Promise.all([fetch("/api/admin/updates/validate", { cache: "no-store", signal: controller.signal }), fetch("/api/admin/updates/test", { cache: "no-store", signal: controller.signal })]).then(async ([response, jobResponse]) => {
+      if (!response.ok || !jobResponse.ok) throw new Error("Could not load the staged update.");
+      const data = await response.json(), jobData = await jobResponse.json(); setStaged(data.staged); setJob(jobData.job?.stagedId === data.staged?.id ? jobData.job : null); setLoading(false);
+    }).catch(() => { if (!controller.signal.aborted) { setError("Could not load the staged update. Refresh the page to try again."); setLoading(false); } });
+    return () => controller.abort();
+  }, []);
+
+  useEffect(() => {
+    if (!testActive || !staged?.id) return;
+    const controller = new AbortController();
+    let timer: ReturnType<typeof setTimeout>;
+    async function poll() {
+      try {
+        const response = await fetch("/api/admin/updates/test", { cache: "no-store", signal: controller.signal });
+        if (!response.ok) throw new Error("Status unavailable");
+        const data = await response.json();
+        if (controller.signal.aborted) return;
+        setStatusUnavailable(Boolean(data.statusUnavailable));
+        if (data.job?.stagedId === staged?.id) setJob(data.job);
+      } catch {
+        if (!controller.signal.aborted) setStatusUnavailable(true);
+      }
+      if (!controller.signal.aborted) timer = setTimeout(poll, 4000);
+    }
+    timer = setTimeout(poll, 4000);
+    return () => { controller.abort(); clearTimeout(timer); };
+  }, [testActive, staged?.id]);
+
+  async function upload(file: File | undefined) {
+    if (!file || busyRef.current) return;
+    setAttempt((value) => value + 1);
+    if (!configured) { setError("The update signing key has not been configured for this site."); return; }
+    if (!file.name.toLowerCase().endsWith(".zip")) { setError("Choose a .zip update package."); return; }
+    if (!file.size || file.size > limit) { setError("Choose a non-empty package no larger than 50 MiB."); return; }
+    busyRef.current = true; setBusy(true); setError("");
+    try {
+      const response = await fetch("/api/admin/updates/validate", { method: "POST", headers: { "Content-Type": "application/zip" }, body: file });
+      const body = await response.json();
+      if (!response.ok) setError(typeof body.error === "string" ? body.error : "The package could not be validated.");
+      else setStaged(body.staged);
+    } catch { setError("The upload could not be completed. Check your connection and try again."); }
+    finally { busyRef.current = false; setBusy(false); if (input.current) input.current.value = ""; }
+  }
+
+  function drop(event: DragEvent<HTMLButtonElement>) { event.preventDefault(); setDragging(false); void upload(event.dataTransfer.files[0]); }
+
+  async function discard() {
+    if (!staged || busyRef.current) return;
+    busyRef.current = true; setBusy(true); setError(""); setAttempt((value) => value + 1);
+    try {
+      const response = await fetch("/api/admin/updates/validate", { method: "DELETE", headers: { "x-staged-update-id": staged.id } });
+      const body = await response.json();
+      if (!response.ok) setError(typeof body.error === "string" ? body.error : "The staged package could not be discarded.");
+      else { setStaged(null); setJob(null); }
+    } catch { setError("The staged package could not be discarded. Check your connection and try again."); }
+    finally { busyRef.current = false; setBusy(false); }
+  }
+
+  async function testUpdate() {
+    if (!staged || busyRef.current) return;
+    if (!testConfigured) { setError("The separate update test service has not been configured."); setAttempt((value) => value + 1); return; }
+    busyRef.current = true; setBusy(true); setError(""); setAttempt((value) => value + 1);
+    try {
+      const response = await fetch("/api/admin/updates/test", { method: "POST", headers: { "x-staged-update-id": staged.id } });
+      const body = await response.json();
+      if (!response.ok) setError(typeof body.error === "string" ? body.error : "The test job could not be submitted.");
+      else setJob({ ...body.job, stagedId: staged.id });
+    } catch { setError("The test job could not be submitted. Check your connection and try again."); }
+    finally { busyRef.current = false; setBusy(false); }
+  }
+
+  return <section className={styles.panel} aria-labelledby="updates-title">
+    <div className={styles.header}>
+      <div className={styles.intro}><h2 id="updates-title" className="heading-03">Updates</h2><p className="body-small">Installed version {currentVersion} · Review a signed update package.</p></div>
+      {!staged && !loading && <Button variant="tertiary" onClick={() => { if (!busy) input.current?.click(); }} icon={<AdminIcon name="action-upload" />}>Choose update</Button>}
+    </div>
+    {!configured && <p className={styles.notice}>Update verification is unavailable until the site owner configures a trusted signing key.</p>}
+    <input ref={input} className={styles.input} type="file" accept=".zip,application/zip" tabIndex={-1} aria-hidden="true" onChange={(event) => { const file = event.target.files?.[0]; event.target.value = ""; void upload(file); }} />
+    {!staged && !loading && <button type="button" className={`${styles.dropZone} ${dragging ? styles.dragging : ""}`} aria-describedby="update-help" aria-disabled={busy} onClick={() => { if (!busy) input.current?.click(); }} onDragOver={(event) => { event.preventDefault(); if (!busy) setDragging(true); }} onDragLeave={() => setDragging(false)} onDrop={drop}>
+      <AdminIcon name="action-upload" /><span><strong>Drop an update .zip here, or choose a file</strong><span id="update-help">Signed ConScept packages only, up to 50 MiB. Validation does not change your site.</span></span>
+    </button>}
+    <p className={styles.progress} role="status" aria-live="polite">{loading ? "Checking for a staged package…" : busy ? "Working on the update package…" : ""}</p>
+    {error && <StatusBanner key={attempt} tone="error" title="Update package" focus>{error}</StatusBanner>}
+    {staged && <div className={styles.staged}>
+      <div><h3 className="heading-03">{staged.version ? `Version ${staged.version} staged` : "Staged package needs attention"}</h3><p className="body-small">{staged.error || `The package passed validation and is held privately. Your site has not changed. Installation is not available yet.`}</p></div>
+      {staged.files && <><p className="body-small">Requires Core {staged.minimumCore} and Node.js {staged.minimumNode} or newer · {staged.files.length} {staged.files.length === 1 ? "file" : "files"}</p><details><summary>View package contents</summary><ul className={styles.files}>{staged.files.map((file) => <li key={file.path}>{file.path} <span>({file.size} bytes)</span></li>)}</ul></details></>}
+      {job && <StatusBanner tone={job.status === "failed" ? "error" : job.status === "passed" ? "success" : "info"} title={`Test ${job.status}`}>{testActive && statusUnavailable ? "Status is temporarily unavailable. Checking again shortly." : job.message}</StatusBanner>}
+      {!testConfigured && <p className="body-small">A separate test service must be configured before a job can be submitted.</p>}
+      {!busy && !testActive && !staged.error && <Button onClick={() => void testUpdate()}>Test update</Button>}
+      {!busy && !testActive && <Button variant="tertiary" onClick={() => void discard()}>Discard package</Button>}
+    </div>}
+  </section>;
+}
