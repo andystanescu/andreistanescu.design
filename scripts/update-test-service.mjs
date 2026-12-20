@@ -36,7 +36,8 @@ db.exec("PRAGMA busy_timeout = 5000");
 const handler = createTestService({
   token,
   baseline: await loadBaseline(),
-  baselineEnvelope: JSON.parse(readBounded(required("UPDATE_TEST_BASELINE_SIGNATURE_FILE"), 32768).toString("utf8")),
+  baselineEnvelope: JSON.parse(process.env.UPDATE_TEST_BASELINE_SIGNATURE_JSON
+    || readBounded(required("UPDATE_TEST_BASELINE_SIGNATURE_FILE"), 32768).toString("utf8")),
   baselineKey: required("UPDATE_TEST_BASELINE_PUBLIC_KEY").replace(/\\n/g, "\n"),
   updateKey: required("UPDATE_TRUSTED_PUBLIC_KEY").replace(/\\n/g, "\n"),
   baselineHash: required("UPDATE_TEST_BASELINE_SHA256"),

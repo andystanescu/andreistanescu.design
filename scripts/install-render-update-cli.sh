@@ -9,10 +9,13 @@ trap 'rm -rf -- "$scratch"' EXIT
 curl --fail --silent --show-error --location --max-time 60 \
   "https://github.com/render-oss/cli/releases/download/v${version}/${asset}" \
   --output "$scratch/$asset"
-printf '%s  %s\n' "$checksum" "$scratch/$asset" | sha256sum --check --status
+printf '%s  %s\n' "$checksum" "$scratch/$asset" | sha256sum --check
 unzip -q "$scratch/$asset" -d "$scratch"
-binary=$(find "$scratch" -type f -name render -print -quit)
-test -n "$binary"
+binary="$scratch/cli_v${version}"
+if [[ ! -f "$binary" ]]; then
+  printf 'Expected Render CLI executable missing from %s\n' "$asset" >&2
+  exit 1
+fi
 mkdir -p bin
 install -m 0755 "$binary" bin/render
 DO_NOT_TRACK=1 bin/render --version
