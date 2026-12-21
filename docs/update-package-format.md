@@ -8,7 +8,7 @@ The ZIP contains `manifest.json` and regular files under `payload/app/`, `payloa
 
 The tool rejects symlinks, unknown top-level folders, case-insensitive path collisions, unsafe path segments, environment files, private-key files, database files and common local data, dependency and upload directories. These checks reduce accidental inclusion; they cannot detect every secret inside a permitted file. Review the complete staged contents before signing. A stricter draft mapping for a test candidate is defined in [update-candidate-contract.md](update-candidate-contract.md); packaging or signature validation alone does not prove a package satisfies that mapping.
 
-`manifest.json` is a JSON envelope with base64url `payload` and `signature` fields. The payload is the exact UTF-8 JSON bytes signed with Ed25519. It contains `format: 1`, `version`, `minimumNode`, `minimumCore` and a `files` array with the relative path, byte size and SHA-256 hash of every payload file. Versions use numeric `major.minor.patch`; prereleases are not yet supported. The package validator requires the installed Core and Node versions to meet the stated minima and rejects downgrades. The manifest cannot authenticate itself without an independently supplied trusted public key.
+`manifest.json` is a JSON envelope with base64url `payload` and `signature` fields. The payload is the exact UTF-8 JSON bytes signed with Ed25519. New ZIPs use `format: 2`, `version`, `minimumNode`, `minimumCore`, `supportedCoreVersions`, and a `files` array with the relative path, byte size, and SHA-256 hash of every payload file. Versions use numeric `MAJOR.MINOR.PATCH`. The supported list contains unique exact installed versions. Its lowest version must equal `minimumCore`, and each listed version must be older than the target. Existing format 1 ZIPs are accepted only from their declared `minimumCore`. The installed Node version must meet `minimumNode`.
 
 The companion `<output.zip>.release.json` is an independently signed release descriptor accepted by `verifyReleaseManifest`. Its payload includes the version, HTTPS package URL, SHA-256 and size of the complete ZIP, and release notes. `validateUpdatePackage` verifies the internal signature and every file without extracting it; when a release envelope is supplied, it also verifies the descriptor, ZIP size and hash, and version match. It rejects unsafe paths, duplicate or conflicting entries, links, unsupported compression and oversized archives. A ZIP or descriptor signed by an untrusted key must never be installed. Installation and safe extraction are not yet implemented; a future installer must use the validator and maintain those guarantees through extraction.
 
@@ -27,7 +27,7 @@ Provide an Ed25519 PKCS#8 PEM private key **outside** the staging directory and 
 Create metadata outside the staging directory:
 
 ```json
-{ "format": 1, "version": "2.4.0", "minimumNode": "22.13.0", "minimumCore": "2.3.0", "notes": ["Example release"] }
+{ "format": 2, "version": "2.4.0", "minimumNode": "22.13.0", "minimumCore": "2.3.0", "supportedCoreVersions": ["2.3.0", "2.3.2"], "notes": ["Example release"] }
 ```
 
 Run:

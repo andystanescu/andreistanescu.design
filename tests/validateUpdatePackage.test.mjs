@@ -12,7 +12,7 @@ async function sample() {
   await mkdir(join(dir, "app"));
   await writeFile(join(dir, "app", "test.txt"), "example");
   const keys = generateKeyPairSync("ed25519");
-  const result = await createUpdatePackage({ inputDir: dir, privateKey: keys.privateKey.export({ type: "pkcs8", format: "pem" }), packageUrl: "https://example.com/update.zip", metadata: { format: 1, version: "2.4.0", minimumNode: "22.13.0", minimumCore: "2.3.0", notes: [] } });
+  const result = await createUpdatePackage({ inputDir: dir, privateKey: keys.privateKey.export({ type: "pkcs8", format: "pem" }), packageUrl: "https://example.com/update.zip", metadata: { format: 2, version: "2.4.0", minimumNode: "22.13.0", minimumCore: "2.3.0", supportedCoreVersions: ["2.3.0", "2.3.1"], notes: [] } });
   await rm(dir, { recursive: true, force: true });
   return { ...result, trustedKey: keys.publicKey.export({ type: "spki", format: "pem" }) };
 }
@@ -24,7 +24,11 @@ test("valid signed upload and signed download are accepted without extraction", 
   assert.equal(manifest.version, "2.4.0");
   assert.equal(manifest.files[0].path, "payload/app/test.txt");
   assert.deepEqual(validateUpdatePackage(pkg.archive, { ...options(pkg), releaseEnvelope: pkg.release }), manifest);
-  assert.equal(validateUpdatePackage(pkg.archive, { ...options(pkg), currentVersion: "2.4.0" }).version, "2.4.0");
+  assert.deepEqual(manifest.supportedCoreVersions, ["2.3.0", "2.3.1"]);
+  assert.equal(validateUpdatePackage(pkg.archive, { ...options(pkg), currentVersion: "2.3.0" }).version, "2.4.0");
+  for (const currentVersion of ["2.3.2", "2.4.0"]) {
+    assert.throws(() => validateUpdatePackage(pkg.archive, { ...options(pkg), currentVersion }), /does not support installed Core/);
+  }
 });
 
 test("rejects wrong signing key, tampered content, descriptor and incompatible versions", async () => {

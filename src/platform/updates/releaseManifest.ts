@@ -40,3 +40,17 @@ export function compareReleaseVersions(a: string, b: string): number {
   for (let i = 0; i < 3; i++) if (left[i] !== right[i]) return left[i] > right[i] ? 1 : -1;
   return 0;
 }
+/** Shared compatibility policy for the packager and signed ZIP validator. */
+export function validateSupportedCoreVersions(value: unknown, minimum: string, target: string): string[] {
+  if (!Array.isArray(value) || value.length === 0 || value.length > 100
+    || value.some((version) => typeof version !== "string")
+    || new Set(value).size !== value.length) {
+    throw new Error("Declare one to 100 unique supported Core versions.");
+  }
+  const versions: string[] = [...value];
+  versions.sort(compareReleaseVersions);
+  if (versions[0] !== minimum || versions.some((version) => compareReleaseVersions(version, target) >= 0)) {
+    throw new Error("Supported Core versions must start at minimumCore and be older than the update.");
+  }
+  return versions;
+}

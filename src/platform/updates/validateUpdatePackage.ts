@@ -1,5 +1,5 @@
 import { createHash, createPublicKey, verify } from "node:crypto";
-import { compareReleaseVersions, verifyReleaseManifest } from "./releaseManifest.ts";
+import { compareReleaseVersions, validateSupportedCoreVersions, verifyReleaseManifest } from "./releaseManifest.ts";
 
 const MAX_PACKAGE = 50 * 1024 * 1024;
 const MAX_MANIFEST = 256 * 1024;
@@ -9,7 +9,7 @@ const SEGMENT = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
 const RESERVED = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\.|$)/i;
 const FORBIDDEN = new Set([".env", ".git", ".aws", ".codex", "node_modules", "data", "uploads"]);
 type Entry = { name: string; data: Buffer; crc: number; offset: number };
-export type ValidatedUpdatePackage = { version: string; minimumNode: string; minimumCore: string; files: { path: string; size: number; sha256: string }[] };
+export type ValidatedUpdatePackage = { version: string; minimumNode: string; minimumCore: string; supportedCoreVersions: string[]; files: { path: string; size: number; sha256: string }[] };
 
 function fail(message: string): never { throw new Error(message); }
 function sha256(data: Buffer): string { return createHash("sha256").update(data).digest("hex"); }
@@ -82,10 +82,14 @@ export function validateUpdatePackage(archive: Buffer, options: { trustedKey: st
   try { raw = JSON.parse(payloadBytes.toString("utf8")); } catch { fail("Invalid signed package manifest."); }
   if (!raw || typeof raw !== "object") fail("Invalid signed package manifest.");
   const manifest = raw as Record<string, unknown>;
-  if (manifest.format !== 1 || typeof manifest.version !== "string" || !VERSION.test(manifest.version) || typeof manifest.minimumCore !== "string" || !VERSION.test(manifest.minimumCore) || typeof manifest.minimumNode !== "string" || !VERSION.test(manifest.minimumNode) || !Array.isArray(manifest.files) || manifest.files.length !== entries.length - 1) fail("Invalid signed package manifest.");
+  if ((manifest.format !== 1 && manifest.format !== 2) || typeof manifest.version !== "string" || !VERSION.test(manifest.version) || typeof manifest.minimumCore !== "string" || !VERSION.test(manifest.minimumCore) || typeof manifest.minimumNode !== "string" || !VERSION.test(manifest.minimumNode) || !Array.isArray(manifest.files) || manifest.files.length !== entries.length - 1) fail("Invalid signed package manifest.");
   if (release && manifest.version !== release.version) fail("Package version does not match its release descriptor.");
   if (compareReleaseVersions(manifest.version, options.currentVersion) < 0) fail("Package is older than the installed version. Use rollback instead.");
   if (compareReleaseVersions(options.currentVersion, manifest.minimumCore) < 0) fail(`Package requires Core ${manifest.minimumCore} or newer.`);
+  const supportedCoreVersions = manifest.format === 1
+    ? [manifest.minimumCore]
+    : validateSupportedCoreVersions(manifest.supportedCoreVersions, manifest.minimumCore, manifest.version);
+  if (!supportedCoreVersions.includes(options.currentVersion)) fail(`This ZIP does not support installed Core ${options.currentVersion}. Supported versions: ${supportedCoreVersions.join(", ")}.`);
   if (compareReleaseVersions(options.nodeVersion, manifest.minimumNode) < 0) fail(`Package requires Node.js ${manifest.minimumNode} or newer.`);
   const files: ValidatedUpdatePackage["files"] = [], listed = new Set<string>();
   const actual = new Map(entries.slice(1).map((entry) => [entry.name, entry]));
@@ -98,5 +102,5 @@ export function validateUpdatePackage(archive: Buffer, options: { trustedKey: st
     if (!entry || entry.data.length !== size || sha256(entry.data) !== hash) fail(`Package file does not match its manifest: ${path}`);
     files.push({ path, size: size as number, sha256: hash });
   }
-  return { version: manifest.version, minimumNode: manifest.minimumNode, minimumCore: manifest.minimumCore, files };
+  return { version: manifest.version, minimumNode: manifest.minimumNode, minimumCore: manifest.minimumCore, supportedCoreVersions, files };
 }

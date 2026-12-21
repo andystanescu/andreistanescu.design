@@ -9,16 +9,26 @@ import { assembleCandidate } from "./assembleCandidate.ts";
 const MAX_BYTES = 50 * 1024 * 1024;
 const ID = /^[a-f0-9]{32}$/;
 const HASH = /^[a-f0-9]{64}$/;
-type Config = { token: string; baseline: Buffer; baselineEnvelope: unknown; baselineKey: string; updateKey: string; baselineHash: string; nodeVersion: string; db: DatabaseSync; run?: (candidate: ReturnType<typeof assembleCandidate>) => Promise<{ passed: boolean; message: string }> };
+export type BaselineArtifact = { baseline: Buffer; baselineEnvelope: unknown; baselineHash: string };
+type Config = { token: string; baselineKey: string; updateKey: string; nodeVersion: string; db: DatabaseSync; run?: (candidate: ReturnType<typeof assembleCandidate>) => Promise<{ passed: boolean; message: string }> }
+  & (BaselineArtifact | { resolveBaseline: (version: string) => Promise<BaselineArtifact | null> });
+const VERSION = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 const reply = (body: object, status = 200) => Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
 const hash = (bytes: Buffer | string) => createHash("sha256").update(bytes).digest();
 
 /** Single-tenant service interface. Candidate code executes only through the configured remote runner. */
 export function createTestService(config: Config) {
-  if (config.token.length < 32 || !HASH.test(config.baselineHash)) throw new Error("Test service token and pinned baseline hash are required.");
-  const baseline = verifySignedBaseline(config.baseline, config.baselineEnvelope, config.baselineKey);
-  if (baseline.artifactSha256 !== config.baselineHash) throw new Error("The signed baseline does not match the pinned baseline hash.");
+  if (config.token.length < 32) throw new Error("A test service token is required.");
+  const fixed = "baseline" in config ? verifySignedBaseline(config.baseline, config.baselineEnvelope, config.baselineKey) : null;
+  if (fixed && "baselineHash" in config && fixed.artifactSha256 !== config.baselineHash) throw new Error("The signed baseline does not match the pinned baseline hash.");
   const jobs = createTestJobStore(config.db);
+  config.db.exec("CREATE TABLE IF NOT EXISTS update_core_baseline_pins (version TEXT PRIMARY KEY, sha256 TEXT NOT NULL)");
+  function pinBaseline(version: string, sha256: string) {
+    config.db.prepare("INSERT OR IGNORE INTO update_core_baseline_pins (version, sha256) VALUES (?, ?)").run(version, sha256);
+    const pin = config.db.prepare("SELECT sha256 FROM update_core_baseline_pins WHERE version = ?").get(version);
+    if (pin?.sha256 !== sha256) throw new Error("This Core version is already pinned to a different baseline.");
+  }
+  if (fixed) pinBaseline(fixed.coreVersion, fixed.artifactSha256);
   jobs.recoverInterrupted();
   const expectedToken = hash(`Bearer ${config.token}`);
   return async function handle(request: Request): Promise<Response> {
@@ -31,9 +41,10 @@ export function createTestService(config: Config) {
     }
     if (request.method !== "POST" || url.pathname !== "/jobs") return reply({ error: "Not found." }, 404);
     const id = request.headers.get("x-job-id") ?? "", expectedUpdate = request.headers.get("x-update-sha256") ?? "", expectedBaseline = request.headers.get("x-baseline-sha256") ?? "";
-    if (!ID.test(id) || !HASH.test(expectedUpdate) || expectedBaseline !== config.baselineHash || request.headers.get("content-type") !== "application/zip") return reply({ error: "Invalid job request." }, 400);
-    const existing = config.db.prepare("SELECT update_hash, baseline_hash, result FROM update_test_jobs WHERE id = ?").get(id) as { update_hash: string; baseline_hash: string; result: string } | undefined;
-    if (existing) return existing.update_hash === expectedUpdate && existing.baseline_hash === expectedBaseline ? reply(JSON.parse(existing.result)) : reply({ error: "Job identifier is already in use." }, 409);
+    const installedVersion = request.headers.get("x-installed-core-version") ?? (fixed?.artifactSha256 === expectedBaseline ? fixed?.coreVersion : "") ?? "";
+    if (!ID.test(id) || !HASH.test(expectedUpdate) || !VERSION.test(installedVersion) || (expectedBaseline && !HASH.test(expectedBaseline)) || request.headers.get("content-type") !== "application/zip") return reply({ error: "Invalid job request." }, 400);
+    const existing = jobs.get(id);
+    if (existing) return existing.updateSha256 === expectedUpdate && existing.baselineVersion === installedVersion && (!expectedBaseline || existing.baselineSha256 === expectedBaseline) ? reply(existing) : reply({ error: "Job identifier is already in use." }, 409);
     const length = request.headers.get("content-length");
     if (length && (!/^\d+$/.test(length) || Number(length) > MAX_BYTES)) return reply({ error: "Package exceeds the size limit." }, 413);
     if (!request.body) return reply({ error: "Package is missing." }, 400);
@@ -49,11 +60,31 @@ export function createTestService(config: Config) {
     } catch { return reply({ error: "Package could not be read." }, 400); }
     bytes = bytes.subarray(0, total);
     if (hash(bytes).toString("hex") !== expectedUpdate) return reply({ error: "Package hash does not match." }, 400);
+    let artifact: BaselineArtifact | null;
+    try {
+      validateUpdatePackage(bytes, { trustedKey: config.updateKey, currentVersion: installedVersion, nodeVersion: config.nodeVersion });
+    } catch {
+      return reply({ error: "The signed package is invalid or incompatible with the installed Core version." }, 422);
+    }
+    try {
+      artifact = "resolveBaseline" in config ? await config.resolveBaseline(installedVersion) : fixed?.coreVersion === installedVersion ? config : null;
+    } catch {
+      return reply({ error: "The approved Core baseline could not be loaded." }, 503);
+    }
+    if (!artifact) return reply({ error: "No approved baseline is available for the installed Core version." }, 404);
+    let baseline;
+    try {
+      baseline = fixed ?? verifySignedBaseline(artifact.baseline, artifact.baselineEnvelope, config.baselineKey);
+      if (baseline.coreVersion !== installedVersion || baseline.artifactSha256 !== artifact.baselineHash || (expectedBaseline && baseline.artifactSha256 !== expectedBaseline)) throw new Error("Baseline mismatch.");
+      pinBaseline(baseline.coreVersion, baseline.artifactSha256);
+    } catch {
+      return reply({ error: "The approved Core baseline failed verification." }, 503);
+    }
     let version: string;
     let candidate: ReturnType<typeof assembleCandidate> | undefined;
     try {
       if (config.run) {
-        candidate = assembleCandidate({ ...config, update: bytes });
+        candidate = assembleCandidate({ ...config, ...artifact, update: bytes });
         version = candidate.manifest.version;
       } else {
         const update = validateUpdatePackage(bytes, { trustedKey: config.updateKey, currentVersion: baseline.coreVersion, nodeVersion: config.nodeVersion });

@@ -8,11 +8,14 @@ import { createRenderUpdateRunner } from "./render-update-runner.mjs";
 
 function required(name) { const value = process.env[name]?.trim(); if (!value) throw new Error(`${name} is required.`); return value; }
 function readBounded(path, max) { const stat = statSync(path); if (!stat.isFile() || stat.size < 1 || stat.size > max) throw new Error("Invalid service configuration file."); return readFileSync(path); }
-async function loadBaseline() {
+function baselineUrl(value) {
+  let url;
+  try { url = new URL(value); } catch { throw new Error("Invalid Core baseline HTTPS URL."); }
+  if (url.protocol !== "https:" || url.username || url.password || url.hash) throw new Error("The baseline URL must use HTTPS without embedded credentials or a fragment.");
+  return url;
+}
+async function downloadBaseline(url) {
   const limit = 50 * 1024 * 1024;
-  if (!process.env.UPDATE_TEST_BASELINE_URL) return readBounded(required("UPDATE_TEST_BASELINE_FILE"), limit);
-  const url = new URL(required("UPDATE_TEST_BASELINE_URL"));
-  if (url.protocol !== "https:" || url.username || url.password) throw new Error("The baseline URL must use HTTPS.");
   const response = await fetch(url, { redirect: "error", signal: AbortSignal.timeout(30_000) })
     .catch(() => { throw new Error("Could not retrieve the configured Core baseline."); });
   if (!response.ok || !response.body) throw new Error("Could not retrieve the configured Core baseline.");
@@ -25,6 +28,32 @@ async function loadBaseline() {
   }
   return Buffer.concat(chunks, size);
 }
+function catalogResolver(path) {
+  const catalog = JSON.parse(readBounded(path, 1024 * 1024).toString("utf8"));
+  if (catalog.format !== 1 || !catalog.baselines || Array.isArray(catalog.baselines) || typeof catalog.baselines !== "object") throw new Error("Invalid Core baseline catalog.");
+  const entries = new Map();
+  for (const [version, record] of Object.entries(catalog.baselines)) {
+    if (!/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(version)
+      || !record || typeof record.url !== "string" || typeof record.sha256 !== "string"
+      || !/^[a-f0-9]{64}$/.test(record.sha256) || !record.signature || typeof record.signature !== "object") throw new Error("Invalid Core baseline catalog entry.");
+    entries.set(version, { ...record, url: baselineUrl(record.url) });
+  }
+  if (!entries.size) throw new Error("The Core baseline catalog is empty.");
+  return async (version) => {
+    const record = entries.get(version);
+    if (!record) return null;
+    return { baseline: await downloadBaseline(record.url), baselineHash: record.sha256, baselineEnvelope: record.signature };
+  };
+}
+const catalogPath = process.env.UPDATE_TEST_BASELINE_CATALOG_FILE?.trim();
+const baselineConfig = catalogPath ? { resolveBaseline: catalogResolver(catalogPath) } : {
+  baseline: process.env.UPDATE_TEST_BASELINE_URL
+    ? await downloadBaseline(baselineUrl(required("UPDATE_TEST_BASELINE_URL")))
+    : readBounded(required("UPDATE_TEST_BASELINE_FILE"), 50 * 1024 * 1024),
+  baselineEnvelope: JSON.parse(process.env.UPDATE_TEST_BASELINE_SIGNATURE_JSON
+    || readBounded(required("UPDATE_TEST_BASELINE_SIGNATURE_FILE"), 32768).toString("utf8")),
+  baselineHash: required("UPDATE_TEST_BASELINE_SHA256"),
+};
 const token = required("UPDATE_TEST_SERVICE_TOKEN");
 const run = process.env.UPDATE_TEST_RENDER_CLI ? createRenderUpdateRunner({
   cli: required("UPDATE_TEST_RENDER_CLI"),
@@ -35,12 +64,9 @@ const db = new DatabaseSync(required("UPDATE_TEST_SERVICE_DB"));
 db.exec("PRAGMA busy_timeout = 5000");
 const handler = createTestService({
   token,
-  baseline: await loadBaseline(),
-  baselineEnvelope: JSON.parse(process.env.UPDATE_TEST_BASELINE_SIGNATURE_JSON
-    || readBounded(required("UPDATE_TEST_BASELINE_SIGNATURE_FILE"), 32768).toString("utf8")),
+  ...baselineConfig,
   baselineKey: required("UPDATE_TEST_BASELINE_PUBLIC_KEY").replace(/\\n/g, "\n"),
   updateKey: required("UPDATE_TRUSTED_PUBLIC_KEY").replace(/\\n/g, "\n"),
-  baselineHash: required("UPDATE_TEST_BASELINE_SHA256"),
   nodeVersion: run ? required("UPDATE_TEST_RENDER_NODE_VERSION") : process.versions.node,
   db,
   run,

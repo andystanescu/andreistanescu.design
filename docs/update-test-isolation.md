@@ -12,7 +12,8 @@ Run `node --experimental-strip-types --experimental-sqlite scripts/update-test-s
 
 - `UPDATE_TEST_SERVICE_TOKEN`: a shared secret of at least 32 characters.
 - `UPDATE_TEST_SERVICE_DB`: path to a private, persistent SQLite database for job records.
-- `UPDATE_TEST_BASELINE_FILE` or `UPDATE_TEST_BASELINE_URL`: the separately provisioned archive, either on disk or at a fixed HTTPS artifact URL. The service verifies the downloaded bytes against the signed envelope and pinned hash.
+- `UPDATE_TEST_BASELINE_CATALOG_FILE`: the operator-managed release catalog. The test service looks up the exact installed Core version, retrieves that release's ZIP, and checks its signature, version, and SHA-256. An unlisted version cannot be tested.
+- For existing single-baseline setups, `UPDATE_TEST_BASELINE_FILE` or `UPDATE_TEST_BASELINE_URL` remains supported as a fallback when no catalog is configured. The service verifies the archive against its signed envelope and pinned hash.
 - `UPDATE_TEST_BASELINE_SIGNATURE_FILE`: path to the signed envelope. For the Render service, upload it as the `core.signed.json` secret file.
 - `UPDATE_TEST_BASELINE_PUBLIC_KEY` and `UPDATE_TRUSTED_PUBLIC_KEY`: trusted public keys for the baseline and update signatures, respectively.
 - `UPDATE_TEST_BASELINE_SHA256`: the expected SHA-256 of the baseline archive.
@@ -23,7 +24,13 @@ Run `node --experimental-strip-types --experimental-sqlite scripts/update-test-s
 - `UPDATE_TEST_RENDER_IMAGE`: immutable ID of an imported Node image with a shell, npm and GNU timeout.
 - `UPDATE_TEST_RENDER_NODE_VERSION`: Node version in that image, used for initial compatibility checks. The runner also checks the actual sandbox version before transfer.
 
-Configure the application with the HTTPS origin in `UPDATE_TEST_SERVICE_URL`, the same `UPDATE_TEST_SERVICE_TOKEN`, and the same pinned `UPDATE_TEST_BASELINE_SHA256`. The application also needs its release trust key. Run one test service process per database. After a restart, it reports interrupted jobs as failed, and any orphaned Render sandbox expires at its 12-minute runtime limit. The service accepts one active job at a time. User-initiated cancellation remains future work.
+Configure the application with `UPDATE_TEST_SERVICE_URL`, the same `UPDATE_TEST_SERVICE_TOKEN`, and the release trust key. The application sends its installed Core version and starts the test as soon as a signed ZIP is staged. Omit the site's `UPDATE_TEST_BASELINE_SHA256` when switching to the catalog so a legacy hash does not pin the site to one baseline. Existing staged ZIPs can still start through **Test update**. A failed handoff leaves the ZIP staged for retry.
+
+The catalog is a JSON file with `format: 1` and a `baselines` object keyed by version (for example `0.1.0`). Each entry contains `url` (the direct HTTPS ZIP address), `sha256` (the lowercase SHA-256 digest), and `signature` (the JSON object produced by the baseline signer). On Render, provide the catalog as a secret file and set `UPDATE_TEST_BASELINE_CATALOG_FILE` to its mounted path. The operator maintains the catalog and the hosted service. The person uploading a ZIP does not supply any of this information.
+
+Run one test service process per database. After a restart, it reports interrupted jobs as failed, and any orphaned Render sandbox expires at its 12-minute runtime limit. The service accepts one active job at a time. User-initiated cancellation remains future work.
+
+Publish one signed archive for each Core version. Keep its version and SHA-256 in the release catalog and preserve the archive in storage. A storage URL can change if the archive bytes stay the same. The service records each verified version and digest in its persistent job database and rejects a different digest for an already pinned version. A correction to release files requires a new version. Keep the database and catalog together when moving the service.
 
 Only sandbox commands receive candidate files. The runner does not pass service credentials or mount site storage into the sandbox. It allows HTTPS egress to the public npm registry and uses `npm ci --ignore-scripts` before running the candidate build in the sandbox. Dependencies requiring lifecycle scripts or a different source may fail this check.
 

@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState, type DragEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type DragEvent } from "react";
 import { AdminIcon } from "@/components/admin/AdminIcon/AdminIcon";
 import { Button } from "@/components/Button/Button";
 import { StatusBanner } from "@/components/admin/StatusBanner/StatusBanner";
 import styles from "./UpdateUpload.module.css";
 
-type Staged = { id: string; stagedAt: string; version?: string; minimumNode?: string; minimumCore?: string; files?: { path: string; size: number }[]; error?: string };
+type Staged = { id: string; stagedAt: string; version?: string; minimumNode?: string; supportedCoreVersions?: string[]; files?: { path: string; size: number }[]; error?: string };
 type Job = { status: "queued" | "running" | "passed" | "failed" | "cancelled"; message: string; stagedId?: string };
 const limit = 50 * 1024 * 1024;
 
@@ -18,6 +18,7 @@ export function UpdateUpload({ configured, testConfigured, currentVersion }: { c
   const [error, setError] = useState("");
   const [staged, setStaged] = useState<Staged | null>(null);
   const [job, setJob] = useState<Job | null>(null);
+  const [automaticTestId, setAutomaticTestId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [attempt, setAttempt] = useState(0);
   const [statusUnavailable, setStatusUnavailable] = useState(false);
@@ -64,7 +65,11 @@ export function UpdateUpload({ configured, testConfigured, currentVersion }: { c
       const response = await fetch("/api/admin/updates/validate", { method: "POST", headers: { "Content-Type": "application/zip" }, body: file });
       const body = await response.json();
       if (!response.ok) setError(typeof body.error === "string" ? body.error : "The package could not be validated.");
-      else setStaged(body.staged);
+      else {
+        setStaged(body.staged);
+        setJob(null);
+        if (testConfigured) setAutomaticTestId(body.staged.id);
+      }
     } catch { setError("The upload could not be completed. Check your connection and try again."); }
     finally { busyRef.current = false; setBusy(false); if (input.current) input.current.value = ""; }
   }
@@ -83,18 +88,31 @@ export function UpdateUpload({ configured, testConfigured, currentVersion }: { c
     finally { busyRef.current = false; setBusy(false); }
   }
 
-  async function testUpdate() {
-    if (!staged || busyRef.current) return;
+  const testUpdate = useCallback(async (id: string) => {
+    if (busyRef.current) return;
     if (!testConfigured) { setError("The separate update test service has not been configured."); setAttempt((value) => value + 1); return; }
     busyRef.current = true; setBusy(true); setError(""); setAttempt((value) => value + 1);
     try {
-      const response = await fetch("/api/admin/updates/test", { method: "POST", headers: { "x-staged-update-id": staged.id } });
+      const response = await fetch("/api/admin/updates/test", { method: "POST", headers: { "x-staged-update-id": id } });
       const body = await response.json();
       if (!response.ok) setError(typeof body.error === "string" ? body.error : "The test job could not be submitted.");
-      else setJob({ ...body.job, stagedId: staged.id });
+      else setJob({ ...body.job, stagedId: id });
     } catch { setError("The test job could not be submitted. Check your connection and try again."); }
     finally { busyRef.current = false; setBusy(false); }
-  }
+  }, [testConfigured]);
+
+  useEffect(() => {
+    if (!automaticTestId || automaticTestId !== staged?.id) return;
+    // Let the staged version comparison paint before submitting the test.
+    let submitFrame = 0;
+    const paintFrame = requestAnimationFrame(() => {
+      submitFrame = requestAnimationFrame(() => {
+        setAutomaticTestId(null);
+        void testUpdate(automaticTestId);
+      });
+    });
+    return () => { cancelAnimationFrame(paintFrame); cancelAnimationFrame(submitFrame); };
+  }, [automaticTestId, staged?.id, testUpdate]);
 
   return <section className={styles.panel} aria-labelledby="updates-title">
     <div className={styles.header}>
@@ -110,11 +128,12 @@ export function UpdateUpload({ configured, testConfigured, currentVersion }: { c
     {error && <StatusBanner key={attempt} tone="error" title="Update package" focus>{error}</StatusBanner>}
     {staged && <div className={styles.staged}>
       <div><h3 className="heading-03">{staged.version ? `Version ${staged.version} staged` : "Staged package needs attention"}</h3><p className="body-small">{staged.error || `The package passed validation and is held privately. Your site has not changed. Installation is not available yet.`}</p></div>
-      {staged.files && <><p className="body-small">Requires Core {staged.minimumCore} and Node.js {staged.minimumNode} or newer · {staged.files.length} {staged.files.length === 1 ? "file" : "files"}</p><details><summary>View package contents</summary><ul className={styles.files}>{staged.files.map((file) => <li key={file.path}>{file.path} <span>({file.size} bytes)</span></li>)}</ul></details></>}
-      {job && <StatusBanner tone={job.status === "failed" ? "error" : job.status === "passed" ? "success" : "info"} title={`Test ${job.status}`}>{testActive && statusUnavailable ? "Status is temporarily unavailable. Checking again shortly." : job.message}</StatusBanner>}
+      {staged.version && <p className="body-small"><strong>From</strong> Core {currentVersion} <span aria-hidden="true">→</span> <strong>To</strong> Core {staged.version}</p>}
+      {staged.files && <><p className="body-small">Supported Core versions: {staged.supportedCoreVersions?.join(", ")} · Requires Node.js {staged.minimumNode} or newer · {staged.files.length} {staged.files.length === 1 ? "file" : "files"}</p><details><summary>View package contents</summary><ul className={styles.files}>{staged.files.map((file) => <li key={file.path}>{file.path} <span>({file.size} bytes)</span></li>)}</ul></details></>}
+      {job && <StatusBanner tone={job.status === "failed" ? "error" : job.status === "passed" ? "success" : "info"} title={job.status === "passed" ? "Build passed" : `Test ${job.status}`}>{testActive && statusUnavailable ? "Status is temporarily unavailable. Checking again shortly." : job.message}</StatusBanner>}
       {!testConfigured && <p className="body-small">A separate test service must be configured before a job can be submitted.</p>}
-      {!busy && !testActive && !staged.error && <Button onClick={() => void testUpdate()}>Test update</Button>}
-      {!busy && !testActive && <Button variant="tertiary" onClick={() => void discard()}>Discard package</Button>}
+      {!busy && !testActive && !automaticTestId && !staged.error && <Button onClick={() => void testUpdate(staged.id)}>Test update</Button>}
+      {!busy && !testActive && !automaticTestId && <Button variant="tertiary" onClick={() => void discard()}>Discard package</Button>}
     </div>}
   </section>;
 }

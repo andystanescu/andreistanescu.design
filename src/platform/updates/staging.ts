@@ -7,7 +7,7 @@ import { validateUpdatePackage, type ValidatedUpdatePackage } from "./validateUp
 const KEY = "update_staged_package";
 const ID = /^[a-f0-9]{32}$/;
 type RecordValue = { id: string; sha256: string; stagedAt: string };
-export type StagedUpdate = { id: string; stagedAt: string; version?: string; minimumNode?: string; minimumCore?: string; files?: ValidatedUpdatePackage["files"]; error?: string };
+export type StagedUpdate = { id: string; stagedAt: string; version?: string; minimumNode?: string; minimumCore?: string; supportedCoreVersions?: string[]; files?: ValidatedUpdatePackage["files"]; error?: string };
 const digest = (data: Buffer) => createHash("sha256").update(data).digest("hex");
 
 function inside(parent: string, child: string) {

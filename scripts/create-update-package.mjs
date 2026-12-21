@@ -2,6 +2,7 @@ import { createHash, createPrivateKey, sign } from "node:crypto";
 import { lstat, readFile, readdir, realpath, writeFile } from "node:fs/promises";
 import { basename, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
+import { validateSupportedCoreVersions } from "../src/platform/updates/releaseManifest.ts";
 
 const LIMIT = 50 * 1024 * 1024;
 const versionPattern = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
@@ -66,7 +67,12 @@ function signedEnvelope(value, key) {
 }
 
 export async function createUpdatePackage({ inputDir, metadata, privateKey, packageUrl }) {
-  if (!metadata || metadata.format !== 1 || !versionPattern.test(metadata.version) || !versionPattern.test(metadata.minimumNode) || !versionPattern.test(metadata.minimumCore) || !Array.isArray(metadata.notes) || metadata.notes.length > 20 || metadata.notes.some((note) => typeof note !== "string" || note.length > 500)) throw new Error("Invalid package metadata.");
+  if (!metadata || ![1, 2].includes(metadata.format) || ![metadata.version, metadata.minimumNode, metadata.minimumCore].every((value) => typeof value === "string" && versionPattern.test(value)) || !Array.isArray(metadata.notes) || metadata.notes.length > 20 || metadata.notes.some((note) => typeof note !== "string" || note.length > 500)) throw new Error("Invalid package metadata.");
+  const supportedCoreVersions = validateSupportedCoreVersions(
+    metadata.format === 1 && metadata.supportedCoreVersions === undefined ? [metadata.minimumCore] : metadata.supportedCoreVersions,
+    metadata.minimumCore,
+    metadata.version,
+  );
   const url = new URL(packageUrl);
   if (url.protocol !== "https:" || url.username || url.password || url.hash) throw new Error("Package URL must be an HTTPS URL without credentials or a fragment.");
   const key = createPrivateKey(privateKey);
@@ -76,7 +82,7 @@ export async function createUpdatePackage({ inputDir, metadata, privateKey, pack
   if (!items.length || items.length > 2000) throw new Error("A package must contain between 1 and 2000 files.");
   const seen = new Set();
   for (const item of items) { const keyName = item.path.toLowerCase(); if (seen.has(keyName)) throw new Error(`Case-insensitive path collision: ${item.path}`); seen.add(keyName); }
-  const packageManifest = { format: 1, version: metadata.version, minimumNode: metadata.minimumNode, minimumCore: metadata.minimumCore, files: items.map(({ path, size, sha256: hash }) => ({ path, size, sha256: hash })) };
+  const packageManifest = { format: 2, version: metadata.version, minimumNode: metadata.minimumNode, minimumCore: metadata.minimumCore, supportedCoreVersions, files: items.map(({ path, size, sha256: hash }) => ({ path, size, sha256: hash })) };
   const signedPackage = Buffer.from(JSON.stringify(signedEnvelope(packageManifest, key)));
   if (signedPackage.length > 256 * 1024) throw new Error("Package manifest is too large.");
   const archive = createStoredZip([{ path: "manifest.json", content: signedPackage }, ...items]);

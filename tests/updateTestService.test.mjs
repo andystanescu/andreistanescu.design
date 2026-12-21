@@ -18,7 +18,7 @@ test("authenticated handoff verifies both artifacts and records an honest job re
     await mkdir(join(dir, "app", "src"), { recursive: true }); await writeFile(join(dir, "app", "src", "example.ts"), "export const example = 1;");
     const keys = generateKeyPairSync("ed25519"), privateKey = keys.privateKey.export({ type: "pkcs8", format: "pem" }), publicKey = keys.publicKey.export({ type: "spki", format: "pem" });
     const baseline = await createCoreBaseline(), baselineEnvelope = signBaseline(baseline.archive, baseline.descriptor, privateKey);
-    const update = await createUpdatePackage({ inputDir: dir, privateKey, packageUrl: "https://example.com/update.zip", metadata: { format: 1, version: "0.1.1", minimumCore: "0.1.0", minimumNode: "22.13.0", notes: [] } });
+    const update = await createUpdatePackage({ inputDir: dir, privateKey, packageUrl: "https://example.com/update.zip", metadata: { format: 2, version: "0.1.1", minimumCore: "0.0.9", supportedCoreVersions: ["0.0.9", "0.1.0"], minimumNode: "22.13.0", notes: [] } });
     const token = "a".repeat(40), baselineHash = baseline.descriptor.artifactSha256, updateSha = createHash("sha256").update(update.archive).digest("hex");
     const service = createTestService({ db, token, baseline: baseline.archive, baselineEnvelope, baselineKey: publicKey, updateKey: publicKey, baselineHash, nodeVersion: "22.13.0" });
     assert.equal((await service(new Request("https://test.example/jobs/" + "a".repeat(32)))).status, 401);
@@ -38,9 +38,13 @@ test("authenticated handoff verifies both artifacts and records an honest job re
       image: process.env.UPDATE_TEST_RENDER_IMAGE,
     }) : null;
     let finish;
+    let resolvedArchive = baseline.archive;
+    let resolvedHash = baselineHash;
+    let resolvedEnvelope = baselineEnvelope;
     const pending = new Promise((resolve) => { finish = resolve; });
     const runningService = createTestService({
-      db, token, baseline: baseline.archive, baselineEnvelope, baselineKey: publicKey, updateKey: publicKey, baselineHash,
+      db, token, baselineKey: publicKey, updateKey: publicKey,
+      resolveBaseline: async (version) => version === "0.1.0" ? { baseline: resolvedArchive, baselineEnvelope: resolvedEnvelope, baselineHash: resolvedHash } : null,
       nodeVersion: "22.13.0",
       run: async (candidate) => {
         assert.equal(candidate.files.get("site/src/example.ts").toString(), "export const example = 1;");
@@ -48,8 +52,16 @@ test("authenticated handoff verifies both artifacts and records an honest job re
       },
     });
     const fetchJob = (url, init) => runningService(new Request(url, init));
-    const running = await submitTestJob(config, { bytes: update.archive, sha256: updateSha, version: "0.1.1", baselineVersion: "0.1.0" }, fetchJob);
+    const automaticConfig = testServiceConfiguration({ UPDATE_TEST_SERVICE_URL: "https://test.example", UPDATE_TEST_SERVICE_TOKEN: token });
+    assert.ok(automaticConfig);
+    await assert.rejects(submitTestJob(automaticConfig, { bytes: update.archive, sha256: updateSha, version: "0.1.1", baselineVersion: "0.0.9" }, fetchJob), /No approved build/);
+    await assert.rejects(submitTestJob(automaticConfig, { bytes: update.archive, sha256: updateSha, version: "0.1.1", baselineVersion: "0.1.1" }, fetchJob), /rejected/);
+    resolvedEnvelope = signBaseline(baseline.archive, { ...baseline.descriptor, coreVersion: "0.1.1" }, privateKey);
+    await assert.rejects(submitTestJob(automaticConfig, { bytes: update.archive, sha256: updateSha, version: "0.1.1", baselineVersion: "0.1.0" }, fetchJob), /rejected/);
+    resolvedEnvelope = baselineEnvelope;
+    const running = await submitTestJob(automaticConfig, { bytes: update.archive, sha256: updateSha, version: "0.1.1", baselineVersion: "0.1.0" }, fetchJob);
     assert.equal(running.status, "running");
+    assert.equal(running.baselineSha256, baselineHash);
     assert.equal((await refreshTestJob(config, running, fetchJob)).status, "running");
     finish({ passed: true, message: "Clean database build passed." });
     let state = running;
@@ -59,6 +71,14 @@ test("authenticated handoff verifies both artifacts and records an honest job re
       state = await refreshTestJob(config, state, fetchJob);
     }
     assert.equal(state.status, "passed", state.message);
+    resolvedArchive = Buffer.concat([baseline.archive, Buffer.from("replacement")]);
+    resolvedHash = createHash("sha256").update(resolvedArchive).digest("hex");
+    resolvedEnvelope = signBaseline(resolvedArchive, { ...baseline.descriptor, artifactSha256: resolvedHash }, privateKey);
+    await assert.rejects(submitTestJob(automaticConfig, { bytes: update.archive, sha256: updateSha, version: "0.1.1", baselineVersion: "0.1.0" }, async (url, init) => {
+      const response = await fetchJob(url, init);
+      assert.equal(response.status, 503);
+      return response;
+    }), /rejected/);
   } finally { db.close(); await rm(dir, { recursive: true, force: true }); }
 });
 
