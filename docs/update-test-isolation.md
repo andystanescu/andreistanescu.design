@@ -4,7 +4,7 @@ Update tests are intended to run in a separate isolated build service. The live 
 
 ## Current state
 
-The test service verifies the signed update and baseline, assembles the candidate, and sends it to a temporary Render sandbox. It installs locked dependencies and runs the production build with fresh temporary database and upload directories. The admin polls for a result tied to both artifact hashes. A successful build is reported only after Render confirms termination. SQL migration packages are explicitly unsupported for this check. The build does not cover runtime pages or existing site data.
+The test service verifies the signed update and baseline, assembles the candidate, and sends it to a temporary Render sandbox. It installs locked dependencies, builds the candidate, and starts the production server against fresh temporary database and upload directories. It checks the homepage and admin sign-in over sandbox loopback. The admin polls for a result tied to both artifact hashes. A passing result requires successful startup, both page checks, and confirmed sandbox termination. SQL migration packages and existing site data are outside this check.
 
 ## Configuring the handoff
 
@@ -51,3 +51,10 @@ The repository does not provision the HTTPS service, credentials, release trust 
 Use `render.update-test.yaml` as the Blueprint path for a separate Render deployment. It starts one web service with a persistent disk for job records and pins the runner CLI download to a verified checksum. Configure a workspace-scoped Render API key with sandbox lifecycle and execution permissions on the test service. Keep the baseline and release signing private keys offline. Only the corresponding public keys belong in the deployed configuration.
 
 For a disposable local check, `node scripts/prepare-update-test-fixture.mjs` creates a signed baseline, signed sample ZIP, public verification keys and a random service token under an ignored `tmp/update-https-*` directory. The signing keys exist only for the duration of the command. Use an isolated preview database and never reuse these credentials for releases. Set `UPDATE_TEST_FIXTURE_PREVIEW=1` to run the preview on a separate port alongside the normal dev server.
+## Local install and rollback exercise
+
+Run `node scripts/local-core-install-check.mjs --check-admin` from the repository to exercise the authenticated Extensions endpoints against a disposable Core site. Ports 3410 and 3411 must be free. The script creates its own signing keys in memory and uses a fresh database, test case study, and test setting. It verifies upload, build, install, and baseline registration for the first ZIP. A second ZIP passes its build but deliberately fails during installation after modifying its own copy of the data. The check verifies that the previous release starts again with its content, settings, and baseline intact.
+
+Run with `--interactive` instead to use the actual Extensions page on `http://127.0.0.1:3410/admin/extensions`. Sign in as `local-core` using the disposable password in `fixture-login.txt` under the printed directory. That directory also contains the two signed ZIPs in version order. The local install button appears after a build passes. Stop the exercise with Ctrl+C.
+
+This installation coordinator is a local exercise for its own signed fixtures. It uses the repository's installed dependencies and does not configure hosted deployment or recovery.

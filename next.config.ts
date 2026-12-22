@@ -6,6 +6,7 @@ const contentImportMaxBodySize: SizeLimit = configuredImportLimit && /^\d+(?:\.\
   : "50mb";
 
 const nextConfig: NextConfig = {
+  ...(process.env.UPDATE_TEST_FIXTURE_PREVIEW === "1" ? { distDir: ".next/update-test-fixture" } : {}),
   outputFileTracingIncludes: {
     "/admin/design-system/*": ["./src/components/**/*.{ts,tsx,css}", "./src/app/**/*.{ts,tsx,css}", "./src/modules/**/*.{ts,tsx,css}", "./packages/core-domain/src/themePalette.ts", "./public/assets/lattice/*.svg"],
     "/admin/design-system": ["./public/assets/lattice/*.svg"],

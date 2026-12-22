@@ -11,6 +11,40 @@
 .dropZone:focus-visible { outline:2px solid var(--focus-ring, var(--text-primary)); outline-offset:2px; }
 .dropZone[aria-disabled="true"] { cursor:wait; opacity:.65; }
 .progress:empty { display:none; }
+.updateProgress {
+  display: grid;
+  gap: var(--space-150);
+  padding: var(--space-300);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+}
+.updateProgress > div:first-child { display: grid; gap: var(--space-50); }
+.updateProgress p { color: var(--text-secondary); }
+.progressTrack {
+  height: var(--space-100);
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: var(--border-strong);
+}
+.progressTrack span {
+  display: block;
+  width: 35%;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--text-accent);
+  animation: update-progress 1.6s ease-in-out infinite alternate;
+}
+@keyframes update-progress {
+  to { transform: translateX(185%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .progressTrack span {
+    width: 100%;
+    background: repeating-linear-gradient(135deg, var(--text-accent) 0 var(--space-100), transparent var(--space-100) var(--space-200));
+    animation: none;
+  }
+}
 .staged { display:grid; justify-items:start; gap:var(--space-200); padding:var(--space-300); background:var(--bg-subtle); border-radius:var(--radius-md); }
 .staged > div { display:grid; gap:var(--space-100); }
 .staged p, .files span { color:var(--text-secondary); }

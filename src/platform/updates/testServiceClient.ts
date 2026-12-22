@@ -1,8 +1,11 @@
 import { randomBytes } from "node:crypto";
+import { localInstaller } from "./localInstallClient.ts";
 
 export type TestJob = { id: string; status: "queued" | "running" | "passed" | "failed" | "cancelled"; updateSha256: string; baselineSha256: string; baselineVersion: string; version: string; createdAt: string; message: string };
 export const BASELINE_UNAVAILABLE = "No approved build is available for the installed Core version. Contact the platform operator.";
 export function testServiceConfiguration(env: NodeJS.ProcessEnv): { url: string; token: string; baselineHash?: string } | null {
+  const local = localInstaller(env);
+  if (local) return local;
   const value = env.UPDATE_TEST_SERVICE_URL?.trim(), token = env.UPDATE_TEST_SERVICE_TOKEN?.trim(), baselineHash = env.UPDATE_TEST_BASELINE_SHA256?.trim();
   if (!value || !token || token.length < 32 || (baselineHash && !/^[a-f0-9]{64}$/.test(baselineHash))) return null;
   try { const url = new URL(value); if (url.protocol !== "https:" || url.username || url.password || url.search || url.hash || url.pathname !== "/") return null; return { url: url.origin, token, baselineHash }; } catch { return null; }

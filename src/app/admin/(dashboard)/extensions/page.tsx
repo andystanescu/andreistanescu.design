@@ -7,6 +7,7 @@ import { StatusBanner } from "@/components/admin/StatusBanner/StatusBanner";
 import { UpdateUpload } from "@/components/admin/UpdateUpload/UpdateUpload";
 import { trustedUpdateKey } from "@/platform/updates/uploadValidation";
 import { testServiceConfiguration } from "@/platform/updates/testServiceClient";
+import { localInstaller } from "@/platform/updates/localInstallClient";
 import packageInfo from "../../../../../package.json";
 import styles from "../admin.module.css";
 import card from "./extensions.module.css";
@@ -24,7 +25,7 @@ export default async function ExtensionsPage({ searchParams }: { searchParams: P
     </div>
     <div className={card.summary}>{extensions.length} installed · {extensions.filter(({ enabled }) => enabled).length} on</div>
     {query.error ? <StatusBanner tone="error" title="The extension could not be changed" focus>{query.error}</StatusBanner> : query.saved && changed ? <StatusBanner tone={changed.enabled ? "success" : "info"} title={`${changed.extension.listing!.name} is ${changed.enabled ? "on" : "off"}`} focus>{changed.enabled ? "Its pages and features are available again, subject to your visibility settings." : "Its pages and features are hidden from visitors. Your content remains saved."}</StatusBanner> : null}
-    <UpdateUpload configured={Boolean(trustedUpdateKey(process.env.UPDATE_TRUSTED_PUBLIC_KEY))} testConfigured={Boolean(testServiceConfiguration(process.env))} currentVersion={packageInfo.version} />
+    <UpdateUpload configured={Boolean(trustedUpdateKey(process.env.UPDATE_TRUSTED_PUBLIC_KEY))} testConfigured={Boolean(testServiceConfiguration(process.env))} installConfigured={Boolean(localInstaller(process.env))} currentVersion={packageInfo.version} />
     {extensions.length ? <ul className={card.grid}>{extensions.map(({ extension, enabled }) => {
       const listing = extension.listing!;
       const inventory = listing.inventory?.(db, enabled) ?? { rows: [], hidden: [], retained: [] };

@@ -10,7 +10,7 @@ const MAX_BYTES = 50 * 1024 * 1024;
 const ID = /^[a-f0-9]{32}$/;
 const HASH = /^[a-f0-9]{64}$/;
 export type BaselineArtifact = { baseline: Buffer; baselineEnvelope: unknown; baselineHash: string };
-type Config = { token: string; baselineKey: string; updateKey: string; nodeVersion: string; db: DatabaseSync; run?: (candidate: ReturnType<typeof assembleCandidate>) => Promise<{ passed: boolean; message: string }> }
+type Config = { token: string; baselineKey: string; updateKey: string; nodeVersion: string; db: DatabaseSync; run?: (candidate: ReturnType<typeof assembleCandidate>, job: StoredJob) => Promise<{ passed: boolean; message: string }> }
   & (BaselineArtifact | { resolveBaseline: (version: string) => Promise<BaselineArtifact | null> });
 const VERSION = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 const reply = (body: object, status = 200) => Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
@@ -96,9 +96,9 @@ export function createTestService(config: Config) {
     try { if (!jobs.reserve(job)) return reply({ error: "Another test is active." }, 409); }
     catch { return reply({ error: "Job could not be recorded. Retry using the same job identifier." }, 409); }
     if (config.run && candidate) {
-      const running = jobs.transition(id, "running", "Preparing the isolated Render build.");
+      const running = jobs.transition(id, "running", "Building and checking the update with a separate test database.");
       if (!running) return reply({ error: "Job could not be started." }, 500);
-      void config.run(candidate).then(
+      void config.run(candidate, running).then(
         ({ passed, message }) => jobs.transition(id, passed ? "passed" : "failed", message),
         () => jobs.transition(id, "failed", "The isolated runner could not complete the build."),
       ).catch(() => console.error(`Could not persist result for update test ${id}.`));
