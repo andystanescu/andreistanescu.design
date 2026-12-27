@@ -11,6 +11,9 @@ import { localInstaller } from "@/platform/updates/localInstallClient";
 import packageInfo from "../../../../../package.json";
 import styles from "../admin.module.css";
 import card from "./extensions.module.css";
+import { GithubConnection } from "./GithubConnection";
+import { configured } from "@/platform/github/client";
+import { readConnection } from "@/platform/github/store";
 
 export const dynamic = "force-dynamic";
 export default async function ExtensionsPage({ searchParams }: { searchParams: Promise<{ error?: string; saved?: string; extension?: string }> }) {
@@ -45,5 +48,6 @@ export default async function ExtensionsPage({ searchParams }: { searchParams: P
         <div className={card.footer}><span className="label-small">{change ? <>Last {change.action} <time dateTime={change.at}>{new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" }).format(new Date(change.at))} UTC</time></> : "No change recorded yet"}</span><div className={card.links}>{enabled && listing.manage && <Link href={listing.manage.href}>{listing.manage.label} <AdminIcon name="direction-arrow-right" /></Link>}{enabled && listing.preview && <Link href={listing.preview}>Preview <AdminIcon name="direction-arrow-up-right" /></Link>}</div></div>
       </li>;
     })}</ul> : <p className="body-small">No extensions are installed.</p>}
+    <GithubConnection initial={readConnection(db) ?? null} configured={configured()} />
   </>;
 }

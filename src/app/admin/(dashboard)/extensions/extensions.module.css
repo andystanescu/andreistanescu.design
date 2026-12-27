@@ -33,3 +33,12 @@
 .dialogActions { display: flex; justify-content: flex-end; gap: var(--space-150); flex-wrap: wrap; }
 @media (max-width: 1023px) { .grid { grid-template-columns: 1fr; } }
 @media (max-width: 480px) { .head { flex-wrap: wrap; } .title { flex-basis: calc(100% - 120px); } .row { grid-template-columns: minmax(0, 1fr); gap: var(--space-50); } }
+.selectors { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: var(--space-200); }
+.selectors label, .selectors select { width: 100%; min-width: 0; max-width: none; }
+.setup, .title p { overflow-wrap: anywhere; }
+.setup summary { display: flex; align-items: center; justify-content: space-between; gap: var(--space-200); cursor: pointer; list-style: none; }
+.setup summary::-webkit-details-marker { display: none; }
+.setup summary::after { content: "+"; }
+.setup[open] summary::after { content: "−"; }
+.setup ol { display: grid; gap: var(--space-150); padding: var(--space-200) var(--space-300); }
+.setup a, .details p a { text-decoration: underline; }
