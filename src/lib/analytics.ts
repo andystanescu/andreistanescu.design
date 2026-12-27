@@ -245,7 +245,7 @@ export function getEngagementDashboardData(range: EngagementRange, options: { co
   return { counts, content, contentPage, contentPageSize, contentTotal, journeys, journeyPage, journeyPageSize, journeyTotal, trackingStart: trackingStart.started };
 }
 
-export function recordAnalyticsEvent(eventType: "view" | "share" | "download", contentType: AnalyticsContentType, contentId = "", context?: VisitorContext) {
+export function recordAnalyticsEvent(eventType: "view" | "share" | "download" | "cv_select" | "cv_preview" | "cv_pdf_preview", contentType: AnalyticsContentType, contentId = "", context?: VisitorContext) {
   db.prepare("INSERT INTO analytics_events (event_type, content_type, content_id, source, country, event_key) VALUES (?, ?, ?, ?, ?, ?)").run(eventType, contentType, contentId, context?.source ?? "", context?.country ?? "", randomUUID());
 }
 

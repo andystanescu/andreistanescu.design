@@ -1,17 +1,22 @@
 import { AboutAdminHeader } from "@/components/admin/AboutAdminHeader/AboutAdminHeader";
-import { CvPurposeManager } from "@/components/admin/CvPurposeManager/CvPurposeManager";
-import { db } from "@/lib/db";
-import { readCvPurposes } from "@/lib/cvHighlights";
+import { CvDraftEditor } from "@/components/admin/CvDraftEditor/CvDraftEditor";
+import { CV_DRAFT_KEY, populateCvSections, prepareCvDraft } from "@/lib/cvDraft";
+import { cvLibraries, cvSetting, libraryRevision, publishedCv } from "@/lib/cvPublication";
 import styles from "../../admin.module.css";
 
 export const dynamic = "force-dynamic";
 
 export default function CvEditorPage() {
-  const row = db.prepare("SELECT value FROM settings WHERE key = 'cv_purposes'").get() as { value: string } | undefined;
+  const draft = prepareCvDraft(cvSetting(CV_DRAFT_KEY));
+  const libraries = cvLibraries();
+  const sections = populateCvSections(draft.sections, libraries.sources);
+  const published = publishedCv();
   return <>
     <AboutAdminHeader active="/admin/about/cv" />
     <div className={styles.aboutTabContent}>
-      <CvPurposeManager initialPurposes={readCvPurposes(row?.value)} />
+      <CvDraftEditor initialDraft={{ ...draft, sections }} initialPurposes={libraries.purposes}
+        sources={libraries.sources} author={libraries.author} initialBaseline={draft}
+        initialPublication={published?.publishedAt ?? null} libraryVersion={libraryRevision(libraries)} />
     </div>
   </>;
 }

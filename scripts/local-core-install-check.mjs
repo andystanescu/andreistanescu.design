@@ -5,7 +5,7 @@ import { cp, mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { createServer } from "node:net";
 import { createServer as httpServer } from "node:http";
 import { Readable } from "node:stream";
-import { dirname, join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import { backup, DatabaseSync } from "node:sqlite";
 import { setTimeout as wait } from "node:timers/promises";
 import { createCoreBaseline } from "./create-core-baseline.mjs";
@@ -19,7 +19,15 @@ import bcrypt from "bcryptjs";
 // This exercise accepts only the fixtures it signs in memory. It is not a
 // deployment service and never reads the site's environment or live data.
 const project = process.cwd();
-const scratch = await mkdtemp(join(project, "tmp", "core-baseline-install-check-"));
+const hosted = process.env.UPDATE_DISPOSABLE_RENDER_SMOKE === "1";
+const localSmoke = process.argv.includes("--local-hosted-smoke");
+const smoke = hosted || localSmoke;
+const scratchRoot = join(project, "tmp");
+await mkdir(scratchRoot, { recursive: true });
+const scratch = await mkdtemp(join(scratchRoot, "core-baseline-install-check-"));
+const hostedData = smoke ? join(hosted ? "/var/data/core-update-smoke" : join(scratchRoot, "core-update-smoke-data"), basename(scratch)) : null;
+if (hostedData) await mkdir(hostedData, { recursive: true });
+const instanceDirectory = (release) => hostedData ? join(hostedData, basename(release)) : join(release, "instance");
 const keyOptions = {
   publicKeyEncoding: { type: "spki", format: "pem" },
   privateKeyEncoding: { type: "pkcs8", format: "pem" },
@@ -30,6 +38,9 @@ const fixtureSecret = randomBytes(32).toString("hex");
 const runnerToken = randomBytes(32).toString("hex");
 const interactive = process.argv.includes("--interactive");
 const checkAdmin = process.argv.includes("--check-admin");
+if (smoke && (!checkAdmin || interactive || (hosted && (!process.env.RENDER_EXTERNAL_URL || localSmoke)))) {
+  throw new Error("Run the hosted exercise only in disposable smoke-test mode.");
+}
 const useAdminSetup = interactive && !checkAdmin && process.argv.includes("--admin-setup");
 const refreshFrom = interactive && process.argv.find((arg) => arg.startsWith("--refresh-from="))?.slice("--refresh-from=".length);
 const fixturePassword = useAdminSetup ? null : "LocalCoreExercise-" + randomBytes(12).toString("hex");
@@ -38,22 +49,44 @@ const fixtureCredentials = fixturePassword === null ? {} : {
   ADMIN_PASSWORD_HASH: bcrypt.hashSync(fixturePassword, 10),
 };
 const digest = (bytes) => createHash("sha256").update(bytes).digest("hex");
-const registry = new DatabaseSync(join(scratch, "releases.db"));
+const registry = new DatabaseSync(join(hostedData ?? scratch, "releases.db"));
 registry.exec(`
   CREATE TABLE releases (version TEXT PRIMARY KEY, sha256 TEXT, directory TEXT NOT NULL);
   CREATE TABLE active (slot INTEGER PRIMARY KEY CHECK (slot = 1), version TEXT NOT NULL REFERENCES releases(version));
 `);
 const current = () => registry.prepare("SELECT * FROM releases JOIN active USING(version)").get();
 let pendingBaseline;
-const origin = "http://127.0.0.1:3410";
+const appPort = localSmoke ? 3420 : 3410;
+const coordinatorPort = localSmoke ? 3421 : 3411;
+const origin = `http://127.0.0.1:${appPort}`;
+const coordinatorOrigin = `http://127.0.0.1:${coordinatorPort}`;
 const next = join("node_modules", "next", "dist", "bin", "next");
 let server;
+let healthServer;
+let hostedResult = { status: "running" };
+
+async function serveHostedHealth() {
+  const port = localSmoke ? 3422 : Number(process.env.PORT);
+  assert.ok(Number.isInteger(port) && port > 0 && port < 65536);
+  healthServer = httpServer((request, response) => {
+    if (request.method !== "GET" || request.url !== "/healthz") {
+      response.writeHead(404).end();
+      return;
+    }
+    response.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" });
+    response.end(JSON.stringify(hostedResult));
+  });
+  await new Promise((ready, fail) => {
+    healthServer.once("error", fail);
+    healthServer.listen(port, localSmoke ? "127.0.0.1" : "0.0.0.0", ready);
+  });
+}
 
 async function checkPortAvailable() {
   const probe = createServer();
   await new Promise((resolveProbe, rejectProbe) => {
     probe.once("error", rejectProbe);
-    probe.listen(3410, "127.0.0.1", () => probe.close(resolveProbe));
+    probe.listen(appPort, "127.0.0.1", () => probe.close(resolveProbe));
   });
 }
 
@@ -72,7 +105,7 @@ function run(args, directory, data, onOutput = () => {}) {
       NEXT_TELEMETRY_DISABLED: "1",
       UPDATE_TRUSTED_PUBLIC_KEY: updateKeys.publicKey,
       UPDATE_LOCAL_INSTALL_EXERCISE: "1",
-      UPDATE_TEST_SERVICE_URL: "http://127.0.0.1:3411",
+      UPDATE_TEST_SERVICE_URL: coordinatorOrigin,
       UPDATE_TEST_SERVICE_TOKEN: runnerToken,
       ...fixtureCredentials,
     },
@@ -96,7 +129,7 @@ async function stop() {
 
 async function checkPages(directory, data) {
   let output = "";
-  server = run([next, "start", "--hostname", "127.0.0.1", "--port", "3410"], directory, data, (chunk) => {
+  server = run([next, "start", "--hostname", "127.0.0.1", "--port", String(appPort)], directory, data, (chunk) => {
     output = (output + chunk).slice(-3000);
   });
   try {
@@ -241,7 +274,7 @@ async function exerciseInstall(update, simulateFailure = false, prepared, staged
   assert.equal(candidate.plan.migrations.length, 0);
   const version = candidate.manifest.version;
   const directory = prepared?.directory ?? join(scratch, "release-" + version);
-  const data = join(directory, "instance");
+  const data = instanceDirectory(directory);
   if (!prepared) {
     await materialize(directory, candidate.files);
     await build(directory, join(directory, "build-data"));
@@ -249,7 +282,7 @@ async function exerciseInstall(update, simulateFailure = false, prepared, staged
   await stop();
   try {
     // The old process is stopped before copying SQLite and its sidecars.
-    await cp(join(previous.directory, "instance"), data, { recursive: true, errorOnExist: true, force: false });
+    await cp(instanceDirectory(previous.directory), data, { recursive: true, errorOnExist: true, force: false });
     await checkPages(directory, data);
     if (simulateFailure) {
       const candidateDb = new DatabaseSync(join(data, "db", "conscept.db"));
@@ -273,7 +306,7 @@ async function exerciseInstall(update, simulateFailure = false, prepared, staged
     return true;
   } catch (error) {
     await stop();
-    await checkPages(previous.directory, join(previous.directory, "instance"));
+    await checkPages(previous.directory, instanceDirectory(previous.directory));
     if (!simulateFailure || !String(error).includes("Simulated failure")) throw error;
     assert.equal(current().sha256, previous.sha256);
     return false;
@@ -313,7 +346,7 @@ async function serveInstallExercise(failVersion) {
     let result;
     try {
       const method = incoming.method ?? "GET";
-      const request = new Request("http://127.0.0.1:3411" + incoming.url, {
+      const request = new Request(coordinatorOrigin + incoming.url, {
         method, headers: incoming.headers,
         ...(method === "POST" ? { body: Readable.toWeb(incoming), duplex: "half" } : {}),
       });
@@ -360,11 +393,11 @@ async function serveInstallExercise(failVersion) {
   });
   await new Promise((ready, fail) => {
     coordinator.once("error", fail);
-    coordinator.listen(3411, "127.0.0.1", ready);
+    coordinator.listen(coordinatorPort, "127.0.0.1", ready);
   });
   console.log("Open " + origin + (useAdminSetup ? "/admin/login?mode=setup" : "/admin/extensions"));
   console.log(scratch);
-  if (fixturePassword !== null) {
+  if (fixturePassword !== null && !smoke) {
     await writeFile(join(scratch, "fixture-login.txt"), fixturePassword, { flag: "wx" });
   }
   try {
@@ -440,7 +473,7 @@ async function verifyAdminInstall(failVersion) {
 }
 
 function checkData(directory) {
-  const db = new DatabaseSync(join(directory, "instance", "db", "conscept.db"), { readOnly: true });
+  const db = new DatabaseSync(join(instanceDirectory(directory), "db", "conscept.db"), { readOnly: true });
   try {
     assert.equal(db.prepare("SELECT title FROM case_studies WHERE slug = 'local-install-fixture'").get().title, "Preserve this case study");
     assert.equal(db.prepare("SELECT value FROM settings WHERE key = 'local_install_fixture'").get().value, "Preserve this setting");
@@ -448,6 +481,7 @@ function checkData(directory) {
 }
 
 try {
+  if (smoke) await serveHostedHealth();
   await checkPortAvailable();
   const base = await createCoreBaseline();
   let previous;
@@ -482,8 +516,8 @@ try {
   }
   await materialize(firstDirectory, files);
   await build(firstDirectory, join(firstDirectory, "build-data"));
-  await checkPages(firstDirectory, join(firstDirectory, "instance"));
-  const fixture = new DatabaseSync(join(firstDirectory, "instance", "db", "conscept.db"));
+  await checkPages(firstDirectory, instanceDirectory(firstDirectory));
+  const fixture = new DatabaseSync(join(instanceDirectory(firstDirectory), "db", "conscept.db"));
   try {
     if (previous) fixture.exec("DELETE FROM settings WHERE key IN ('update_staged_package', 'update_test_last_job')");
     else fixture.exec(`
@@ -521,7 +555,13 @@ try {
   console.log("Rollback passed and preserved content, settings, and the previous baseline");
   console.log(scratch);
   }
+  if (smoke) hostedResult = { status: "passed", version: current().version, installed: true, rollback: true, contentPreserved: true, settingsPreserved: true, baselinePreserved: true };
+} catch (error) {
+  if (!hosted || !healthServer?.listening) throw error;
+  console.error(error);
+  hostedResult = { status: "failed" };
 } finally {
   await stop();
   registry.close();
+  if (localSmoke) healthServer?.close();
 }

@@ -114,3 +114,17 @@
   .signalDetails dl{width:100%;box-sizing:border-box}
   .signalDetails summary{min-height:var(--admin-touch-target)}
 }
+.cvTable { container-type: inline-size; }
+.cvTable table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+.cvTable :is(th, td) { padding: var(--space-150) var(--space-100); text-align: right; border-bottom: 1px solid var(--border-default); }
+.cvTable th:first-child { text-align: left; overflow-wrap: anywhere; }
+.cvTable thead { font-size: var(--space-150); color: var(--text-secondary); }
+.cvTable tbody tr:last-child { font-weight: 600; }
+@container (max-width: 640px) {
+  .cvTable thead { position: absolute; clip-path: inset(100%); width: 1px; height: 1px; overflow: hidden; }
+  .cvTable :is(table, tbody) { display: block; }
+  .cvTable tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-150); padding-block: var(--space-200); border-top: 1px solid var(--border-default); }
+  .cvTable :is(th, td) { border: 0; padding: 0; text-align: left; }
+  .cvTable th { grid-column: 1 / -1; }
+  .cvTable td::before { content: attr(data-label); display: block; color: var(--text-secondary); font-weight: 400; font-size: var(--space-150); }
+}

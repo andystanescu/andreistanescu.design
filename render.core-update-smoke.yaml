@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: conscept-core-install-smoke
+    runtime: node
+    region: oregon
+    plan: standard
+    autoDeployTrigger: off
+    numInstances: 1
+    buildCommand: npm ci --no-audit --no-fund
+    startCommand: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/local-core-install-check.mjs --check-admin
+    healthCheckPath: /healthz
+    disk:
+      name: core-install-smoke-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_VERSION
+        value: 24.19.0
+      - key: UPDATE_DISPOSABLE_RENDER_SMOKE
+        value: "1"

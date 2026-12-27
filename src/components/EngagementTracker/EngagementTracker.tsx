@@ -112,7 +112,7 @@ export function EngagementTracker({ extensionAnalytics }: { extensionAnalytics: 
       try { destination = new URL(href, window.location.href); } catch { return; }
       const extensionAction = extensionActionFor(page.contentType, target, extensionAnalytics);
       let detail = "internal_navigation";
-      if (/cv-download/i.test(href)) detail = "cv_download";
+      if (destination.origin === window.location.origin && ["/api/cv-download", "/api/cv/pdf"].includes(destination.pathname) && destination.searchParams.get("preview") !== "1") detail = "cv_download";
       else if ((destination.origin === window.location.origin && destination.pathname === "/contact") || target.closest("[data-contact-cta]")) detail = "contact_cta";
       else if (extensionAction) detail = extensionAction;
       else if (target.closest("[data-related-reading]")) detail = "related_open";

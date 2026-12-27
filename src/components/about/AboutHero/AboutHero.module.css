@@ -19,6 +19,13 @@
 
 .headline{width:100%;max-width:none;color:var(--text-primary)}
 
+.actions { display:flex; flex-wrap:wrap; align-items:flex-start; gap:var(--space-200); width:100%; }
+.chooser { display:flex; flex-wrap:wrap; width:100%; gap:var(--space-150); }
+.chooser > :is(label, p) { flex-basis:100%; }
+.chooser p { color:var(--text-secondary); }
+.chooser select { flex:12 1 9rem; min-width:0; padding:var(--space-150) var(--space-200); border:1px solid var(--border-default); border-radius:var(--radius-md); color:var(--text-primary); background:var(--bg-surface); font:inherit; }
+.chooser > a { flex:1 0 auto; width:auto; }
+
 .personalMark{
   display:grid;
   width:min(100%,640px);

@@ -1,13 +1,13 @@
-import { NextResponse } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 import { readFile } from "fs/promises";
 import { basename, join } from "path";
 import { getSettings } from "@/lib/settings";
-import { recordAnalyticsEvent } from "@/lib/analytics";
+import { trackCv } from "@/lib/cvTracking";
 import { getUploadsDir } from "@/lib/uploads";
 
 export const dynamic = "force-dynamic";
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   const cv = getSettings().about_cv;
   if (!cv) return new NextResponse("CV not available", { status: 404 });
 
@@ -19,7 +19,7 @@ export async function GET() {
 
     try {
       const content = await readFile(join(getUploadsDir(), filename));
-      recordAnalyticsEvent("download", "cv");
+      trackCv(request, "download");
       return new NextResponse(content, {
         headers: {
           "Content-Type": "application/pdf",
@@ -37,6 +37,7 @@ export async function GET() {
     return new NextResponse("CV not available", { status: 404 });
   }
 
-  recordAnalyticsEvent("download", "cv");
-  return NextResponse.redirect(cv);
+  const redirect = NextResponse.redirect(cv);
+  trackCv(request, "download");
+  return redirect;
 }

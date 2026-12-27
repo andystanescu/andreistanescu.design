@@ -11,6 +11,7 @@ import { importCategoryAssignments, importCoreCategories } from "@/lib/coreCateg
 import { uploadFilenames } from "@/lib/contentTransfer";
 import { parseCvHighlights, parseCvPurposes } from "@/lib/cvHighlights";
 import { parseCvSkills } from "@/lib/cvSkills";
+import { CV_DRAFT_KEY, parseCvDraft, type CvDraft } from "@/lib/cvDraft";
 import { runContentImport, validateImportAssets } from "@/lib/contentImportTransaction";
 
 type ContentRecord = Record<string, unknown>;
@@ -80,6 +81,11 @@ export async function POST(request: NextRequest) {
     }
     const importedSettings = Array.isArray(configuration.settings) ? configuration.settings : [];
     const importedSettingValues = new Map(importedSettings.map((record) => [text(record, "key"), text(record, "value")]));
+    let importedCvDraft: CvDraft | undefined;
+    if (importedSettingValues.has(CV_DRAFT_KEY)) {
+      try { importedCvDraft = parseCvDraft(JSON.parse(importedSettingValues.get(CV_DRAFT_KEY)!)); }
+      catch { return NextResponse.json({ error: "The export contains an invalid CV draft." }, { status: 400 }); }
+    }
     if (importedSettingValues.has("cv_purposes")) {
       try { parseCvPurposes(JSON.parse(importedSettingValues.get("cv_purposes")!)); }
       catch { return NextResponse.json({ error: "The export contains invalid CV purposes." }, { status: 400 }); }
@@ -141,8 +147,9 @@ export async function POST(request: NextRequest) {
       const saveSetting = db.prepare("INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value");
       for (const record of importedSettings) {
         const key = text(record, "key").trim();
-        if (key && !key.startsWith("extension_enabled_") && !key.startsWith("extension_last_change_") && !["admin_credentials", "session_secret", "shared_categories_v1", "insights_schema_v1", "insights_categories_v1"].includes(key) && !themeSettingKeys.includes(key)) saveSetting.run(key, text(record, "value"));
+        if (key && key !== CV_DRAFT_KEY && key !== "about_cv_publication" && !key.startsWith("extension_enabled_") && !key.startsWith("extension_last_change_") && !["admin_credentials", "session_secret", "shared_categories_v1", "insights_schema_v1", "insights_categories_v1"].includes(key) && !themeSettingKeys.includes(key)) saveSetting.run(key, text(record, "value"));
       }
+      if (importedCvDraft) saveSetting.run(CV_DRAFT_KEY, JSON.stringify({ ...importedCvDraft, revision: crypto.randomUUID() }));
       if (importedTheme?.kind === "publish") {
         saveSetting.run("theme_config", importedTheme.config);
         saveSetting.run("theme_primary_500", importedTheme.anchors.primary);
@@ -374,7 +381,8 @@ export async function POST(request: NextRequest) {
         const eventType = text(record, "event_type");
         const contentType = text(record, "content_type");
         const createdAt = text(record, "created_at").trim();
-        if (!eventKey || !createdAt || !["view", "share", "download"].includes(eventType) || !["case_study", "article", "cv"].includes(contentType)) continue;
+        const validEvents = contentType === "cv" ? ["download", "cv_select", "cv_preview", "cv_pdf_preview"] : ["view", "share", "download"];
+        if (!eventKey || !createdAt || !validEvents.includes(eventType) || !["case_study", "article", "cv"].includes(contentType)) continue;
         importAnalyticsEvent.run(eventKey, eventType, contentType, text(record, "content_id"), text(record, "source"), text(record, "country"), text(record, "visitor_hash"), createdAt);
       }
     });

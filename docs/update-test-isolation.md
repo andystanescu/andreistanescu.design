@@ -58,3 +58,9 @@ Run `node scripts/local-core-install-check.mjs --check-admin` from the repositor
 Run with `--interactive` instead to use the actual Extensions page on `http://127.0.0.1:3410/admin/extensions`. Sign in as `local-core` using the disposable password in `fixture-login.txt` under the printed directory. That directory also contains the two signed ZIPs in version order. The local install button appears after a build passes. Stop the exercise with Ctrl+C.
 
 This installation coordinator is a local exercise for its own signed fixtures. It uses the repository's installed dependencies and does not configure hosted deployment or recovery.
+
+### Disposable Render smoke test
+
+Run `node scripts/local-core-install-check.mjs --check-admin --local-hosted-smoke` to rehearse the Render test locally. It uses ports 3420–3422 and stores test site data separately from the candidate builds. The status is available at `http://127.0.0.1:3422/healthz` while the test runs. The command exits with the test result.
+
+The separate `render.core-update-smoke.yaml` Blueprint defines one manually deployed Render service with a persistent disk. The service generates its own test ZIPs and credentials, runs the authenticated Extensions endpoints internally, and exposes the outcome at `/healthz`. It exercises release activation and rollback inside the disposable service. It is not a production installer or a test of Render's deploy and rollback API.

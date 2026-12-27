@@ -8,6 +8,8 @@ import { VisitorJourneys } from "@/components/admin/VisitorJourneys/VisitorJourn
 import { EmptyState } from "@/components/EmptyState/EmptyState";
 import { readContentPerformance } from "@/lib/contentPerformance";
 import { readEngagementOverview } from "@/lib/engagementOverview";
+import { readCvMetrics } from "@/lib/cvMetrics";
+import { publishedCv } from "@/lib/cvPublication";
 import { getEngagementDashboardData, type EngagementRange } from "@/lib/analytics";
 import { ukDateTimeValue } from "@/lib/dateUtils";
 import styles from "./dashboard-home.module.css";
@@ -25,6 +27,7 @@ export default async function AdminHomePage({ searchParams }: { searchParams?: P
   const range: EngagementRange = ["7d", "30d", "90d", "all"].includes(rawRange || "") ? rawRange as EngagementRange : "30d";
   const engagement = getEngagementDashboardData(range, { contentPage: parsePageNumber(query.contentPage), journeyPage: parsePageNumber(query.journeyPage) });
   const overview = readEngagementOverview(db, range);
+  const cv = readCvMetrics(db, range, publishedCv()?.purposes ?? []);
   const requestedType = Array.isArray(query.contentType) ? query.contentType[0] : query.contentType;
   const rawPerformance = readContentPerformance(db, range, { group: !insightsAvailable() && requestedType === "article" ? undefined : requestedType, page: parsePageNumber(query.contentPage) });
   const contentPerformance = insightsAvailable() ? rawPerformance : { ...rawPerformance, groups: rawPerformance.groups.filter((group) => group.group !== "article") };
@@ -74,7 +77,7 @@ export default async function AdminHomePage({ searchParams }: { searchParams?: P
     </div>
     <section className={styles.engagementPanel} aria-labelledby="engagement-overview">
       <nav className={styles.rangeTabs} aria-label="Engagement date range">{(["7d", "30d", "90d", "all"] as EngagementRange[]).map((value) => <Link key={value} href={value === "30d" ? "/admin" : `/admin?range=${value}`} aria-current={range === value ? "page" : undefined} className={range === value ? styles.rangeActive : undefined}>{value === "all" ? "All time" : `Last ${value.slice(0, -1)} days`}</Link>)}</nav>
-      <p className={styles.coverageNote}>This range applies to engagement, content signals and journeys. Published and draft counts are all-time totals.</p>
+      <p className={styles.coverageNote}>This range applies to engagement, content signals, CV activity and journeys. Published and draft counts are all-time totals.</p>
       <EngagementOverview data={overview} range={range} />
       <details className={styles.countingDetails}>
         <summary>How this is counted <span className={styles.disclosureIcon} aria-hidden="true" /></summary>
@@ -90,6 +93,32 @@ export default async function AdminHomePage({ searchParams }: { searchParams?: P
       </details>
     </section>
     <ContentPerformance data={contentPerformance} range={range} titles={contentTitles} editLinks={contentEditLinks} journeyPage={engagement.journeyPage} reporting={reporting} />
+    <section className={styles.panel} aria-labelledby="cv-activity">
+      <div className={styles.panelHeader}>
+        <h2 className="heading-03" id="cv-activity">CV activity</h2>
+        <span className={styles.panelNote}>{periodLabel}</span>
+      </div>
+      <div className={styles.cvTable}>
+        <table aria-label="CV activity by purpose">
+          <thead><tr><th scope="col">Version</th><th scope="col">Selections</th><th scope="col">CV previews</th><th scope="col">PDF previews</th><th scope="col">Downloads</th></tr></thead>
+          <tbody>{[...cv.rows, cv.totals].map((row, index) => <tr key={index === cv.rows.length ? "totals" : "purpose-" + row.id}>
+            <th scope="row">{row.name}</th>
+            <td data-label="Selections">{row.cv_select}</td>
+            <td data-label="CV previews">{row.cv_preview}</td>
+            <td data-label="PDF previews">{row.cv_pdf_preview}</td>
+            <td data-label="Downloads">{row.download}</td>
+          </tr>)}</tbody>
+        </table>
+      </div>
+      <details className={styles.countingDetails}>
+        <summary>How this is counted <span className={styles.disclosureIcon} aria-hidden="true" /></summary>
+        <div className={styles.countingContent}>
+          <p>These counts measure actions. Repeat visits count again. Signed-in admin activity is excluded.</p>
+          <p>Selections count changes in either purpose menu. CV previews count visible CV page loads, including direct visits. PDF previews count openings of the PDF panel.</p>
+          <p>Downloads count PDF responses and redirects to an external standard CV. They cannot confirm that a file was saved. Earlier standard downloads are included where recorded.</p>
+        </div>
+      </details>
+    </section>
     <VisitorJourneys journeys={engagement.journeys} total={engagement.journeyTotal} page={engagement.journeyPage} pageSize={engagement.journeyPageSize} range={range} contentType={contentPerformance.selectedGroup} contentPage={contentPerformance.page} titles={contentTitles} reporting={reporting} />
     <section className={`${styles.panel} ${styles.actionQueue}`} aria-labelledby="action-queue">
       <div className={styles.panelHeader}><h2 id="action-queue" className="heading-03">Needs attention</h2><span className={styles.panelNote}>Publishing, content quality, metadata and incoming submissions</span></div>

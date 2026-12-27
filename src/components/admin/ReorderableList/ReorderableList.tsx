@@ -24,6 +24,7 @@ type ReorderableListProps = {
   onReorder?: (order: string[]) => void;
   /** Restrict dragging to the handle without making rows navigable. */
   handleOnly?: boolean;
+  controlled?: boolean;
   /** Class for the outer <ul>. */
   className?: string;
   /** Class for each <li> — pass the existing .listItem class; this
@@ -49,12 +50,13 @@ export function ReorderableList({
   reorderUrl,
   onReorder,
   handleOnly = false,
+  controlled = false,
   className,
   itemClassName,
   style,
 }: ReorderableListProps) {
   const router = useRouter();
-  const [items, setItems] = useState(initialItems);
+  const [localItems, setItems] = useState(initialItems);
   // dragId (state) drives the placeholder styling on re-render. dragIdRef
   // mirrors it for reads inside event handlers — dragstart's setDragId
   // doesn't commit until the next render, and a real drag can fire
@@ -62,6 +64,7 @@ export function ReorderableList({
   // that only closed over the state value would silently miss that first
   // dragover (read stale null) and never start the reorder.
   const [dragId, setDragId] = useState<string | null>(null);
+  const items = controlled && !dragId ? initialItems : localItems;
   const dragIdRef = useRef<string | null>(null);
   const [, startTransition] = useTransition();
   const listRef = useRef<HTMLUListElement>(null);
@@ -71,7 +74,7 @@ export function ReorderableList({
 
   function captureRects() {
     const map = new Map<string, DOMRect>();
-    listRef.current?.querySelectorAll<HTMLElement>("[data-item-id]").forEach((el) => {
+    listRef.current?.querySelectorAll<HTMLElement>(":scope > [data-item-id]").forEach((el) => {
       map.set(el.dataset.itemId!, el.getBoundingClientRect());
     });
     prevRectsRef.current = map;
@@ -83,7 +86,7 @@ export function ReorderableList({
   // slide instead of an instant cut.
   useLayoutEffect(() => {
     orderRef.current = items;
-    const nodes = listRef.current?.querySelectorAll<HTMLElement>("[data-item-id]");
+    const nodes = listRef.current?.querySelectorAll<HTMLElement>(":scope > [data-item-id]");
     nodes?.forEach((el) => {
       const id = el.dataset.itemId!;
       const prev = prevRectsRef.current.get(id);
@@ -117,6 +120,8 @@ export function ReorderableList({
   }
 
   function handleDragStart(e: DragEvent<HTMLLIElement>, id: string) {
+    e.stopPropagation();
+    if (controlled) setItems(initialItems);
     dragIdRef.current = id;
     setDragId(id);
 
