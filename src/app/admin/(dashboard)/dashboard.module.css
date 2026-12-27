@@ -231,19 +231,6 @@
 .content > :global(h1) { position: sticky; top: 0; z-index: 5; background: var(--bg-canvas); box-shadow: 0 -100px 0 100px var(--bg-canvas); }
 @media (max-width: 767px) { .content > :global(h1) { position: static; box-shadow: none; } }
 
-.content :global(select) {
-  appearance: none;
-  padding-right: calc(1rem + var(--space-100));
-  background-image:
-    linear-gradient(45deg, transparent 48%, var(--text-secondary) 49%, var(--text-secondary) 63%, transparent 64%),
-    linear-gradient(-45deg, transparent 48%, var(--text-secondary) 49%, var(--text-secondary) 63%, transparent 64%);
-  background-position:
-    calc(100% - 18px) 50%,
-    calc(100% - 14px) 50%;
-  background-size: 6px 6px;
-  background-repeat: no-repeat;
-}
-
 /* Shared shell regions for all non-editor Admin pages. The page viewport is
    the only scrolling surface; headers stay opaque and anchored to its top. */
 .content > .pageHeader,

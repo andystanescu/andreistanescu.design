@@ -526,6 +526,28 @@ a {
   text-decoration: none;
 }
 
+/* Single-choice dropdowns reserve 12px at the edge, 12px for the chevron
+   and 8px between the longest option and the chevron. */
+select:not([multiple]):is(:not([size]), [size="1"]) {
+  appearance: none;
+  padding-right: var(--space-400);
+  background-image:
+    linear-gradient(45deg, transparent 42%, var(--text-secondary) 43% 57%, transparent 58%),
+    linear-gradient(-45deg, transparent 42%, var(--text-secondary) 43% 57%, transparent 58%);
+  background-position:
+    right calc(var(--space-150) * 1.5) center,
+    right var(--space-150) center;
+  background-size: calc(var(--space-150) / 2) calc(var(--space-150) / 2);
+  background-repeat: no-repeat;
+}
+
+@media (forced-colors: active) {
+  select:not([multiple]):is(:not([size]), [size="1"]) {
+    appearance: auto;
+    background-image: none;
+  }
+}
+
 button {
   font: inherit;
   color: inherit;
