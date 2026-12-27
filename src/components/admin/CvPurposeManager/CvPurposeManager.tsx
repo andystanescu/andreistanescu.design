@@ -26,7 +26,7 @@ export function CvPurposeManager({ initialPurposes, previewOnly = false, onChang
   };
   return <section className={styles.cvPurposeSection} aria-labelledby="cv-purposes-title">
     <h2 id="cv-purposes-title" className="heading-03">CV purposes</h2>
-    <p className="body-small">Use the same purposes for CV details, case-study highlights and skills.</p>
+    <p className="body-small">Purposes prioritise About paragraphs and select matching highlights. All other sections stay the same.</p>
     {message && <StatusBanner key={message} tone="error" title="CV purposes could not be saved" focus>{message}</StatusBanner>}
     {purposes.map((purpose) => <div className={styles.cvPurposeRow} key={purpose.id}>
       {editingId === purpose.id ? <><input className={adminStyles.input} aria-label="Purpose name" value={editingName} maxLength={100} onChange={(event) => setEditingName(event.target.value)} /><button type="button" className={adminStyles.secondaryButton} disabled={saving || !editingName.trim()} onClick={() => void savePurposes(purposes.map((item) => item.id === purpose.id ? { ...item, name: editingName } : item))}>Save name</button><button type="button" className={adminStyles.tertiaryButton} onClick={() => setEditingId(null)}>Cancel</button></> : <><span>{purpose.name}</span><button type="button" className={adminStyles.tertiaryButton} onClick={() => { setEditingId(purpose.id); setEditingName(purpose.name); }}>Edit</button><button type="button" className={adminStyles.tertiaryButton} disabled={saving} onClick={() => void savePurposes(purposes.filter((item) => item.id !== purpose.id))}>Remove</button></>}

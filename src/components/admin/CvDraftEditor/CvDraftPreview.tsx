@@ -103,7 +103,6 @@ export function CvSectionPreview({ section, sources, author, update }: PreviewPr
         if (source && kind === "work") return <div key={entry.id} className={styles.stack}>
           <p>{source.description}</p>
           {details(entry, suffix)}
-          <p className={`label-small ${styles.caption}`}>Case study: {title} →</p>
         </div>;
         return <div key={entry.id} className={styles.stack}>
           {(editable || title) && <strong>{editable ? field(titleLabel + suffix, title, 160, title => change(entry, { title })) : title}</strong>}

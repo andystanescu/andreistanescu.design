@@ -32,6 +32,8 @@ export type CvSource = {
   context: string;
   description?: string;
   dates?: string;
+  startDate?: string;
+  endDate?: string;
   group?: string;
   purposeIds?: string[];
 };
@@ -63,44 +65,45 @@ export function cvHighlightsForPreview(section: CvSection, sources: CvSources) {
   )).slice(0, section.highlightLimit);
 }
 
-// Explicit matches take priority. All-purpose details stay in every version
-// without making every role a match. Ties keep the editor's order.
+// Older publications only stored the displayed month range.
+function roleDates(source?: CvSource) {
+  const [from, to] = source?.dates?.split(" – ") ?? [];
+  const start = source?.startDate ?? from;
+  const end = source?.endDate ?? to;
+  const timestamp = (date?: string) => date && Number.isFinite(Date.parse(date)) ? Date.parse(date) : -Infinity;
+  const current = end === "Present" || from === "Present" || (end === "" && Boolean(start));
+  return { end: current ? Infinity : timestamp(end || start), start: timestamp(start) };
+}
+
 export function personaliseCv(draft: CvDraft, sources: CvSources, purposeId: string): CvDraft {
-  if (!purposeId) return draft;
-  const company = (name: string) => name.trim().replace(/\s+/g, " ").toLowerCase();
-  const matchingCompanies = new Set<string>();
+  const roles = new Map(sources.experience.map(role => [role.id, roleDates(role)]));
+  const undated = roleDates();
+  const work = new Map(sources.work.map(item => [item.id, item]));
   const matches = (detail: CvDetail) => Boolean(detail.purposeIds?.includes(purposeId));
-  const work = new Map(sources.work.map(source => [source.id, source]));
-  const skills = new Map(sources.skills.map(source => [source.id, source]));
-  const roles = new Map(sources.experience.map(source => [source.id, source]));
-  const selected = draft.sections.map(section => {
+  const sections = draft.sections.map(section => {
+    if (section.kind === "experience") {
+      const entries = [...section.entries].sort((a, b) => {
+        const first = roles.get(a.sourceId ?? "") ?? undated;
+        const second = roles.get(b.sourceId ?? "") ?? undated;
+        return second.end - first.end || second.start - first.start;
+      });
+      return { ...section, entries };
+    }
+    if (!purposeId) return section;
+    if (section.kind === "about") {
+      const entries = section.entries.map(entry => ({
+        ...entry, details: [...entry.details].sort((a, b) => Number(matches(b)) - Number(matches(a))),
+      }));
+      entries.sort((a, b) => Number(b.details.some(matches)) - Number(a.details.some(matches)));
+      return { ...section, entries };
+    }
     if (section.kind !== "work") return section;
     const entries = section.entries.filter(entry => {
-      if (entry.excluded) return false;
       const source = work.get(entry.sourceId ?? "");
-      if (entry.sourceId && !source) return false;
-      if (!source?.purposeIds?.includes(purposeId) && !entry.details.some(matches)) return false;
-      const employer = company(source?.context ?? "");
-      if (employer) matchingCompanies.add(employer);
-      return true;
+      if (entry.excluded || (entry.sourceId && !source)) return false;
+      return source?.purposeIds?.includes(purposeId) || entry.details.some(matches);
     });
     return { ...section, entries };
-  });
-
-  const sections = selected.map(section => {
-    if (section.kind !== "experience" && section.kind !== "skills") return section;
-    const isSkill = section.kind === "skills";
-    const library = isSkill ? skills : roles;
-    const ranked = section.entries.map(entry => {
-      const source = library.get(entry.sourceId ?? "");
-      const direct = source?.purposeIds?.includes(purposeId) || entry.details.some(detail =>
-        matches(detail) && (isSkill || detail.text.trim()));
-      const related = !isSkill && matchingCompanies.has(company(source?.context ?? entry.context));
-      const details = isSkill ? entry.details : [...entry.details].sort((a, b) => Number(matches(b)) - Number(matches(a)));
-      return { entry: { ...entry, details }, priority: direct ? 2 : related ? 1 : 0 };
-    });
-    ranked.sort((a, b) => b.priority - a.priority);
-    return { ...section, entries: ranked.map(item => item.entry) };
   });
   return { ...draft, sections };
 }
@@ -236,7 +239,7 @@ export function prepareCvDraft(raw?: string): CvDraft {
 }
 
 export function hasMissingCvPurpose(draft: CvDraft, ids: ReadonlySet<string>) {
-  return draft.sections.some((section) => section.entries.some((entry) =>
+  return draft.sections.some((section) => (section.kind === "about" || section.kind === "work") && section.entries.some((entry) =>
     entry.details.some((detail) => detail.purposeIds?.some((id) => !ids.has(id))),
   ));
 }

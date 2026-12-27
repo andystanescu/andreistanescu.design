@@ -31,6 +31,7 @@ export function cvLibraries() {
     experience: getAllExperiencesAdmin().map((role) => ({
       id: String(role.id), title: role.job_title, context: role.company_name,
       description: role.description, group: role.business_profile,
+      startDate: role.start_date, endDate: role.end_date || "",
       dates: [formatDate(role.start_date), formatDate(role.end_date) || "Present"].filter(Boolean).join(" – "),
     })),
     skills: readCvSkills(cvSetting("about_cv_skills")).flatMap((category) => category.skills.map((skill) => ({

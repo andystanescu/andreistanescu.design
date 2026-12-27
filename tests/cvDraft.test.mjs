@@ -36,9 +36,8 @@ test("purpose matching precedes limits, respects exclusions and keeps every role
   const original = structuredClone(cv);
   const result = personaliseCv(cv, sources, "ux");
   assert.deepEqual(cvHighlightsForPreview(section(result, "work"), sources).map(e => e.sourceId), ["first"]);
-  assert.deepEqual(ids(result, "skills"), ["target", "manual", "general"]);
-  assert.deepEqual(ids(result, "experience"), ["direct", "related", "new"]);
-  assert.deepEqual(section(result, "experience").entries[0].details.map(d => d.text), ["Specific", "Shared", "Other"]);
+  assert.deepEqual(section(result, "skills"), section(original, "skills"));
+  assert.deepEqual(section(result, "experience"), section(original, "experience"));
   const unmatched = personaliseCv(cv, sources, "none");
   assert.deepEqual(ids(unmatched, "work"), []);
   assert.deepEqual(ids(unmatched, "experience"), ids(original, "experience"));
@@ -141,6 +140,8 @@ test("CV drafts preserve section order and distinguish all, selected, and no emp
   assert.deepEqual(parsed.sections.map(({ title }) => title), ["Experience", "Profile"]);
   assert.deepEqual(parsed.sections[0].entries[0].details.map(({ purposeIds }) => purposeIds), [null, ["systems"], []]);
   assert.equal(hasMissingCvPurpose(parsed, new Set(["systems", "new-purpose"])), false);
+  assert.equal(hasMissingCvPurpose(parsed, new Set(["new-purpose"])), false);
+  parsed.sections[0].kind = "about";
   assert.equal(hasMissingCvPurpose(parsed, new Set(["new-purpose"])), true);
   assert.deepEqual(readCvDraft(), { revision: "", sections: [] });
 });
@@ -150,4 +151,27 @@ test("CV drafts reject duplicate rows and malformed purpose selections", () => {
   assert.throws(() => parseCvDraft({ ...value, sections: [value.sections[0], value.sections[0]] }), /duplicate/);
   value.sections[0].entries[0].details[0].purposeIds = ["not a purpose id"];
   assert.throws(() => parseCvDraft(value), /purpose selection/);
+});
+
+test("only About and Highlights change by purpose, with current and recent roles first", () => {
+  const sources = { skills: [], work: [], experience: [
+    { id: "early", dates: "Jan 2005 – Dec 2010" },
+    { id: "recent", startDate: "2015-09", endDate: "2024-03" },
+    { id: "current", dates: "Jul 2023 – Present" },
+    { id: "other", dates: "Feb 2011 – Dec 2014" },
+  ] };
+  const draft = prepareCvDraft();
+  draft.sections = populateCvSections(draft.sections, sources);
+  const section = (cv, kind) => cv.sections.find(item => item.kind === kind);
+  section(draft, "about").entries[0].details = [
+    { text: "General", purposeIds: null }, { text: "Targeted", purposeIds: ["ux"] },
+  ];
+  const standard = personaliseCv(draft, sources, "");
+  const tailored = personaliseCv(draft, sources, "ux");
+  assert.deepEqual(section(standard, "experience").entries.map(e => e.sourceId), ["current", "recent", "other", "early"]);
+  for (const item of standard.sections.filter(s => !["about", "work"].includes(s.kind))) {
+    assert.deepEqual(section(tailored, item.kind), item);
+  }
+  assert.equal(section(tailored, "about").entries[0].details[0].text, "Targeted");
+  assert.equal(section(standard, "about").entries[0].details[0].text, "General");
 });

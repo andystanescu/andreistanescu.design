@@ -19,7 +19,7 @@ import { DraftPdf } from "./DraftPdf";
 import { CvDraftPreview, CvSectionPreview, manualFields, getCvSource } from "./CvDraftPreview";
 
 const sourceControls = {
-  experience: { label: "All roles from Experience are included by default, including roles hidden on About me.", manage: "Manage experience", href: "/admin/about-experiences" },
+  experience: { label: "Roles appear most recent first. All roles are included by default, including roles hidden on About me.", manage: "Manage experience", href: "/admin/about-experiences" },
   skills: { label: "Skills are added automatically from your skills library.", manage: "Manage skill tags", href: "/admin/about/skills" },
   work: { label: "Highlights are added automatically from published case studies.", manage: "Manage case studies", href: "/admin/case-studies" },
 };
@@ -147,7 +147,8 @@ export function CvDraftEditor({ initialDraft, initialPurposes, sources, author, 
         {!draft.sections.length && <EmptyState variant="inline" headingLevel="h3" title="No CV sections yet" description="Add a section to start writing your CV." />}
         <ReorderableList controlled handleOnly className={`${admin.list} ${admin.homepageSectionList}`} itemClassName={admin.listItem}
           onReorder={order => edit(sections => order.map(id => sections.find(section => section.id === id)!))}
-          items={draft.sections.map((section, index) => {
+          items={draft.sections.map((draftSection, index) => {
+          const section = draftSection.kind === "experience" ? preview.sections[index] : draftSection;
           const title = section.title || `Section ${index + 1}`;
           const [, , detailLabel] = manualFields[section.kind];
           const original = baseline.sections.find(item => item.id === section.id);
@@ -184,10 +185,10 @@ export function CvDraftEditor({ initialDraft, initialPurposes, sources, author, 
               </div>}
               {entry.sourceId && !source && <p role="status">Source unavailable. This item is omitted from the preview.</p>}
               {!entry.excluded && <>
-              {source?.purposeIds && <p className="body-small">Purpose emphasis: {purposes.filter(({ id }) => source.purposeIds?.includes(id)).map(({ name }) => name).join(", ") || "None selected at the source"}</p>}
-              {entry.details.map((detail, detailIndex) => <details className={styles.detail} key={detail.id}>
-                <summary>{tagOnly ? "Purpose emphasis" : `${detailLabel} ${detailIndex + 1} · Options`}</summary>
-                <fieldset className={styles.purposeChoices}>
+              {section.kind === "work" && source?.purposeIds && <p className="body-small">Purpose emphasis: {purposes.filter(({ id }) => source.purposeIds?.includes(id)).map(({ name }) => name).join(", ") || "None selected at the source"}</p>}
+              {!tagOnly && entry.details.map((detail, detailIndex) => <details className={styles.detail} key={detail.id}>
+                <summary>{`${detailLabel} ${detailIndex + 1} · Options`}</summary>
+                {(section.kind === "about" || section.kind === "work") && <fieldset className={styles.purposeChoices}>
                   <legend>Purpose emphasis</legend>
                   <label><input type="checkbox" checked={detail.purposeIds === null} onChange={(event) => updateDetail(section, entry, detail.id, { purposeIds: event.target.checked ? null : [] })} /> All purposes</label>
                   {detail.purposeIds !== null && purposes.map(({ id, name }) => <label key={id}>
@@ -198,7 +199,7 @@ export function CvDraftEditor({ initialDraft, initialPurposes, sources, author, 
                   </label>)}
                   {detail.purposeIds !== null && detail.purposeIds.length === 0 && <p className="body-small">No extra emphasis for any purpose.</p>}
                   {detail.purposeIds?.some((id) => !purposes.some((purpose) => purpose.id === id)) && <button type="button" className={admin.tertiaryButton} onClick={() => updateDetail(section, entry, detail.id, { purposeIds: detail.purposeIds?.filter((id) => purposes.some((purpose) => purpose.id === id)) })}>Clear removed purposes</button>}
-                </fieldset>
+                </fieldset>}
                 {!tagOnly && <button type="button" className={admin.tertiaryButton} onClick={() => updateEntry(section, entry.id, { details: entry.details.filter((item) => item.id !== detail.id) })}>Remove detail {detailIndex + 1}</button>}
               </details>)}
               {tagOnly && !source && <label className={admin.field}>Skill category
@@ -307,7 +308,7 @@ export function CvDraftEditor({ initialDraft, initialPurposes, sources, author, 
           </select>
         </label>
         <p className="body-small" role="status">{purpose
-          ? `Matching skills and experience appear first. ${hasHighlights ? "Highlights follow your priority order and limit." : "No highlights match this purpose, so this version skips Highlights."}`
+          ? `Matching About paragraphs appear first. Experience stays in date order. ${hasHighlights ? "Highlights follow your priority order and limit." : "No highlights match this purpose, so this version skips Highlights."}`
           : purposes.length ? "Choose a purpose to preview a personalised CV. Your draft order stays unchanged." : "Add a purpose in the Purposes tab to preview a personalised CV."}</p>
       </div>
       <DraftPdf key={JSON.stringify([draft, purpose])} draft={draft} purpose={purpose?.id ?? ""} libraryVersion={libraryVersion} />
