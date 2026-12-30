@@ -1,3 +1,4 @@
+import { principlesFromForm } from "@/lib/aboutPrinciples";
 import { relativeRedirect } from "@/lib/relativeRedirect";
 import { NextRequest, NextResponse } from "next/server";
 import { getSection, updateSection } from "@/lib/about";
@@ -45,7 +46,7 @@ export async function POST(
   const existingCv = key === "hero" ? db.prepare("SELECT value FROM settings WHERE key = 'about_cv'").get() as { value: string } | undefined : undefined;
   const removeCv = key === "hero" && form.get("about_cv_remove") === "1";
   const aboutCv = key === "hero" ? (removeCv ? "" : await resolvePdfField(form, "about_cv", existingCv?.value ?? "")) : undefined;
-  updateSection(key, { eyebrow, headline, description, ctaLabel, visible });
+  updateSection(key, { eyebrow, headline, description, ctaLabel, visible, principles: key === "drives_me" ? principlesFromForm(form) : undefined });
   if (key === "hero") {
     updateSettings({ about_hero_image: aboutHeroImage, about_cv: aboutCv,
       ...(removeCv ? { about_cv_name: "", about_cv_size: "" } : cvFile instanceof File && cvFile.size > 0 ? { about_cv_name: cvFile.name, about_cv_size: String(cvFile.size) } : {}),

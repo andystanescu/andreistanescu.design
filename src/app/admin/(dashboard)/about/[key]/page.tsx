@@ -1,3 +1,4 @@
+import { PrincipleFields } from "@/components/admin/InlineSectionCard/PrincipleFields";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getSection } from "@/lib/about";
@@ -89,6 +90,10 @@ export default async function EditAboutSectionPage({
           />
         </label>
 
+        {key === "drives_me" && <>
+          <input type="hidden" name="visible" value={section.visible ? "on" : "off"} />
+          <PrincipleFields />
+        </>}
         <div className={styles.formActions}>
           <Link href="/admin/about" className={styles.tertiaryButton}>Cancel</Link>
           <button type="submit" className={styles.submit}>

@@ -44,6 +44,14 @@ export function SectionLivePreview({ sectionKey, page, preview, children, photoI
       if (!description) { description = document.createElement("p"); description.className = descriptionClass; (container.querySelector<HTMLElement>(".section-subtitle") ?? heading).insertAdjacentElement("afterend", description); }
       mark(description, "description", "Section description");
     }
+    if (page === "about" && sectionKey === "drives_me") {
+      root.querySelectorAll("article").forEach((item, index) => {
+        const title = item.querySelector("h3");
+        const description = item.querySelector("p");
+        if (title) mark(title, `principle_${index}_title`, `Principle ${index + 1} title`);
+        if (description) mark(description, `principle_${index}_description`, `Principle ${index + 1} description`);
+      });
+    }
     if (page === "homepage" && sectionKey === "value") {
       root.querySelectorAll<HTMLElement>("[data-value-field]").forEach((node) => {
         const name = node.dataset.valueField;

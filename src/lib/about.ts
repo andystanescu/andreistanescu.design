@@ -1,3 +1,4 @@
+import { readPrinciples } from "./aboutPrinciples";
 import { db } from "@/lib/db";
 import { installedExtensions } from "@/platform/extensions/installed";
 import { aboutLabels } from "@/platform/extensions/homepageSections";
@@ -41,10 +42,18 @@ export function getSectionOrder(): string[] {
   ).map((r) => r.key).filter((key) => Object.hasOwn(aboutLabels(installedExtensions), key));
 }
 
+export function getPrinciples() {
+  const row = db.prepare("SELECT value FROM settings WHERE key='about_principles'").get() as { value: string } | undefined;
+  return readPrinciples(row?.value ?? "");
+}
+
 export function updateSection(
   key: string,
-  update: { eyebrow: string; headline: string; description: string; ctaLabel?: string; visible?: boolean }
+  update: { eyebrow: string; headline: string; description: string; ctaLabel?: string; visible?: boolean; principles?: string }
 ) {
+  if (key === "drives_me" && update.principles !== undefined) {
+    db.prepare("INSERT INTO settings(key,value) VALUES ('about_principles',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").run(update.principles);
+  }
   db.prepare(
     "UPDATE about_sections SET eyebrow = ?, headline = ?, description = ?, cta_label = COALESCE(?, cta_label), visible = ? WHERE key = ?"
   ).run(update.eyebrow, update.headline, update.description, update.ctaLabel ?? null, update.visible === false ? 0 : 1, key);
