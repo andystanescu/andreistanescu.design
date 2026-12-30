@@ -9,6 +9,6 @@ export async function POST(request: NextRequest) {
   const cv = publishedCv();
   const purpose = cv?.purposes.find(item => item.id === body.purpose);
   if (!cv || (body.purpose && !purpose)) return new Response(null, { status: 404 });
-  trackCv(request, body.event, purpose);
+  trackCv(request, body.event, purpose, body);
   return new Response(null, { status: 204 });
 }

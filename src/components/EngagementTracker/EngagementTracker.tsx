@@ -1,5 +1,7 @@
 "use client";
 
+import { getSessionId } from "@/lib/tabSession";
+
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import type { EngagementContentType, EngagementEventType } from "@/lib/analytics";
@@ -10,16 +12,6 @@ import type { ExtensionAnalytics } from "@/platform/extensions/contract";
 
 type QueuedEvent = { eventId: string; type: EngagementEventType; pageKey: string; title?: string; contentType: EngagementContentType; contentId?: string; detail?: string; value?: number };
 const ENDPOINT = "/api/analytics";
-
-function getSessionId() {
-  try {
-    const stored = sessionStorage.getItem("conscept_engagement_session");
-    if (stored && /^[0-9a-f-]{36}$/i.test(stored)) return stored;
-    const created = crypto.randomUUID();
-    sessionStorage.setItem("conscept_engagement_session", created);
-    return created;
-  } catch { return crypto.randomUUID(); }
-}
 
 function acquisitionSource() {
   try {
@@ -32,14 +24,12 @@ function acquisitionSource() {
 
 export function EngagementTracker({ extensionAnalytics }: { extensionAnalytics: readonly ExtensionAnalytics[] }) {
   const pathname = usePathname();
-  const sessionId = useRef("");
   const lastPage = useRef("");
   const lastUserInput = useRef(0);
 
   useEffect(() => {
     if (!pathname || pathname.startsWith("/admin") || pathname.startsWith("/api")) return;
-    if (!sessionId.current) sessionId.current = getSessionId();
-    const currentSession = sessionId.current;
+    let currentSession = getSessionId();
     const page = classifyPath(pathname, extensionAnalytics);
     const pageKey = pathname.length > 1 ? decodeURIComponent(pathname).replace(/\/$/, "") : "/";
     const title = document.title.split(/\s+[|—]\s+/)[0].slice(0, 180);
@@ -65,7 +55,21 @@ export function EngagementTracker({ extensionAnalytics }: { extensionAnalytics: 
       queue.push({ eventId: crypto.randomUUID(), type, pageKey, title, contentType: page.contentType, contentId: page.contentId, detail, value });
       if (queue.length >= 10) flush();
     };
+    const resume = () => {
+      const next = getSessionId();
+      if (next === currentSession) return;
+      flushAttention(true);
+      currentSession = next;
+      lastPage.current = next + pathname;
+      lastUserInput.current = lastActivity = activeRemainder = maxDepth = lastInteractionRecorded = 0;
+      lastTick = lastExposureSample = Date.now();
+      exposureStates = exposureSections.map(() => newExposureState());
+      emit("page_view");
+      if (exposureSections.length) emit("exposure_ready", exposureSections.some(section => section.detail === "outcomes") ? "v2_outcomes" : "v2", exposureSections.length);
+      flush();
+    };
     const markActivity = () => {
+      resume();
       tick();
       lastActivity = Date.now();
       lastUserInput.current = lastActivity;
@@ -78,9 +82,10 @@ export function EngagementTracker({ extensionAnalytics }: { extensionAnalytics: 
       }
     };
 
-    if (lastPage.current !== pathname) {
+    const visit = currentSession + pathname;
+    if (lastPage.current !== visit) {
       emit("page_view");
-      lastPage.current = pathname;
+      lastPage.current = visit;
       flush();
     }
 
@@ -120,6 +125,26 @@ export function EngagementTracker({ extensionAnalytics }: { extensionAnalytics: 
       else if (destination.origin === window.location.origin && destination.pathname === window.location.pathname && destination.hash) detail = "chapter_navigation";
       if (detail === "internal_navigation") markInteraction("link_navigation");
       else { markActivity(); emit("action", detail); }
+      if (detail === "cv_download") {
+        flush();
+        // Keep the tab ID out of URLs, logs and referrers. Direct GET links still work.
+        if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || target.target === "_blank") return;
+        const form = document.createElement("form");
+        form.method = "post";
+        form.action = destination.href;
+        form.hidden = true;
+        for (const [name, value] of Object.entries({ sessionId: currentSession, pageKey })) {
+          const field = document.createElement("input");
+          field.type = "hidden";
+          field.name = name;
+          field.value = value;
+          form.append(field);
+        }
+        document.body.append(form);
+        form.submit();
+        form.remove();
+        event.preventDefault();
+      }
       if (destination.origin === window.location.origin && (/^\/(work|insights|about|contact)(\/|$)/.test(destination.pathname) || extensionAnalytics.some(({ pathPrefix }) => destination.pathname === pathPrefix || destination.pathname.startsWith(`${pathPrefix}/`))) && destination.pathname !== window.location.pathname) {
         const path = destination.pathname.replace(/\/$/, "") || "/";
         if (/^\/[\w\-/]+$/.test(path)) emit("navigation", path);
@@ -139,7 +164,7 @@ export function EngagementTracker({ extensionAnalytics }: { extensionAnalytics: 
     };
     const main = document.querySelector<HTMLElement>("main");
     const exposureSections = main ? collectExposureSections(main, page.contentType) : [];
-    const exposureStates = exposureSections.map(() => newExposureState());
+    let exposureStates = exposureSections.map(() => newExposureState());
     let lastExposureSample = Date.now();
     if (exposureSections.length) emit("exposure_ready", exposureSections.some((section) => section.detail === "outcomes") ? "v2_outcomes" : "v2", exposureSections.length);
     const sampleExposure = () => {
@@ -159,8 +184,8 @@ export function EngagementTracker({ extensionAnalytics }: { extensionAnalytics: 
       lastExposureSample = now;
     };
     const flushAttention = (beacon: boolean) => { tick(); sampleExposure(); const residual = Math.floor(activeRemainder); if (residual > 0) { emit("attention", "active_attention", residual); activeRemainder -= residual; } flush(beacon); };
-    const onVisibility = () => { flushAttention(document.visibilityState !== "visible"); pageVisible = document.visibilityState === "visible"; sampleExposure(); };
-    const onFocus = () => { tick(); pageFocused = true; sampleExposure(); };
+    const onVisibility = () => { flushAttention(document.visibilityState !== "visible"); pageVisible = document.visibilityState === "visible"; if (pageVisible) resume(); sampleExposure(); };
+    const onFocus = () => { tick(); resume(); pageFocused = true; sampleExposure(); };
     const onBlur = () => { flushAttention(true); pageFocused = false; sampleExposure(); };
     const timer = window.setInterval(() => { tick(); reportDepth(); }, 10_000);
     const exposureTimer = window.setInterval(sampleExposure, 1_000);

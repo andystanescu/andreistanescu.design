@@ -5,7 +5,7 @@ import { ProjectCollection } from "@/components/work/ProjectCollection/ProjectCo
 import { ImpactMetrics } from "@/components/ImpactMetrics/ImpactMetrics";
 import styles from "./SelectedImpact.module.css";
 
-export function SelectedImpact() {
+export function SelectedImpact({ showResults = false }: { showResults?: boolean }) {
   const caseStudies = getCaseStudies();
   const section = getSection("selected_impact")!;
   if (caseStudies.length === 0) {
@@ -13,7 +13,7 @@ export function SelectedImpact() {
   }
 
   const [featured] = caseStudies;
-  const featuredMetrics = getCaseStudyMetrics(featured);
+  const featuredMetrics = showResults ? getCaseStudyMetrics(featured) : [];
 
   return (
     <section id="selected_impact" className={styles.impact}>

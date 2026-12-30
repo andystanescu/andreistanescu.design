@@ -1,4 +1,6 @@
 "use client";
+
+import { getSessionId } from "@/lib/tabSession";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/Button/Button";
 import { ArrowIcon } from "@/components/Icon/ArrowIcon";
@@ -17,7 +19,7 @@ export function ContactForm({ purposes = [] }: { purposes?: CvPurpose[] }) {
     setErrors(next); if (Object.keys(next).length) { setState({ status: "error", message: "Please check the highlighted fields and try again." }); return; }
     setState({ status: "sending" });
     try {
-      let engagementSession = ""; try { engagementSession = sessionStorage.getItem("conscept_engagement_session") || ""; } catch { /* Optional tracking. */ }
+      const engagementSession = getSessionId();
       const response = await fetch("/api/contact", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name, email, message, company: data.get("company"), timing: data.get("timing"), purposes: data.getAll("purposes"), company_website: data.get("company_website"), engagementSession }) });
       const payload = await response.json().catch(() => null);
       if (!response.ok) { setState({ status: "error", message: payload?.error || "Something went wrong. Please try again." }); return; }

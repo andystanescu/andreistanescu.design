@@ -7,7 +7,8 @@ import { ContentPerformance } from "@/components/admin/ContentPerformance/Conten
 import { VisitorJourneys } from "@/components/admin/VisitorJourneys/VisitorJourneys";
 import { EmptyState } from "@/components/EmptyState/EmptyState";
 import { readContentPerformance } from "@/lib/contentPerformance";
-import { readEngagementOverview } from "@/lib/engagementOverview";
+import { audiences, readEngagementOverview } from "@/lib/engagementOverview";
+import { SegmentedLinks } from "@/components/admin/SegmentedToggle/SegmentedToggle";
 import { readCvMetrics } from "@/lib/cvMetrics";
 import { publishedCv } from "@/lib/cvPublication";
 import { getEngagementDashboardData, type EngagementRange } from "@/lib/analytics";
@@ -20,16 +21,21 @@ import { isValidSlug, metadataIssues, stripMarkup } from "@/lib/dashboardContent
 
 export const dynamic = "force-dynamic";
 
-export default async function AdminHomePage({ searchParams }: { searchParams?: Promise<{ range?: string; contentType?: string | string[]; contentPage?: string | string[]; journeyPage?: string | string[] }> }) {
+export default async function AdminHomePage({ searchParams }: { searchParams?: Promise<{ audience?: string; range?: string; contentType?: string | string[]; contentPage?: string | string[]; journeyPage?: string | string[] }> }) {
   const query = searchParams ? await searchParams : {};
   const insightsAvailable = () => installedExtensions.some((extension) => extension.id === "insights" && extension.isEnabled());
   const rawRange = Array.isArray(query.range) ? query.range[0] : query.range;
   const range: EngagementRange = ["7d", "30d", "90d", "all"].includes(rawRange || "") ? rawRange as EngagementRange : "30d";
-  const engagement = getEngagementDashboardData(range, { contentPage: parsePageNumber(query.contentPage), journeyPage: parsePageNumber(query.journeyPage) });
-  const overview = readEngagementOverview(db, range);
-  const cv = readCvMetrics(db, range, publishedCv()?.purposes ?? []);
+  const audience = query.audience === "likely_human" || query.audience === "uncertain" ? query.audience : "combined";
+  const periodParams = range === "all" ? [] : ["-" + range.slice(0, -1) + " days"];
+  const inbox = db.prepare(`SELECT COUNT(*) AS accepted, COUNT(CASE WHEN emailed=1 THEN 1 END) AS sent,
+    COUNT(CASE WHEN emailed=0 AND email_error IS NOT NULL THEN 1 END) AS failed
+    FROM submissions WHERE blocked=0 ${periodParams.length ? "AND created_at>=datetime('now',?)" : ""}`).get(...periodParams) as { accepted: number; sent: number; failed: number };
+  const engagement = getEngagementDashboardData(range, { audience, contentPage: parsePageNumber(query.contentPage), journeyPage: parsePageNumber(query.journeyPage) });
+  const overview = readEngagementOverview(db, range, new Date(), audience);
+  const cv = readCvMetrics(db, range, publishedCv()?.purposes ?? [], audience);
   const requestedType = Array.isArray(query.contentType) ? query.contentType[0] : query.contentType;
-  const rawPerformance = readContentPerformance(db, range, { group: !insightsAvailable() && requestedType === "article" ? undefined : requestedType, page: parsePageNumber(query.contentPage) });
+  const rawPerformance = readContentPerformance(db, range, { audience, group: !insightsAvailable() && requestedType === "article" ? undefined : requestedType, page: parsePageNumber(query.contentPage) });
   const contentPerformance = insightsAvailable() ? rawPerformance : { ...rawPerformance, groups: rawPerformance.groups.filter((group) => group.group !== "article") };
   const periodLabel = range === "all" ? "All time" : `Last ${range.slice(0, -1)} days`;
   const trackingStartLabel = engagement.trackingStart
@@ -72,19 +78,22 @@ export default async function AdminHomePage({ searchParams }: { searchParams?: P
       <div className={styles.headerCoverage} aria-label="Engagement data coverage">
         <div className={styles.headerCoverageItem}><span>Engagement period</span><strong>{periodLabel}</strong></div>
         <div className={styles.headerCoverageItem}><span>First tracked session</span><strong>{trackingStartLabel}</strong></div>
-        <div className={`${styles.headerCoverageItem} ${earlySample ? styles.headerSampleEarly : styles.headerSampleReady}`}><span>Engagement sample</span><strong>{earlySample ? `Early · ${overview.current.sessions} likely-human sessions` : `${overview.current.sessions} likely-human sessions`}</strong></div>
+        <div className={`${styles.headerCoverageItem} ${earlySample ? styles.headerSampleEarly : styles.headerSampleReady}`}><span>Engagement sample</span><strong>{earlySample ? `Early · ${overview.current.sessions} sessions` : `${overview.current.sessions} sessions`}</strong></div>
       </div>
     </div>
     <section className={styles.engagementPanel} aria-labelledby="engagement-overview">
-      <nav className={styles.rangeTabs} aria-label="Engagement date range">{(["7d", "30d", "90d", "all"] as EngagementRange[]).map((value) => <Link key={value} href={value === "30d" ? "/admin" : `/admin?range=${value}`} aria-current={range === value ? "page" : undefined} className={range === value ? styles.rangeActive : undefined}>{value === "all" ? "All time" : `Last ${value.slice(0, -1)} days`}</Link>)}</nav>
-      <p className={styles.coverageNote}>This range applies to engagement, content signals, CV activity and journeys. Published and draft counts are all-time totals.</p>
+      <nav className={styles.rangeTabs} aria-label="Engagement date range">{(["7d", "30d", "90d", "all"] as EngagementRange[]).map((value) => <Link key={value} href={`/admin?range=${value}&audience=${audience}`} aria-current={range === value ? "page" : undefined} className={range === value ? styles.rangeActive : undefined}>{value === "all" ? "All time" : `Last ${value.slice(0, -1)} days`}</Link>)}</nav>
+      <SegmentedLinks label="Session audience" selected={audience} options={Object.entries(audiences).map(([value, label]) => ({
+        value, label, href: `/admin?range=${range}&audience=${value}`,
+      }))} />
+      <p className={styles.coverageNote}>All analytics use sessions started in this period. Published and draft counts are all-time totals.</p>
       <EngagementOverview data={overview} range={range} />
       <details className={styles.countingDetails}>
         <summary>How this is counted <span className={styles.disclosureIcon} aria-hidden="true" /></summary>
         <div className={styles.countingContent}>
-          <p><strong>Sessions.</strong> A session is a single browser tab, not an identified person. The overview includes only sessions classified as likely human; the detailed reports below also include uncertain sessions. Of the sessions in this range, {engagement.counts.uncertain} remain uncertain and {engagement.counts.likelyBot + engagement.counts.verifiedBot} are classified as automation ({engagement.counts.verifiedBot} verified, {engagement.counts.likelyBot} likely). Classification is a best-effort estimate, not identity verification.</p>
-          <p><strong>Enquiries.</strong> Counts include non-blocked contact submissions received during the selected period, whether or not the email notification was delivered. New submissions can be associated with a tab session when tracking is available; this does not establish which page caused the enquiry. Previously blocked submissions that were manually unblocked are included.</p>
-          <p><strong>Comparisons.</strong> Where shown, the percentage compares counts with the preceding period of equal length. Comparisons require at least 20 likely-human sessions in both periods, at least 20 in both metric counts, the same measurement rules across both periods, and an earliest recorded session before the comparison period. This does not guarantee uninterrupted tracking.</p>
+          <p><strong>Sessions.</strong> A session follows one browser tab. New visits start a fresh session after 30 minutes without activity. Earlier sessions retain their original boundaries. The audience filter applies across all reports. Of the sessions in this range, {engagement.counts.uncertain} remain uncertain and {engagement.counts.likelyBot + engagement.counts.verifiedBot} are classified as automation ({engagement.counts.verifiedBot} verified, {engagement.counts.likelyBot} likely). Classification is a best-effort estimate, not identity verification.</p>
+          <p><strong>Enquiries.</strong> The overview counts accepted forms linked to selected sessions. Email status is tracked separately. Across all submissions received in this period, excluding blocked forms, {inbox.accepted} were accepted, {inbox.sent} notifications sent and {inbox.failed} failed. These inbox totals include unlinked submissions.</p>
+          <p><strong>Comparisons.</strong> Where shown, the percentage compares counts with the preceding period of equal length. Comparisons require at least 20 sessions in both periods, at least 20 in both metric counts, the same measurement rules across both periods, and an earliest recorded session before the comparison period. This does not guarantee uninterrupted tracking.</p>
           <p><strong>Engagement levels.</strong> New sessions require attentive activity or a meaningful action for exploration; page count and scroll alone do not qualify. Engaged and deep levels combine attentive time with page-type-specific signals. Older sessions retain their original classifications, which used different exploration rules. These levels indicate evidence, not proof that all content was read.</p>
           <p><strong>Attention and scroll.</strong> Attentive active time accrues while a tab is visible and focused after recent user input. Scroll reach is the deepest page position recorded; 100% means the page end was reached, not that it was fully consumed.</p>
           <p><strong>Journeys and portfolio exploration.</strong> Journey elapsed time spans the first to last recorded event and can include inactive gaps; attentive active time sums the page measurements. {engagement.counts.portfolioExplorers} sessions in this range visited three or more content types (portfolio explorers).</p>
@@ -92,7 +101,7 @@ export default async function AdminHomePage({ searchParams }: { searchParams?: P
         </div>
       </details>
     </section>
-    <ContentPerformance data={contentPerformance} range={range} titles={contentTitles} editLinks={contentEditLinks} journeyPage={engagement.journeyPage} reporting={reporting} />
+    <ContentPerformance audience={audience} data={contentPerformance} range={range} titles={contentTitles} editLinks={contentEditLinks} journeyPage={engagement.journeyPage} reporting={reporting} />
     <section className={styles.panel} aria-labelledby="cv-activity">
       <div className={styles.panelHeader}>
         <h2 className="heading-03" id="cv-activity">CV activity</h2>
@@ -100,13 +109,13 @@ export default async function AdminHomePage({ searchParams }: { searchParams?: P
       </div>
       <div className={styles.cvTable}>
         <table aria-label="CV activity by purpose">
-          <thead><tr><th scope="col">Version</th><th scope="col">Selections</th><th scope="col">CV previews</th><th scope="col">PDF previews</th><th scope="col">Downloads</th></tr></thead>
+          <thead><tr><th scope="col">Version</th><th scope="col">Selections</th><th scope="col">CV previews</th><th scope="col">PDF previews</th><th scope="col">PDFs served</th><th scope="col">External redirects</th></tr></thead>
           <tbody>{[...cv.rows, cv.totals].map((row, index) => <tr key={index === cv.rows.length ? "totals" : "purpose-" + row.id}>
             <th scope="row">{row.name}</th>
             <td data-label="Selections">{row.cv_select}</td>
             <td data-label="CV previews">{row.cv_preview}</td>
             <td data-label="PDF previews">{row.cv_pdf_preview}</td>
-            <td data-label="Downloads">{row.download}</td>
+            <td data-label="PDFs served">{row.download}</td><td data-label="External redirects">{row.cv_redirect}</td>
           </tr>)}</tbody>
         </table>
       </div>
@@ -115,11 +124,12 @@ export default async function AdminHomePage({ searchParams }: { searchParams?: P
         <div className={styles.countingContent}>
           <p>These counts measure actions. Repeat visits count again. Signed-in admin activity is excluded.</p>
           <p>Selections count changes in either purpose menu. CV previews count visible CV page loads, including direct visits. PDF previews count openings of the PDF panel.</p>
-          <p>Downloads count PDF responses and redirects to an external standard CV. They cannot confirm that a file was saved. Earlier standard downloads are included where recorded.</p>
+          <p>PDFs served count successful responses. External redirects count handoffs to another site. Neither confirms a file was saved.</p>
+          <p>{cv.unlinked} CV actions recorded in this period have no session link and are excluded from the table. Older download records can include redirects.</p>
         </div>
       </details>
     </section>
-    <VisitorJourneys journeys={engagement.journeys} total={engagement.journeyTotal} page={engagement.journeyPage} pageSize={engagement.journeyPageSize} range={range} contentType={contentPerformance.selectedGroup} contentPage={contentPerformance.page} titles={contentTitles} reporting={reporting} />
+    <VisitorJourneys audience={audience} journeys={engagement.journeys} total={engagement.journeyTotal} page={engagement.journeyPage} pageSize={engagement.journeyPageSize} range={range} contentType={contentPerformance.selectedGroup} contentPage={contentPerformance.page} titles={contentTitles} reporting={reporting} />
     <section className={`${styles.panel} ${styles.actionQueue}`} aria-labelledby="action-queue">
       <div className={styles.panelHeader}><h2 id="action-queue" className="heading-03">Needs attention</h2><span className={styles.panelNote}>Publishing, content quality, metadata and incoming submissions</span></div>
       <div className={styles.actionQueueGrid}>

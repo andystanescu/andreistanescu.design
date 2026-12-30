@@ -381,7 +381,7 @@ export async function POST(request: NextRequest) {
         const eventType = text(record, "event_type");
         const contentType = text(record, "content_type");
         const createdAt = text(record, "created_at").trim();
-        const validEvents = contentType === "cv" ? ["download", "cv_select", "cv_preview", "cv_pdf_preview"] : ["view", "share", "download"];
+        const validEvents = contentType === "cv" ? ["download", "cv_select", "cv_preview", "cv_pdf_preview", "cv_redirect"] : ["view", "share", "download"];
         if (!eventKey || !createdAt || !validEvents.includes(eventType) || !["case_study", "article", "cv"].includes(contentType)) continue;
         importAnalyticsEvent.run(eventKey, eventType, contentType, text(record, "content_id"), text(record, "source"), text(record, "country"), text(record, "visitor_hash"), createdAt);
       }

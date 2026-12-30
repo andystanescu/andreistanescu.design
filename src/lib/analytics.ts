@@ -1,3 +1,4 @@
+import { audienceSql, type Audience } from "@/lib/engagementOverview";
 import { db } from "@/lib/db";
 import { createHmac, randomUUID } from "crypto";
 import { getSessionSecret } from "@/lib/auth";
@@ -91,6 +92,7 @@ export function recordEngagementBatch(sessionId: string, events: EngagementInput
       engagement_level = ?
       WHERE session_id = ? AND page_key = ?`);
     const validTypes = new Set<EngagementContentType>(["home", "work_index", "case_study", "articles_index", "article", "services_index", "service", "about", "contact", "page"]);
+    let recorded = false;
     for (const event of events.slice(0, 25)) {
       if (!event || typeof event.pageKey !== "string" || typeof event.eventId !== "string" || typeof event.type !== "string" || typeof event.contentType !== "string") continue;
       const pageKey = canonicalPageKey(event.pageKey);
@@ -98,7 +100,7 @@ export function recordEngagementBatch(sessionId: string, events: EngagementInput
       if (!( ["page_view", "interaction", "attention", "depth", "chapter_view", "action", "navigation", "exposure_ready", "exposure_seen", "exposure_attended", "exposure_return"] as string[]).includes(event.type)) continue;
       const contentId = (typeof event.contentId === "string" ? event.contentId : "").slice(0, 100);
       const detail = (typeof event.detail === "string" ? event.detail : "").replace(/[\r\n\u0000-\u001f]/g, " ").slice(0, 120);
-      if (event.type === "action" && detail === "contact_submission" && !serverVerified) continue;
+      if (event.type === "action" && ["contact_submission", "cv_served", "cv_redirect", "cv_preview", "cv_select", "cv_pdf_preview"].includes(detail) && !serverVerified) continue;
       if (event.type === "navigation" && !canonicalPageKey(detail)) continue;
       const value = Number.isFinite(event.value) ? Math.max(0, Math.min(event.type === "attention" ? 60 : 100, Math.floor(event.value || 0))) : 0;
       const existingPage = db.prepare("SELECT max_depth FROM engagement_pages WHERE session_id = ? AND page_key = ?").get(sessionId, pageKey) as { max_depth: number } | undefined;
@@ -107,15 +109,21 @@ export function recordEngagementBatch(sessionId: string, events: EngagementInput
       if (["exposure_seen", "exposure_attended", "exposure_return"].includes(event.type) && db.prepare("SELECT 1 FROM engagement_events WHERE session_id = ? AND page_key = ? AND event_type = ? AND detail = ? LIMIT 1").get(sessionId, pageKey, event.type, detail)) continue;
       const inserted = insertEvent.run(event.eventId, sessionId, pageKey, event.type, event.contentType, contentId, detail, value).changes > 0;
       if (!inserted) continue;
+      recorded = true;
       addSessionPage.run(sessionId, pageKey, (typeof event.title === "string" ? event.title : "").slice(0, 180), event.contentType, contentId);
       const chapter = event.type === "chapter_view" ? 1 : 0;
-      const interaction = event.type === "interaction" || event.type === "action" ? 1 : 0;
+      const interaction = event.type === "interaction" || (event.type === "action" && !["cv_preview", "cv_served", "cv_redirect"].includes(detail)) ? 1 : 0;
       const page = db.prepare("SELECT content_type, active_seconds, max_depth, chapter_count, interaction_count FROM engagement_pages WHERE session_id = ? AND page_key = ?").get(sessionId, pageKey) as { content_type: string; active_seconds: number; max_depth: number; chapter_count: number; interaction_count: number };
       const meaningfulAction = version >= MEASUREMENT_VERSION && Boolean(db.prepare("SELECT 1 FROM engagement_events WHERE session_id=? AND page_key=? AND event_type='action' AND detail IN ('category_filter','evidence_open','related_open','chapter_navigation','contact_cta','cv_download','contact_submission') LIMIT 1").get(sessionId, pageKey));
       const attendedSection = version >= MEASUREMENT_VERSION && Boolean(db.prepare("SELECT 1 FROM engagement_events WHERE session_id=? AND page_key=? AND event_type='exposure_attended' LIMIT 1").get(sessionId, pageKey));
       updatePage.run(event.type === "attention" ? value : 0, event.type === "depth" ? value : 0, chapter, interaction, pageEngagement({ ...page, active_seconds: page.active_seconds + (event.type === "attention" ? value : 0), max_depth: Math.max(page.max_depth, event.type === "depth" ? value : 0), chapter_count: page.chapter_count + chapter, interaction_count: page.interaction_count + interaction }, version, meaningfulAction, attendedSection, extensionRules), sessionId, pageKey);
       if (event.type === "page_view") db.prepare("UPDATE engagement_sessions SET page_count = (SELECT COUNT(*) FROM engagement_pages WHERE session_id = ?), last_seen_at = datetime('now') WHERE session_id = ?").run(sessionId, sessionId);
       else db.prepare("UPDATE engagement_sessions SET last_seen_at = datetime('now'), interaction_count = interaction_count + ?, active_seconds = active_seconds + ? WHERE session_id = ?").run(interaction, event.type === "attention" ? value : 0, sessionId);
+    }
+    if (!recorded) {
+      // Invalid or replayed batches must not create empty journeys or extend a session.
+      db.exec("ROLLBACK;");
+      return false;
     }
     const session = getSession.get(sessionId) as { actor_class: string; started_at: string; interaction_count: number; page_count: number; active_seconds: number; measurement_version: number };
     const pageRows = db.prepare("SELECT * FROM engagement_pages WHERE session_id = ?").all(sessionId) as Array<{ content_type: string; active_seconds: number; max_depth: number; chapter_count: number; interaction_count: number; engagement_level: string; page_key: string }>;
@@ -129,7 +137,7 @@ export function recordEngagementBatch(sessionId: string, events: EngagementInput
       // is also useful for readers who do not continue interacting. A single
       // chapter observation is content-specific evidence of active reading.
       else if (session.measurement_version >= MEASUREMENT_VERSION) {
-        const inputs = db.prepare("SELECT COUNT(DISTINCT detail) AS count FROM engagement_events WHERE session_id=? AND event_type IN ('interaction','action') AND detail <> 'contact_submission'").get(sessionId) as { count: number };
+        const inputs = db.prepare("SELECT COUNT(DISTINCT detail) AS count FROM engagement_events WHERE session_id=? AND event_type IN ('interaction','action') AND detail NOT IN ('contact_submission','cv_preview','cv_served','cv_redirect')").get(sessionId) as { count: number };
         actor = hasHumanEvidence(session.active_seconds, session.interaction_count, inputs.count) ? "likely_human" : "uncertain";
       } else if (session.interaction_count >= 1 || session.active_seconds >= 20 || pageRows.some((page) => page.chapter_count > 0)) actor = "likely_human";
     }
@@ -150,21 +158,21 @@ export function recordEngagementBatch(sessionId: string, events: EngagementInput
 
 export type EngagementRange = "7d" | "30d" | "90d" | "all";
 function rangeSql(range: EngagementRange, column = "s.started_at") { return range === "all" ? { clause: "", params: [] as string[] } : { clause: ` AND ${column} >= datetime('now', ?)`, params: [`-${range.slice(0, -1)} days`] }; }
-export function getEngagementDashboardData(range: EngagementRange, options: { contentPage?: number; journeyPage?: number } = {}) {
+export function getEngagementDashboardData(range: EngagementRange, options: { audience?: Audience; contentPage?: number; journeyPage?: number } = {}) {
   const filter = rangeSql(range);
   const includedFilter = rangeSql(range);
   const summary = db.prepare(`SELECT
-    SUM(CASE WHEN actor_class IN ('likely_human','uncertain') THEN 1 ELSE 0 END) AS humans,
-    SUM(CASE WHEN actor_class IN ('likely_human','uncertain') AND engagement_level IN ('explored','engaged','deep') THEN 1 ELSE 0 END) AS explored,
-    SUM(CASE WHEN actor_class IN ('likely_human','uncertain') AND engagement_level IN ('engaged','deep') THEN 1 ELSE 0 END) AS engaged,
-    SUM(CASE WHEN actor_class IN ('likely_human','uncertain') AND engagement_level = 'deep' THEN 1 ELSE 0 END) AS deep,
+    SUM(CASE WHEN actor_class ${audienceSql(options.audience)} THEN 1 ELSE 0 END) AS humans,
+    SUM(CASE WHEN actor_class ${audienceSql(options.audience)} AND engagement_level IN ('explored','engaged','deep') THEN 1 ELSE 0 END) AS explored,
+    SUM(CASE WHEN actor_class ${audienceSql(options.audience)} AND engagement_level IN ('engaged','deep') THEN 1 ELSE 0 END) AS engaged,
+    SUM(CASE WHEN actor_class ${audienceSql(options.audience)} AND engagement_level = 'deep' THEN 1 ELSE 0 END) AS deep,
     SUM(CASE WHEN actor_class = 'uncertain' THEN 1 ELSE 0 END) AS uncertain,
     SUM(CASE WHEN actor_class = 'likely_bot' THEN 1 ELSE 0 END) AS likelyBot,
     SUM(CASE WHEN actor_class = 'verified_bot' THEN 1 ELSE 0 END) AS verifiedBot
     FROM engagement_sessions s WHERE 1=1${filter.clause}`).get(...filter.params) as { humans: number; explored: number; engaged: number; deep: number; uncertain: number; likelyBot: number; verifiedBot: number };
   const portfolioExplorers = (db.prepare(`SELECT COUNT(*) AS count FROM (
     SELECT p.session_id FROM engagement_pages p JOIN engagement_sessions s USING(session_id)
-    WHERE s.actor_class IN ('likely_human','uncertain')${includedFilter.clause}
+    WHERE s.actor_class ${audienceSql(options.audience)}${includedFilter.clause}
     GROUP BY p.session_id HAVING COUNT(DISTINCT p.content_type) >= 3
   )`).get(...includedFilter.params) as { count: number }).count;
   const counts = { ...summary, humans: summary.humans || 0, explored: summary.explored || 0, engaged: summary.engaged || 0, deep: summary.deep || 0, uncertain: summary.uncertain || 0, likelyBot: summary.likelyBot || 0, verifiedBot: summary.verifiedBot || 0, portfolioExplorers };
@@ -172,7 +180,7 @@ export function getEngagementDashboardData(range: EngagementRange, options: { co
   const requestedContentPage = Math.max(1, Math.min(1_000_000, Math.floor(options.contentPage || 1)));
   const contentTotal = (db.prepare(`SELECT COUNT(*) AS total FROM (
     SELECT p.content_type, COALESCE(NULLIF(p.content_id,''), p.page_key) FROM engagement_pages p
-    JOIN engagement_sessions s USING(session_id) WHERE s.actor_class IN ('likely_human','uncertain')${filter.clause}
+    JOIN engagement_sessions s USING(session_id) WHERE s.actor_class ${audienceSql(options.audience)}${filter.clause}
     GROUP BY p.content_type, COALESCE(NULLIF(p.content_id,''), p.page_key)
   )`).get(...filter.params) as { total: number }).total;
   const contentPage = Math.min(requestedContentPage, Math.max(1, Math.ceil(contentTotal / contentPageSize)));
@@ -184,7 +192,7 @@ export function getEngagementDashboardData(range: EngagementRange, options: { co
       COUNT(*) OVER (PARTITION BY p.content_type, COALESCE(NULLIF(p.content_id,''), p.page_key)) AS item_count,
       ROW_NUMBER() OVER (PARTITION BY p.content_type, COALESCE(NULLIF(p.content_id,''), p.page_key) ORDER BY p.last_seen_at DESC, p.id DESC) AS newest_rank
     FROM engagement_pages p JOIN engagement_sessions s USING(session_id)
-    WHERE s.actor_class IN ('likely_human','uncertain')${filter.clause}
+    WHERE s.actor_class ${audienceSql(options.audience)}${filter.clause}
   ), aggregated AS (
     SELECT item_key AS key, content_type AS type, MAX(content_id) AS id,
       MAX(CASE WHEN newest_rank=1 THEN page_key END) AS pageKey,
@@ -207,18 +215,18 @@ export function getEngagementDashboardData(range: EngagementRange, options: { co
     const pageKey = item.pageKey;
     const filterClause = filter.clause.replace("s.started_at", "s.started_at");
     item.onward = (db.prepare(`SELECT COUNT(DISTINCT e.session_id) AS count FROM engagement_events e JOIN engagement_sessions s USING(session_id)
-      WHERE s.actor_class IN ('likely_human','uncertain')${filterClause} AND e.event_type='page_view' AND e.page_key = ? AND EXISTS
+      WHERE s.actor_class ${audienceSql(options.audience)}${filterClause} AND e.event_type='page_view' AND e.page_key = ? AND EXISTS
       (SELECT 1 FROM engagement_events next WHERE next.session_id=e.session_id AND next.event_type='page_view' AND next.id>e.id AND next.page_key<>e.page_key)`).get(...filter.params, pageKey) as { count: number }).count;
     item.evidenceOpened = (db.prepare(`SELECT COUNT(DISTINCT e.session_id) AS count FROM engagement_events e JOIN engagement_sessions s USING(session_id)
-      WHERE s.actor_class IN ('likely_human','uncertain')${filterClause} AND e.event_type='action' AND e.detail='evidence_open' AND e.page_key = ?`).get(...filter.params, pageKey) as { count: number }).count;
+      WHERE s.actor_class ${audienceSql(options.audience)}${filterClause} AND e.event_type='action' AND e.detail='evidence_open' AND e.page_key = ?`).get(...filter.params, pageKey) as { count: number }).count;
   }
   const journeyPageSize = 10;
   const requestedJourneyPage = Math.max(1, Math.min(1_000_000, Math.floor(options.journeyPage || 1)));
   const journeyCondition = " AND EXISTS (SELECT 1 FROM engagement_pages p WHERE p.session_id=s.session_id)";
-  const journeyTotal = (db.prepare(`SELECT COUNT(*) AS total FROM engagement_sessions s WHERE s.actor_class IN ('likely_human','uncertain')${filter.clause}${journeyCondition}`).get(...filter.params) as { total: number }).total;
+  const journeyTotal = (db.prepare(`SELECT COUNT(*) AS total FROM engagement_sessions s WHERE s.actor_class ${audienceSql(options.audience)}${filter.clause}${journeyCondition}`).get(...filter.params) as { total: number }).total;
   const journeyPage = Math.min(requestedJourneyPage, Math.max(1, Math.ceil(journeyTotal / journeyPageSize)));
   const journeyOffset = (journeyPage - 1) * journeyPageSize;
-  const journeySessions = db.prepare(`SELECT s.session_id, s.source, s.country, s.actor_class, s.engagement_level, s.started_at, s.duration_seconds, s.active_seconds, s.measurement_version FROM engagement_sessions s WHERE s.actor_class IN ('likely_human','uncertain')${filter.clause}${journeyCondition} ORDER BY s.started_at DESC LIMIT ? OFFSET ?`).all(...filter.params, journeyPageSize, journeyOffset) as Array<{ session_id: string; source: string; country: string; actor_class: string; engagement_level: string; started_at: string; duration_seconds: number; active_seconds: number; measurement_version: number }>;
+  const journeySessions = db.prepare(`SELECT s.session_id, s.source, s.country, s.actor_class, s.engagement_level, s.started_at, s.duration_seconds, s.active_seconds, s.measurement_version FROM engagement_sessions s WHERE s.actor_class ${audienceSql(options.audience)}${filter.clause}${journeyCondition} ORDER BY s.started_at DESC, s.session_id LIMIT ? OFFSET ?`).all(...filter.params, journeyPageSize, journeyOffset) as Array<{ session_id: string; source: string; country: string; actor_class: string; engagement_level: string; started_at: string; duration_seconds: number; active_seconds: number; measurement_version: number }>;
   const journeys = journeySessions.map((session) => {
     const pageCount = (db.prepare("SELECT COUNT(*) AS count FROM engagement_pages WHERE session_id = ?").get(session.session_id) as { count: number }).count;
     const actionCount = (db.prepare("SELECT COUNT(*) AS count FROM engagement_events WHERE session_id = ? AND event_type='action'").get(session.session_id) as { count: number }).count;
@@ -232,6 +240,7 @@ export function getEngagementDashboardData(range: EngagementRange, options: { co
       duration: session.duration_seconds,
       activeSeconds: session.active_seconds,
       pageCount,
+      views: db.prepare("SELECT page_key FROM engagement_events WHERE session_id=? AND event_type='page_view' ORDER BY id LIMIT 51").all(session.session_id) as Array<{ page_key: string }>,
       actionCount,
       pages: db.prepare(`SELECT p.page_key, p.title, p.content_type, p.active_seconds, p.max_depth, p.chapter_count, p.engagement_level,
         (SELECT MAX(value) FROM engagement_events e WHERE e.session_id=p.session_id AND e.page_key=p.page_key AND e.event_type='exposure_ready') AS eligible,
@@ -245,8 +254,8 @@ export function getEngagementDashboardData(range: EngagementRange, options: { co
   return { counts, content, contentPage, contentPageSize, contentTotal, journeys, journeyPage, journeyPageSize, journeyTotal, trackingStart: trackingStart.started };
 }
 
-export function recordAnalyticsEvent(eventType: "view" | "share" | "download" | "cv_select" | "cv_preview" | "cv_pdf_preview", contentType: AnalyticsContentType, contentId = "", context?: VisitorContext) {
-  db.prepare("INSERT INTO analytics_events (event_type, content_type, content_id, source, country, event_key) VALUES (?, ?, ?, ?, ?, ?)").run(eventType, contentType, contentId, context?.source ?? "", context?.country ?? "", randomUUID());
+export function recordAnalyticsEvent(eventType: "view" | "share" | "download" | "cv_select" | "cv_preview" | "cv_pdf_preview" | "cv_redirect", contentType: AnalyticsContentType, contentId = "", context?: VisitorContext, eventKey: string = randomUUID()) {
+  db.prepare("INSERT INTO analytics_events (event_type, content_type, content_id, source, country, event_key) VALUES (?, ?, ?, ?, ?, ?)").run(eventType, contentType, contentId, context?.source ?? "", context?.country ?? "", eventKey);
 }
 
 export function recordUniqueView(contentType: "article" | "case_study", contentId: string, visitorId: string, context?: VisitorContext) {

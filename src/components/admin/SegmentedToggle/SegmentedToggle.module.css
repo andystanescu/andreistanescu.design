@@ -12,3 +12,10 @@
 .track[aria-checked="false"] .segment[data-state="off"]{color:var(--text-primary)}
 .track[aria-checked="true"] .segment[data-state="on"]{color:var(--text-on-accent,#11161f)}
 @media (prefers-reduced-motion:reduce){.track,.segment,.indicator{transition:none}}
+.links.track{align-self:flex-start;max-width:100%;box-sizing:border-box;cursor:default}
+.links .segment{height:auto;min-height:32px;white-space:normal;text-align:center;text-decoration:none;overflow-wrap:anywhere}
+.links .indicator{height:auto;bottom:var(--space-50);background:var(--accent-foundation);border-color:transparent;box-shadow:none}
+.links.track .segment[aria-current]{color:var(--text-on-accent,#11161f)}
+.links:not([data-ready]) .segment[aria-current]{background:var(--accent-foundation)}
+.links .segment:focus-visible{outline:2px solid var(--border-focus);outline-offset:2px}
+@media(max-width:767px){.links .segment{min-height:44px;padding-inline:var(--space-100)}}

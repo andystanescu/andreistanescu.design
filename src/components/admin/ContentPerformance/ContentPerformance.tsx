@@ -8,7 +8,7 @@ import { EmptyState } from "@/components/EmptyState/EmptyState";
 import styles from "./ContentPerformance.module.css";
 
 type Labels = ReturnType<typeof reportingLabels>;
-type Props = { data: ContentPerformanceData; range: OverviewRange; titles: Record<string, string>; editLinks: Record<string, string>; journeyPage: number; reporting?: readonly ExtensionReporting[] };
+type Props = { audience?: string; data: ContentPerformanceData; range: OverviewRange; titles: Record<string, string>; editLinks: Record<string, string>; journeyPage: number; reporting?: readonly ExtensionReporting[] };
 
 function ExpandIcon() {
   return <span className={styles.expandIcon} aria-hidden="true"><AdminIcon name="action-plus" className={styles.expandPlus} /><AdminIcon name="action-minus" className={styles.expandMinus} /></span>;
@@ -24,8 +24,9 @@ function name(item: PerformanceItem, titles: Record<string, string>, labels: Lab
   const known: Record<string, string> = { "/": "Homepage", "/contact": "Contact", "/about": "About", "/work": "Case studies", "/insights": "Articles", ...labels.paths };
   return known[item.pageKey] || (item.title && !item.title.includes("ConScept") && !item.title.startsWith("/") ? item.title : item.pageKey.split("/").filter(Boolean).map((part) => part.replaceAll("-", " ").replace(/\b\w/g, (letter) => letter.toUpperCase())).join(" / ") || "Homepage");
 }
-function href(range: OverviewRange, group: ContentGroup | null, page: number, journeyPage: number) {
+function href(range: OverviewRange, group: ContentGroup | null, page: number, journeyPage: number, audience?: string) {
   const params = new URLSearchParams();
+  if (audience) params.set("audience", audience);
   if (range !== "30d") params.set("range", range);
   if (group) params.set("contentType", group);
   if (group && page > 1) params.set("contentPage", String(page));
@@ -50,7 +51,7 @@ function Item({ item, titles, editLinks, range, peers, labels }: { item: Perform
   return <details className={styles.item}>
     <summary className={styles.itemSummary}>
       <span className={styles.itemTitle} title={title}>{title}</span>
-      <span className={styles.sessions}><span className={styles.srOnly}>Likely-human sessions: </span>{item.sessions}</span>
+      <span className={styles.sessions}><span className={styles.srOnly}>Selected sessions: </span>{item.sessions}</span>
       <span className={styles.engaged}><span className={styles.bar} aria-hidden="true">{rate !== null && <i style={{ width: `${rate}%` }} />}</span><strong>{item.engaged}</strong><small>Engaged</small><span className={styles.srOnly}> engaged sessions</span></span>
       <span className={styles.attention}><span>{duration(item.medianAttention)}</span><small>Attention</small><span className={styles.srOnly}> median attentive time per page session</span></span>
       <span className={styles.exposure}><span className={styles.exposureBar} aria-hidden="true">{item.measuredSessions >= 20 && item.exposurePercent !== null && <i style={{ width: `${item.exposurePercent}%` }} />}</span><span>{exposure(item)}</span><small>Exposure</small><span className={styles.srOnly}> mean attentive section exposure</span></span>
@@ -63,7 +64,7 @@ function Item({ item, titles, editLinks, range, peers, labels }: { item: Perform
         <div className={styles.detailLinks}>{safeLink && <Link href={item.pageKey}>View page ↗</Link>}{editLinks[item.pageKey] && <Link href={editLinks[item.pageKey]}>Edit {typeLabel.toLowerCase()}</Link>}</div>
       </header>
       <div className={`${styles.detailMetrics} ${styles.detailMetricsThree}`}>
-        <div><span>Likely-human sessions</span><strong>{item.sessions.toLocaleString()}</strong><small>Sessions on this page</small></div>
+        <div><span>Selected sessions</span><strong>{item.sessions.toLocaleString()}</strong><small>Sessions on this page</small></div>
         <div><span>Meaningfully engaged</span><strong>{item.engaged.toLocaleString()}</strong><small>{rate === null ? "Not enough sessions for a rate" : `${rate}% of this page’s sessions`}</small></div>
         <div><span>Deep engagements</span><strong>{item.deep.toLocaleString()}</strong><small>{item.engaged >= 20 ? `${Math.round(item.deep / item.engaged * 100)}% of engaged sessions` : "Not enough engaged sessions for a rate"}</small></div>
       </div>
@@ -73,46 +74,49 @@ function Item({ item, titles, editLinks, range, peers, labels }: { item: Perform
       </div>
       <section className={styles.comparison} aria-label={`Comparison with ${(labels.groups[item.group] ?? "Pages").toLowerCase()}`}>
         <h4>Compared with other {(labels.groups[item.group] ?? "Pages").toLowerCase()}</h4>
-        {comparable ? <><div className={styles.comparisonRows}>{comparison.map((peer, index) => <div className={styles.comparisonRow} key={peer.pageKey}><span title={index === 0 ? title : name(peer, titles, labels)}>{index === 0 ? "This page" : name(peer, titles, labels)}</span><span className={styles.comparisonBar} aria-hidden="true"><i className={index === 0 ? styles.currentBar : undefined} style={{ width: `${maxEngaged ? peer.engaged / maxEngaged * 100 : 0}%` }} /></span><strong>{peer.engaged} engaged</strong></div>)}</div><p>Showing available pages in this group, ranked by engaged sessions.</p></> : <p>Comparison is available when at least two displayed pages each have 20 likely-human sessions.</p>}
+        {comparable ? <><div className={styles.comparisonRows}>{comparison.map((peer, index) => <div className={styles.comparisonRow} key={peer.pageKey}><span title={index === 0 ? title : name(peer, titles, labels)}>{index === 0 ? "This page" : name(peer, titles, labels)}</span><span className={styles.comparisonBar} aria-hidden="true"><i className={index === 0 ? styles.currentBar : undefined} style={{ width: `${maxEngaged ? peer.engaged / maxEngaged * 100 : 0}%` }} /></span><strong>{peer.engaged} engaged</strong></div>)}</div><p>Showing available pages in this group, ranked by engaged sessions.</p></> : <p>Comparison is available when at least two displayed pages each have 20 selected sessions.</p>}
       </section>
       <details className={styles.diagnostics}><summary>Additional signals <ExpandIcon /></summary>
       <dl>
-        <div><dt>Likely-human sessions</dt><dd>{item.sessions}</dd></div>
+        <div><dt>Selected sessions</dt><dd>{item.sessions}</dd></div>
         <div><dt>Engagement rate</dt><dd>{rate === null ? "Insufficient data · fewer than 20 sessions" : `${rate}% · ${item.engaged} of ${item.sessions} sessions`}</dd></div>
         <div><dt>Median attentive time per page session</dt><dd>{duration(item.medianAttention)}</dd></div>
         <div><dt>Mean attentive section exposure</dt><dd>{exposure(item)} · {exposureDetail(item)}</dd></div>
         <div><dt>Scroll reach 25 / 50 / 75 / 90 / 100%</dt><dd>{item.depth25} / {item.depth50} / {item.depth75} / {item.depth90} / {item.reachedEnd}</dd></div>
         <div><dt>Sessions with a later recorded page view</dt><dd>{item.onward}</dd></div>
         {item.measuredSessions > 0 && <><div><dt>Sessions returning to a section</dt><dd>{item.returns} of {item.measuredSessions} measurable sessions</dd></div>{item.outcomeMeasured > 0 && <div><dt>Sessions reaching outcomes</dt><dd>{item.outcomesReached} of {item.outcomeMeasured} sessions with identifiable outcomes</dd></div>}</>}
-        {item.trackedSessions > 0 && <><div><dt>Related reading selected</dt><dd>{item.relatedOpened} of {item.trackedSessions} newer-tracker sessions</dd></div>{labels.metrics[item.group] && <div><dt>{labels.metrics[item.group]}</dt><dd>{item.evidenceOpened} of {item.trackedSessions} newer-tracker sessions</dd></div>}<div><dt>Contact links selected</dt><dd>{item.contactClicks} of {item.trackedSessions} newer-tracker sessions</dd></div>{item.pageKey === "/about" && <div><dt>CV download selected</dt><dd>{item.cvClicks} of {item.trackedSessions} newer-tracker sessions</dd></div>}<div><dt>Sessions also recording a contact enquiry</dt><dd>{item.submissionSessions} of {item.trackedSessions} newer-tracker sessions</dd></div></>}
+        {item.trackedSessions > 0 && <><div><dt>Related reading selected</dt><dd>{item.relatedOpened} of {item.trackedSessions} newer-tracker sessions</dd></div>{labels.metrics[item.group] && <div><dt>{labels.metrics[item.group]}</dt><dd>{item.evidenceOpened} of {item.trackedSessions} newer-tracker sessions</dd></div>}<div><dt>Contact links selected</dt><dd>{item.contactClicks} of {item.trackedSessions} newer-tracker sessions</dd></div>{(item.pageKey === "/about" || item.pageKey === "/about/cv" || item.cvClicks > 0) && <div><dt>CV download selected</dt><dd>{item.cvClicks} of {item.trackedSessions} newer-tracker sessions</dd></div>}<div><dt>CV PDFs served here · sessions</dt><dd>{item.cvDirect}</dd></div>
+          <div><dt>Earlier visit before a CV PDF was served elsewhere · sessions</dt><dd>{item.cvSessions}</dd></div>
+          <div><dt>Enquiries submitted here · sessions</dt><dd>{item.contactDirect}</dd></div>
+          <div><dt>Earlier visit before an enquiry elsewhere</dt><dd>{item.submissionSessions} of {item.trackedSessions} newer-tracker sessions</dd></div></>}
       </dl>
-      <p>Scroll reach is not content consumption. Enquiries in the same session are observed alongside this page; they are not attributed to it. Recorded actions can be incomplete.</p>
+      <p>Scroll reach is not content consumption. Earlier visits count once per page and session, in recorded event order. Several pages can precede the same outcome. This does not establish causation.</p>
       </details>
     </div>
   </details>;
 }
-function GroupRows({ group, titles, editLinks, range, journeyPage, selected, labels }: { group: PerformanceGroup; titles: Record<string, string>; editLinks: Record<string, string>; range: OverviewRange; journeyPage: number; selected: boolean; labels: Labels }) {
-  return <><div className={styles.groupHeading}><strong>{labels.groups[group.group]}</strong><span>{group.itemCount} {group.itemCount === 1 ? "page" : "pages"}</span></div>{group.items.map((item) => <Item key={item.pageKey} item={item} titles={titles} editLinks={editLinks} range={range} peers={group.items} labels={labels} />)}{!selected && group.itemCount > group.items.length && <Link className={styles.more} href={href(range, group.group, 1, journeyPage)}>View all {group.itemCount} pages <span aria-hidden="true">→</span></Link>}</>;
+function GroupRows({ audience, group, titles, editLinks, range, journeyPage, selected, labels }: { audience?: string; group: PerformanceGroup; titles: Record<string, string>; editLinks: Record<string, string>; range: OverviewRange; journeyPage: number; selected: boolean; labels: Labels }) {
+  return <><div className={styles.groupHeading}><strong>{labels.groups[group.group]}</strong><span>{group.itemCount} {group.itemCount === 1 ? "page" : "pages"}</span></div>{group.items.map((item) => <Item key={item.pageKey} item={item} titles={titles} editLinks={editLinks} range={range} peers={group.items} labels={labels} />)}{!selected && group.itemCount > group.items.length && <Link className={styles.more} href={href(range, group.group, 1, journeyPage, audience)}>View all {group.itemCount} pages <span aria-hidden="true">→</span></Link>}</>;
 }
 function TypeSummary({ groups, labels }: { groups: PerformanceGroup[]; labels: Labels }) {
   const largest = Math.max(0, ...groups.map((group) => group.engaged));
   return <div className={styles.typeList}>{groups.map((group) => <div className={styles.typeItem} key={group.group}><div><strong>{labels.groups[group.group]}</strong><b>{group.engaged.toLocaleString()}</b></div>{largest >= 20 && <div className={styles.typeBar} aria-hidden="true"><i style={{ width: `${group.engaged / largest * 100}%` }} /></div>}<p>{group.itemCount} {group.itemCount === 1 ? "page" : "pages"} · Median {duration(group.medianAttention)}</p></div>)}</div>;
 }
-export function ContentPerformance({ data, range, titles, editLinks, journeyPage, reporting = [] }: Props) {
+export function ContentPerformance({ audience, data, range, titles, editLinks, journeyPage, reporting = [] }: Props) {
   const labels = reportingLabels(reporting);
   const { groups, selectedGroup, page, pageSize, total } = data;
   const pages = Math.ceil(total / pageSize);
   return <section className={styles.section} id="content-performance" aria-labelledby="content-performance-title">
     <div className={styles.layout}>
       <div className={styles.panel}>
-        <header className={styles.header}><h2 id="content-performance-title">Content performance</h2><p>Likely-human sessions · ranked by engaged sessions within each type</p></header>
+        <header className={styles.header}><h2 id="content-performance-title">Content performance</h2><p>Selected sessions · ranked by engaged sessions within each type</p></header>
         <div className={styles.tabletTypes}><TypeSummary groups={groups} labels={labels} /></div>
-        {selectedGroup && <div className={styles.filterInfo}><Link href={href(range, null, 1, journeyPage)}>← All content types</Link><span>{labels.groups[selectedGroup]} · page {page} of {Math.max(1, pages)}</span></div>}
+        {selectedGroup && <div className={styles.filterInfo}><Link href={href(range, null, 1, journeyPage, audience)}>← All content types</Link><span>{labels.groups[selectedGroup]} · page {page} of {Math.max(1, pages)}</span></div>}
         {groups.length ? <>
-          <div className={styles.desktopRows}><div className={styles.columns}><span>Title</span><span>Sessions</span><span>Engaged</span><span>Attention</span><span>Exposure</span><span>Deep</span><span /></div>{groups.map((group) => <GroupRows key={group.group} group={group} titles={titles} editLinks={editLinks} range={range} journeyPage={journeyPage} selected={Boolean(selectedGroup)} labels={labels} />)}</div>
-          <div className={styles.mobileRows}>{groups.map((group, index) => <details className={styles.mobileGroup} key={group.group} open={index === 0 || Boolean(selectedGroup)}><summary><span><strong>{labels.groups[group.group]}</strong><small>{group.engaged} engaged sessions · median {duration(group.medianAttention)}</small></span><ExpandIcon /></summary>{group.items.map((item) => <Item key={item.pageKey} item={item} titles={titles} editLinks={editLinks} range={range} peers={group.items} labels={labels} />)}{!selectedGroup && group.itemCount > group.items.length && <Link className={styles.more} href={href(range, group.group, 1, journeyPage)}>View all {group.itemCount} pages →</Link>}</details>)}</div>
-          {selectedGroup && pages > 1 && <nav className={styles.pagination} aria-label={`${labels.groups[selectedGroup]} performance pages`}><span>Page {page} of {pages}</span><div>{page > 1 && <Link href={href(range, selectedGroup, page - 1, journeyPage)}>← Previous</Link>}{page < pages && <Link href={href(range, selectedGroup, page + 1, journeyPage)}>Next →</Link>}</div></nav>}
-        </> : <EmptyState variant="inline" headingLevel="h3" title="No likely-human page sessions for this period" description="New exposure measurements will appear after the tracker collects enough data." />}
+          <div className={styles.desktopRows}><div className={styles.columns}><span>Title</span><span>Sessions</span><span>Engaged</span><span>Attention</span><span>Exposure</span><span>Deep</span><span /></div>{groups.map((group) => <GroupRows audience={audience} key={group.group} group={group} titles={titles} editLinks={editLinks} range={range} journeyPage={journeyPage} selected={Boolean(selectedGroup)} labels={labels} />)}</div>
+          <div className={styles.mobileRows}>{groups.map((group, index) => <details className={styles.mobileGroup} key={group.group} open={index === 0 || Boolean(selectedGroup)}><summary><span><strong>{labels.groups[group.group]}</strong><small>{group.engaged} engaged sessions · median {duration(group.medianAttention)}</small></span><ExpandIcon /></summary>{group.items.map((item) => <Item key={item.pageKey} item={item} titles={titles} editLinks={editLinks} range={range} peers={group.items} labels={labels} />)}{!selectedGroup && group.itemCount > group.items.length && <Link className={styles.more} href={href(range, group.group, 1, journeyPage, audience)}>View all {group.itemCount} pages →</Link>}</details>)}</div>
+          {selectedGroup && pages > 1 && <nav className={styles.pagination} aria-label={`${labels.groups[selectedGroup]} performance pages`}><span>Page {page} of {pages}</span><div>{page > 1 && <Link href={href(range, selectedGroup, page - 1, journeyPage, audience)}>← Previous</Link>}{page < pages && <Link href={href(range, selectedGroup, page + 1, journeyPage, audience)}>Next →</Link>}</div></nav>}
+        </> : <EmptyState variant="inline" headingLevel="h3" title="No matching page sessions for this period" description="New exposure measurements will appear after the tracker collects enough data." />}
         <p className={styles.note}>Sessions started in the selected period are included. Exposure is the average share of measurable sections that received at least five seconds of attentive visibility. Percentages require at least 20 measurable sessions; older visits have no exposure measurement.</p>
       </div>
       {groups.length > 0 && <aside className={styles.typePanel} aria-label="Content performance by type"><header><h3>By content type</h3><span>Engaged sessions</span></header><TypeSummary groups={groups} labels={labels} /><p>A session can appear in more than one type. Median attention is per page session.</p></aside>}

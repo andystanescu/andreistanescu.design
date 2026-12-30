@@ -65,7 +65,7 @@ export default function ApproachPage() {
           <p className="body-default" style={{ color: "var(--text-secondary)" }}>{settings.approach_shared_body}</p>
           <div className={styles.audienceGrid}>{audienceCards.map(([title, description]) => <article key={title} className={styles.audienceCard}><h3 className="heading-03">{title}</h3><p className="body-small" style={{ color: "var(--text-secondary)" }}>{description}</p></article>)}</div>
         </section>
-        <SelectedImpact />
+        <SelectedImpact showResults />
         <ExtensionPublicSection section="latest_insights" />
       </main>
       <Footer />

@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useLayoutEffect, useRef, useState } from "react";
+import Link from "next/link";
 import styles from "./SegmentedToggle.module.css";
 
 type Props = {
@@ -23,23 +24,7 @@ export function SegmentedToggle({ label, name, value = "on", checked, defaultChe
   const id = useId();
   const [internal, setInternal] = useState(defaultChecked);
   const selected = checked ?? internal;
-  const trackRef = useRef<HTMLButtonElement>(null);
-
-  useLayoutEffect(() => {
-    const track = trackRef.current;
-    if (!track) return;
-    const segment = track.querySelector<HTMLElement>(`[data-state="${selected ? "on" : "off"}"]`);
-    if (!segment) return;
-    const positionIndicator = () => {
-      track.style.setProperty("--indicator-left", `${segment.offsetLeft}px`);
-      track.style.setProperty("--indicator-width", `${segment.offsetWidth}px`);
-      track.dataset.ready = "true";
-    };
-    positionIndicator();
-    const observer = new ResizeObserver(positionIndicator);
-    track.querySelectorAll<HTMLElement>("[data-state]").forEach((item) => observer.observe(item));
-    return () => observer.disconnect();
-  }, [selected, onLabel, offLabel]);
+  const trackRef = useIndicator<HTMLButtonElement>(selected ? "on" : "off");
 
   function select(next: boolean, form: HTMLFormElement | null) {
     if (next === selected) return;
@@ -60,4 +45,41 @@ export function SegmentedToggle({ label, name, value = "on", checked, defaultChe
       <span className={styles.segment} data-state="on" aria-hidden="true">{onLabel}</span>
     </button>
   </div>;
+}
+
+function useIndicator<T extends HTMLElement>(selected: string) {
+  const trackRef = useRef<T>(null);
+
+  useLayoutEffect(() => {
+    const track = trackRef.current;
+    if (!track) return;
+    const segment = track.querySelector<HTMLElement>(`[data-state="${CSS.escape(selected)}"]`);
+    if (!segment) return;
+    const positionIndicator = () => {
+      track.style.setProperty("--indicator-left", `${segment.offsetLeft}px`);
+      track.style.setProperty("--indicator-width", `${segment.offsetWidth}px`);
+      track.dataset.ready = "true";
+    };
+    positionIndicator();
+    const observer = new ResizeObserver(positionIndicator);
+    track.querySelectorAll<HTMLElement>("[data-state]").forEach((item) => observer.observe(item));
+    return () => observer.disconnect();
+  }, [selected]);
+  return trackRef;
+}
+
+export function SegmentedLinks({ label, selected, options }: {
+  label: string;
+  selected: string;
+  options: { value: string; label: string; href: string }[];
+}) {
+  const ref = useIndicator<HTMLElement>(selected);
+  return <nav ref={ref} aria-label={label} className={`${styles.track} ${styles.links}`}>
+    <span className={styles.indicator} aria-hidden="true" />
+    {options.map(option => <Link key={option.value} href={option.href} scroll={false}
+      data-state={option.value} className={styles.segment}
+      aria-current={selected === option.value ? "page" : undefined}>
+      {option.label}
+    </Link>)}
+  </nav>;
 }

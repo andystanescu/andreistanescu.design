@@ -24,7 +24,7 @@ function fixture() {
 
 test("content performance uses likely-human page sessions, ranks by engagement and deduplicates type totals", () => {
   const db=fixture();
-  const report=readContentPerformance(db,"30d");
+  const report=readContentPerformance(db,"30d",{audience:"likely_human"});
   const group=report.groups.find((item)=>item.group==="case_study");
   assert.equal(group.sessions,2);
   assert.equal(group.engaged,1);
@@ -50,5 +50,25 @@ test("filtered groups paginate safely and unknown groups do not alter the defaul
   assert.equal(selected.total,2);
   assert.deepEqual(selected.groups.map((item)=>item.group),["case_study"]);
   assert.equal(readContentPerformance(db,"all",{group:"invalid"}).selectedGroup,null);
+  db.close();
+});
+
+test("only earlier views assist outcomes, with direct and repeated actions counted once per session", () => {
+  const db = fixture();
+  db.exec(`UPDATE engagement_events SET id=11 WHERE id=2;
+    INSERT INTO engagement_events (id,session_id,page_key,event_type,detail) VALUES
+      (8,'a','/about','action','cv_served'), (9,'a','/about','action','cv_served'),
+      (10,'a','/contact','action','contact_submission');
+    INSERT INTO engagement_pages VALUES (7,'a','/about','About','about','',0,0,'visited',datetime('now'));`);
+  const items = readContentPerformance(db,"all").groups.flatMap(group => group.items);
+  const get = key => items.find(item => item.pageKey===key);
+  assert.equal(get("/work/one").sessions,3);
+  assert.equal(get("/work/one").submissionSessions,1);
+  assert.equal(get("/work/two").submissionSessions,0);
+  assert.equal(get("/work/one").cvSessions,1);
+  assert.equal(get("/work/two").cvSessions,0);
+  assert.equal(get("/about").cvDirect,1);
+  assert.equal(get("/about").cvSessions,0);
+  assert.equal(readContentPerformance(db,"all",{audience:"uncertain"}).groups[0].sessions,1);
   db.close();
 });

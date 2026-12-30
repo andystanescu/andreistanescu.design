@@ -1,5 +1,7 @@
 "use client";
 
+import { getSessionId } from "@/lib/tabSession";
+
 import type { CvPurpose } from "@/lib/cvHighlights";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/Button/Button";
@@ -7,7 +9,7 @@ import { Button } from "@/components/Button/Button";
 function report(event: "cv_select" | "cv_preview" | "cv_pdf_preview", purpose: string) {
   void fetch("/api/analytics/cv", {
     method: "POST", keepalive: true, headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ event, purpose }),
+    body: JSON.stringify({ event, purpose, sessionId: getSessionId(), pageKey: location.pathname }),
   }).catch(() => {});
 }
 

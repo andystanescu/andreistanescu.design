@@ -48,7 +48,7 @@ export default function ServicesPage() {
                   </ul>
                 )}
               </section>
-          <SelectedImpact />
+          <SelectedImpact showResults />
           <ExtensionPublicSection section="latest_insights" />
         </main>
         <Footer />

@@ -8,6 +8,15 @@ import { getUploadsDir } from "@/lib/uploads";
 export const dynamic = "force-dynamic";
 
 export async function GET(request: NextRequest) {
+  return serve(request);
+}
+
+export async function POST(request: NextRequest) {
+  const fields = await request.formData().catch(() => null);
+  return serve(request, { sessionId: fields?.get("sessionId"), pageKey: fields?.get("pageKey") });
+}
+
+async function serve(request: NextRequest, context?: { sessionId: unknown; pageKey: unknown }) {
   const cv = getSettings().about_cv;
   if (!cv) return new NextResponse("CV not available", { status: 404 });
 
@@ -19,7 +28,7 @@ export async function GET(request: NextRequest) {
 
     try {
       const content = await readFile(join(getUploadsDir(), filename));
-      trackCv(request, "download");
+      trackCv(request, "download", undefined, context);
       return new NextResponse(content, {
         headers: {
           "Content-Type": "application/pdf",
@@ -37,7 +46,7 @@ export async function GET(request: NextRequest) {
     return new NextResponse("CV not available", { status: 404 });
   }
 
-  const redirect = NextResponse.redirect(cv);
-  trackCv(request, "download");
+  const redirect = NextResponse.redirect(cv, 303);
+  trackCv(request, "cv_redirect", undefined, context);
   return redirect;
 }

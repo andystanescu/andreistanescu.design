@@ -23,7 +23,7 @@ type ProjectCardProps = {
 
 export function ProjectCard({ slug, title, description, thumbnail, heroCode, category = "Case study", index, year, inProgress = false, protectedStudy = false, featured = false, mediaTreatment = featured ? "feature" : "standard", headingLevel = "h3", className = "" }: ProjectCardProps) {
   const Heading = headingLevel;
-  const statuses = [inProgress ? "In progress" : "", protectedStudy ? "Protected" : ""].filter(Boolean);
+  const statuses = [inProgress ? "In progress" : "", protectedStudy ? "Password required" : ""].filter(Boolean);
   return (
     <Link className={`${styles.card} ${featured ? styles.featured : ""} ${className}`} href={`/work/${encodeURIComponent(slug)}`} data-scroll-group data-project-card>
       <p className={`label-eyebrow ${styles.kicker}`}>{category || "Case study"} / {String(index).padStart(2, "0")}</p>
