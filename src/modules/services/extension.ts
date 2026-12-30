@@ -3,7 +3,7 @@ import { servicesAvailable } from "@/lib/features";
 import { migrateServiceCategories, migrateServicesColumns, migrateServicesSchema } from "./migration";
 import { updateServiceCategory, reorderServiceCategories, prepareServiceCategoryDeletion, serviceCategoryGuard } from "./categoryHooks";
 import { exportServices, importServices } from "./contentTransfer";
-import { serviceDashboardLabels } from "./dashboardContent";
+import { serviceDashboardLabels, serviceOpportunityInventory } from "./dashboardContent";
 import { servicesExtensionInventory } from "./extensionInventory";
 import { serviceSitemapPaths } from "./sitemap";
 import { servicePublicRouteExists } from "./publicRoute";
@@ -28,6 +28,7 @@ export const servicesExtension: PlatformExtension = {
   publicRouteExists: servicePublicRouteExists,
   sitemapPaths: serviceSitemapPaths,
   adminNavigation: [{ group: "Content", label: "Services", href: "/admin/categories", icon: "admin-services", replaceHref: "/admin/categories" }],
+  opportunityInventory: serviceOpportunityInventory,
   dashboardContentLabels: serviceDashboardLabels,
   homepageSections: [{ key: "services", label: "Services", groupWith: ["approach"], groupingNote: "Services and Approach stay together at the position of whichever comes first in the list. Their order follows the list." }],
   publicSections: [{ key: "services", load: async () => (await import("./sections/Services/Services")).Services }],

@@ -1,3 +1,4 @@
+import { caseInventory, createContentAvailability, observeAvailability } from "./migrations/0014-content-availability";
 import type { DatabaseSync } from "node:sqlite";
 import type { PlatformExtension } from "@/platform/extensions/contract";
 import { enabledExtensions, runExtensionMigrations } from "@/platform/extensions/contract";
@@ -47,6 +48,7 @@ export function initializeDatabase(db: DatabaseSync, extensions: readonly Platfo
     runCoreMigration(db, 11, "extension-reporting", createExtensionReporting);
     runCoreMigration(db, 12, "legacy-insights-ownership", preserveLegacyInsightsOwnership);
     runCoreMigration(db, 13, "github-connection", createGithubConnection);
+    runCoreMigration(db, 14, "content-availability", createContentAvailability);
     registerExtensionPages(db, extensions);
     registerHomepageDestinations(db, extensions);
     registerExtensionAdminRoutes(db, extensions);
@@ -59,6 +61,10 @@ export function initializeDatabase(db: DatabaseSync, extensions: readonly Platfo
     runExtensionMigrations(enabledModules, "afterStarterContent", db);
     migrateCategoryFoundation(db);
     runExtensionMigrations(enabledModules, "afterCategories", db);
+    observeAvailability(db, caseInventory);
+    for (const extension of enabledModules) {
+      if (extension.opportunityInventory) observeAvailability(db, extension.opportunityInventory);
+    }
     db.exec("COMMIT;");
   } catch (error) {
     try {

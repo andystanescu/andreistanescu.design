@@ -31,11 +31,11 @@ const { initializeDatabase } = load("src/lib/database/initialize.ts");
 test("fresh initialization records core migrations and remains repeatable", () => {
   const db = new DatabaseSync(":memory:");
   initializeDatabase(db, []);
-  assert.deepEqual(db.prepare("SELECT version FROM core_schema_migrations ORDER BY version").all().map((row) => row.version), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]);
+  assert.deepEqual(db.prepare("SELECT version FROM core_schema_migrations ORDER BY version").all().map((row) => row.version), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]);
   db.prepare("UPDATE homepage_sections SET headline = ? WHERE key = 'hero'").run("My saved headline");
   initializeDatabase(db, []);
   assert.equal(db.prepare("SELECT headline FROM homepage_sections WHERE key = 'hero'").get().headline, "My saved headline");
-  assert.equal(db.prepare("SELECT COUNT(*) AS count FROM core_schema_migrations").get().count, 13);
+  assert.equal(db.prepare("SELECT COUNT(*) AS count FROM core_schema_migrations").get().count, 14);
   db.close();
 });
 
@@ -47,7 +47,7 @@ test("existing unversioned database upgrades without replacing saved content", (
   initializeDatabase(db, []);
   assert.equal(db.prepare("SELECT title FROM case_studies WHERE id = 1").get().title, "Existing project");
   assert.ok(db.prepare("PRAGMA table_info(case_studies)").all().some((column) => column.name === "company_name"));
-  assert.equal(db.prepare("SELECT COUNT(*) AS count FROM core_schema_migrations").get().count, 13);
+  assert.equal(db.prepare("SELECT COUNT(*) AS count FROM core_schema_migrations").get().count, 14);
   db.close();
 });
 
@@ -86,7 +86,7 @@ test("real Services and Insights initialize together and after a core-only start
     for (const table of ["case_studies", "service_items", "insights"]) assert.equal(db.prepare(`SELECT COUNT(*) AS n FROM ${table}`).get().n, 0);
     assert.equal(db.prepare("SELECT headline FROM homepage_sections WHERE key = 'hero'").get().headline, "Saved before installing extensions");
     initializeDatabase(db, extensions);
-    assert.equal(db.prepare("SELECT COUNT(*) AS count FROM core_schema_migrations").get().count, 13);
+    assert.equal(db.prepare("SELECT COUNT(*) AS count FROM core_schema_migrations").get().count, 14);
   } finally {
     if (previousServices === undefined) delete process.env.SERVICES_ADDON_ENABLED; else process.env.SERVICES_ADDON_ENABLED = previousServices;
     if (previousInsights === undefined) delete process.env.INSIGHTS_ADDON_ENABLED; else process.env.INSIGHTS_ADDON_ENABLED = previousInsights;
@@ -332,7 +332,7 @@ test("failed initialization rolls back schema and migration markers", () => {
   assert.throws(() => initializeDatabase(db, [extension]), /failed extension/);
   assert.equal(db.prepare("SELECT COUNT(*) AS count FROM sqlite_master WHERE type='table' AND name='core_schema_migrations'").get().count, 0);
   initializeDatabase(db, []);
-  assert.equal(db.prepare("SELECT COUNT(*) AS count FROM core_schema_migrations").get().count, 13);
+  assert.equal(db.prepare("SELECT COUNT(*) AS count FROM core_schema_migrations").get().count, 14);
   db.close();
 });
 
@@ -345,4 +345,100 @@ test("enabling an extension rolls its preference back if migration fails", () =>
     assert.throws(() => initializeDatabase(db, [extension], () => db.prepare("UPDATE settings SET value = '1' WHERE key = ?").run("extension_enabled_example")), /migration failed/);
     assert.equal(db.prepare("SELECT value FROM settings WHERE key = ?").get("extension_enabled_example").value, "0");
   } finally { db.close(); }
+});
+
+function opportunityFixture(t) {
+  const db = new DatabaseSync(":memory:");
+  t.after(() => db.close());
+  const { readContentOpportunities } = load("src/lib/contentOpportunities.ts");
+  const extensions = [load("src/modules/services/extension.ts").servicesExtension,
+    load("src/modules/insights/extension.ts").insightsExtension];
+  initializeDatabase(db, extensions);
+  const now = new Date("2026-03-15T12:00:00Z");
+  for (const slug of ["a","b","c"]) {
+    db.prepare("INSERT INTO case_studies(slug,title,eyebrow,description) VALUES(?,?,'','')").run(slug,slug);
+    db.prepare("INSERT INTO insights(slug,title,excerpt,published_at) VALUES(?,?,'','2025-01-01')").run(slug,slug);
+    const category = db.prepare("INSERT INTO categories(name) VALUES(?)").run(slug);
+    db.prepare("INSERT INTO service_items(slug,title,description,category_id) VALUES(?,?,'',?)").run(slug,slug,category.lastInsertRowid);
+  }
+  db.exec("UPDATE content_availability SET observed_since='2025-01-01'");
+  const session = db.prepare(`INSERT INTO engagement_sessions(session_id,started_at,actor_class,measurement_version)
+    VALUES(?,datetime(?,?),'likely_human',2)`);
+  const page = db.prepare("INSERT INTO engagement_pages(session_id,page_key,content_type,engagement_level) VALUES(?,?,?,?)");
+  const event = db.prepare(`INSERT INTO engagement_events(event_key,session_id,page_key,event_type,detail,created_at)
+    VALUES(?,?,?,?,?,datetime(?,?))`);
+  function visits(count, paths, engaged, previous = false, form = "") {
+    for (let i=0; i<count; i++) {
+      const id = crypto.randomUUID();
+      const offset = "-" + ((previous ? 14 : 7) - i%7) + " days";
+      session.run(id,now.toISOString(),offset);
+      const submit = () => event.run(crypto.randomUUID(),id,"/contact","action","contact_submission",now.toISOString(),offset);
+      if (form === "before") submit();
+      for (const path of paths) {
+        const type = {work:"case_study", insights:"article", services:"service"}[path.split("/")[1]];
+        page.run(id,path,type,engaged ? "deep" : "visited");
+        for (let n=0; n<2; n++) event.run(crypto.randomUUID(),id,path,"page_view","",now.toISOString(),offset);
+      }
+      if (form === "after") { submit(); submit(); }
+    }
+  }
+  visits(20,[],false,true);
+  return {db,visits,read:(audience="combined", installed=extensions) =>
+    readContentOpportunities(db,installed,"7d",audience,now)};
+}
+
+test("content opportunities use separate inventories, access groups and distinct peer sessions", t => {
+  const {db,visits,read} = opportunityFixture(t);
+  visits(100,["/work/a","/work/b","/insights/a","/services/a"],false);
+  visits(40,["/work/b","/work/c","/insights/b","/insights/c","/services/b","/services/c"],true);
+  assert.equal(read().some(x => x.path === "/work/a"),false);
+  visits(10,["/work/a"],false);
+  const results = read().filter(x => x.rule === "weakEngagement");
+  assert.deepEqual(results.map(x => x.path),["/insights/a","/services/a"]);
+  assert.deepEqual(results[0].evidence.reference,{sessions:40,successes:40});
+  assert.equal(results[0].evidence.subject.sessions,100);
+  assert.deepEqual(read("uncertain"),[]);
+  db.exec("UPDATE engagement_sessions SET measurement_version=1 WHERE rowid=1");
+  assert.deepEqual(read(),[]);
+  db.exec("UPDATE engagement_sessions SET measurement_version=2 WHERE rowid=1");
+  assert.ok(read("combined",[]).every(x => x.contentType === "case_study"));
+  db.exec("UPDATE service_items SET service_enabled=0 WHERE slug='c'; UPDATE insights SET published=0 WHERE slug='c'");
+  assert.equal(read().some(x => x.rule === "weakEngagement"),false);
+});
+
+test("opportunities exclude subject sessions from peers and require stable availability", t => {
+  const {db,visits,read} = opportunityFixture(t);
+  visits(20,["/work/a","/work/b"],true);
+  visits(60,["/work/b","/work/c"],false);
+  const result = read().find(x => x.rule === "underexposedContent");
+  assert.equal(result.path,"/work/a");
+  assert.deepEqual(result.evidence.reference,{sessions:60,successes:0});
+  assert.equal(result.evidence.medianPeerSessions,70);
+  db.exec("UPDATE case_studies SET title='New title' WHERE slug='a'");
+  assert.equal(read()[0].title,"New title");
+  db.exec("UPDATE case_studies SET password_required=1 WHERE slug='c'");
+  assert.deepEqual(read(),[]);
+  db.exec("UPDATE content_availability SET observed_since='2025-01-01'");
+  assert.deepEqual(read(),[]);
+  db.exec("UPDATE case_studies SET password_required=0 WHERE slug='c'");
+  assert.deepEqual(read(),[]);
+});
+
+test("enquiry opportunities require repeated contributions before the first form", t => {
+  const {db,visits,read} = opportunityFixture(t);
+  for (const previous of [true,false]) {
+    visits(50,["/insights/b","/insights/c"],true,previous);
+    visits(25,["/insights/a"],true,previous,previous ? "before" : "after");
+  }
+  assert.deepEqual(read(),[]);
+  visits(25,["/insights/a"],true,true,"after");
+  const result = read().find(x => x.rule === "enquiryContribution");
+  assert.equal(result.subjectRate,1);
+  db.prepare("INSERT OR REPLACE INTO settings(key,value) VALUES('extension_last_change_insights',?)")
+    .run(JSON.stringify({action:"enabled",at:"2026-03-06T12:00:00Z"}));
+  assert.deepEqual(read(),[]);
+  db.exec("DELETE FROM settings WHERE key='extension_last_change_insights'");
+  assert.deepEqual(result.evidence.previous.subject,{successes:25,sessions:50});
+  db.exec("UPDATE insights SET scheduled_at='2026-04-01T12:00' WHERE slug='a'");
+  assert.deepEqual(read(),[]);
 });

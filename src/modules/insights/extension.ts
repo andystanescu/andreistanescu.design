@@ -6,7 +6,7 @@ import { insightHeroCollageItems } from "./heroCollage";
 import { findRelatedArticle, listRelatedArticles } from "./relatedReading";
 import { insightHomepageEvidence } from "./homepageEvidence";
 import { insightTagValues } from "./existingTags";
-import { insightDashboardLabels } from "./dashboardContent";
+import { insightDashboardLabels, insightOpportunityInventory } from "./dashboardContent";
 import { insightDashboardSummary } from "./dashboardSummary";
 import { insightExtensionInventory } from "./extensionInventory";
 import { insightSitemapPaths } from "./sitemap";
@@ -46,6 +46,7 @@ export const insightsExtension: PlatformExtension = {
   homepageEvidence: insightHomepageEvidence,
   serviceEvidence: insightServiceEvidence,
   existingTagValues: insightTagValues,
+  opportunityInventory: insightOpportunityInventory,
   dashboardContentLabels: insightDashboardLabels,
   dashboardContentSummary: insightDashboardSummary,
   categories: { updated: updateInsightCategory, beforeDelete: prepareInsightCategoryDeletion, retainedDataGuard: insightsCategoryGuard },

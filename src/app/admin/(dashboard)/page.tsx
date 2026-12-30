@@ -1,3 +1,5 @@
+import { readActionableInsights } from "@/lib/actionableInsights";
+import { ActionableInsights } from "@/components/admin/EngagementOverview/ActionableInsights";
 import { readSegmentTrends } from "@/lib/segmentTrends";
 import { parseJourneyFilters } from "@/lib/journeyStages";
 import Link from "next/link";
@@ -53,6 +55,7 @@ export default async function AdminHomePage({ searchParams }: { searchParams?: P
   const overview = readEngagementOverview(db, range, reportTime, audience);
   const trends = readSegmentTrends(db, range, audience, reportTime);
   const acquisition = readAcquisitionPerformance(db, range, audience, reportTime);
+  const insightReport = readActionableInsights(db, installedExtensions, range, audience, reportTime, acquisition);
   const conversion = readConversionAttribution(db, range, audience, reportTime);
   const dropOff = readDropOff(db, range, audience, reportTime);
   const intent = readHighIntent(db, range, audience, reportTime);
@@ -124,6 +127,7 @@ export default async function AdminHomePage({ searchParams }: { searchParams?: P
         <p><strong>Coverage.</strong> {overview.trackingStart ? `Engagement tracking has data since ${new Date(`${overview.trackingStart.replace(" ", "T")}Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}; older visits have no attention or depth data.` : "No engagement sessions are available yet. New metrics begin after tracking is deployed; older visits have no attention or depth data."} Browser-side tracking cannot observe crawlers that do not run site scripts.</p>
       </CountingDetails>
     </section>
+    <ActionableInsights report={insightReport} audience={audiences[audience]} period={periodLabel} reporting={reporting} />
     <ContentPerformance trends={trends.content} journeyQuery={journeyQuery} audience={audience} data={contentPerformance} range={range} titles={contentTitles} editLinks={contentEditLinks} journeyPage={engagement.journeyPage} reporting={reporting} />
     <CvActivity trend={trends.totals} data={cv} period={periodLabel} />
     <VisitorJourneys filters={journeyFilters} audience={audience} journeys={engagement.journeys} total={engagement.journeyTotal} page={engagement.journeyPage} pageSize={engagement.journeyPageSize} range={range} contentType={contentPerformance.selectedGroup} contentPage={contentPerformance.page} titles={contentTitles} reporting={reporting} />

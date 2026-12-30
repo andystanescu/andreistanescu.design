@@ -219,6 +219,55 @@ Normalise the original session source before grouping by source and channel. Eac
 
 Identify a page by its recorded type and page key. Use the latest recorded title. Include articles, case studies and registered detail types such as services. Count engagement on that page once per session. For intent, enquiries and CV downloads, require a recorded view under version 2 or later before the first corresponding milestone. Credit a direct contribution on the same page and an assist on an earlier page. Divide their sum by eligible viewing sessions. Count successful unlocks on the case study separately from distinct unlocking sessions. Several pages can contribute to one outcome, so do not sum page contributions to estimate site totals.
 
+## Actionable insight rules
+
+Stage 8.1 defines eligibility only. Keep the raw reports available even when no suggestion qualifies. The following thresholds are initial product choices. Review them against actual enquiry outcomes before adjusting them.
+
+Use a common report time, date range and audience. Require Stage 7 comparison coverage even for peer comparisons. Exclude all time and uncertain-only selections. Describe combined data as sessions including uncertain traffic. Require equivalent tracking for the specific metric and full availability of the subject over the period being assessed. When a publication date, access change or tracking change makes coverage uncertain, leave metricCovered false.
+
+Count distinct tab sessions, never actions or people. Use the full inventory, independent of table pagination. For pages, use the median number of sessions per other comparable page to assess reach. Compare against at least two other pages of the same type with equivalent access and tracking. Pool their sessions once per session, excluding sessions that visited the subject. Use at least 20 subject sessions and 40 reference sessions. For time comparisons use 20 completed sessions in each period.
+
+| Candidate | Evidence required | Suggested investigation |
+| --- | --- | --- |
+| Weak engagement | At least 1.5 times median reach and engagement at least 10 percentage points below peers | Check the opening and whether it meets the expectation set by the link |
+| Underexposed content | At most half median reach and engagement at least 10 points above peers | Review internal links and placement |
+| Enquiry contribution | Share of eligible viewing sessions that preceded a first accepted enquiry at least 5 points above peers in both periods | Review the page and the routes that lead to it |
+| High-intent drop-off | Share of completed high-intent sessions without an enquiry at least 10 points above the preceding period | Review final pages and routes to Contact |
+| Contact drop-off | Share of completed Contact sessions without an enquiry at least 10 points above the preceding period | Check form errors and the information requested |
+| Valuable source | Identifiable source with at most 20% of eligible sessions and a high-intent rate at least 10 points above remaining eligible traffic | Inspect the referring link or campaign |
+
+For engagement, count sessions engaged or deep on the relevant pages. For enquiries, count direct and assisted contributions once per session, after the page view. For drop-off, remove active sessions from both samples before evaluation. Missing enquiries do not prove abandonment. Exclude unidentifiable source labels from recommendations.
+
+Require five successes in the higher-rate group and five non-successes in the lower-rate group. Require non-overlapping 95% Wilson intervals for the two rates. Apply all checks before rounding. This screens out noisy differences. Repeated visits, many comparisons and overlapping periods across successive reports prevent interpreting the result as a guarantee or proof of cause. Do not show a confidence score. Each future suggestion must provide the observation, both counts and denominators, the comparison basis and one action to investigate.
+
+### Content opportunities
+
+Use the enabled extensions' published inventories and published case studies. Exclude unfinished case studies, drafts, scheduled content before release, and category-only entries. Separate password-protected studies from public studies. Each page must have two comparable peers. Include fully observed pages with zero sessions in the reach median. For the pooled engagement rate, a session that engaged with several peers contributes one success. Exclude the entire session from that reference if it also visited the subject. Reach uses each page's own distinct session count before that exclusion.
+
+Availability observation starts at database upgrade or insertion. A change to the URL, publication status, access mode, schedule or service eligibility restarts observation. The recorded extension re-enable time and scheduled release also restrict the usable period. The platform cannot reconstruct earlier access history. A title edit preserves observation. Enquiry comparisons require the same eligible inventory across both periods, with a recorded page view before the first accepted submission for credit. A page visited after the enquiry still counts as a view but receives no credit.
+
+The read-only calculation returns qualifying pages with their evidence. It does not save findings or modify the dashboard.
+
+### Conversion opportunities
+
+Compare the share of completed sessions without an accepted enquiry with the preceding equal period. Run two independent checks, one for sessions that qualified as high intent and one for sessions with a Contact page view. A click alone does not qualify as a view. Use the same 30-minute inactivity cutoff at report time for both periods. Assign later actions to the session's start period, including an enquiry after the period boundary.
+
+Each group needs 20 completed sessions in each period. Apply the shared coverage, event-count and interval checks and require an increase of at least 10 percentage points. Return both periods' counts and the overlap of high-intent and Contact sessions without an enquiry. Never add the findings together. Use them to investigate the route to Contact or the form experience. They do not establish that someone tried to submit the form or that the visit failed.
+
+### Acquisition opportunities
+
+Compare each normalised source with all other eligible sessions in the selected period. Remove the source's eligible and high-intent counts from the corresponding totals before calculating the reference rate. Use the preceding period only to check tracking coverage. Apply the same audience and qualification rules as Acquisition effectiveness. Count a qualifying session once, regardless of how many signals it recorded before the first enquiry.
+
+Only recommend identifiable sources. Direct, unknown sources and Campaign · Other remain in the benchmark but cannot receive recommendations. Keep tagged and untagged visits separate. Pool aliases before checking thresholds.
+
+Require at least 20 eligible sessions for the source and 40 for the remaining traffic. The source can account for at most 20% of eligible traffic. Its high-intent rate must exceed the remaining traffic's rate by at least 10 percentage points and pass the shared event and interval checks. Return the source's share of eligible sessions and its share of all high-intent sessions alongside the underlying counts. Order findings by the largest percentage-point difference first. These associations suggest where to investigate distribution. They cannot establish the effect of increasing traffic or spending more.
+
+### Dashboard prioritisation
+
+Display the first three qualifying findings below Engagement overview. Keep additional findings in a disclosure. Keep the panel visible. Explain unavailable comparisons and show both period counts when collecting evidence. If comparisons ran but no finding qualified, state that no opportunity met the thresholds. The period and audience apply to all findings. Journey filters and content pagination do not change them.
+
+Prioritise increases in drop-off, then repeated enquiry contributions, then engagement gaps, then acquisition opportunities. Within each tier sort by absolute percentage-point difference, then subject sample size, then a stable identifier. This is an editorial order for investigation, not an estimate of financial impact. Provide one observation, supporting counts and rates, and a suggested action with a link for each finding.
+
 ## Validation
 
 The thresholds are hypotheses. Compare later enquiry rates by signal and audience over complete tracking periods. Check direct enquiries and manually assess enquiry quality before setting targets. Recorded order can differ from action order because attention arrives in batches. External CV hosting, older tracking without linked CV events, direct contact visits, off-site replies and cross-tab visits can understate intent. Time on a locked case study can overstate it. Avoid comparing periods with different signal coverage.

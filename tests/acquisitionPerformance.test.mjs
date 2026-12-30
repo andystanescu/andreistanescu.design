@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import { createCoreSchema } from "../src/lib/database/migrations/0001-create-core.ts";
+import { readAcquisitionOpportunities } from "../src/lib/acquisitionOpportunities.ts";
 import { readAcquisitionPerformance } from "../src/lib/acquisitionPerformance.ts";
 import { readEngagementOverview } from "../src/lib/engagementOverview.ts";
 import { readHighIntent } from "../src/lib/highIntent.ts";
@@ -150,4 +151,75 @@ test("coverage keeps unlocated sessions outside country rows and respects filter
   assert.equal(read().geography.unavailable.sessions, 12);
   assert.equal(read("uncertain").geography.knownSessions, 8);
   assert.equal(read("likely_human").geography.knownSessions, 0);
+});
+
+// Supply a complete preceding seven-day window. It must not affect the source benchmark.
+function previousWeek(visit) {
+  for (let i = 0; i < 21; i++) visit("Google", [cv], { offset: "-" + (14 - i % 7) + " days" });
+}
+
+function background(visit, count = 80) {
+  for (let i = 0; i < count; i++) visit(i % 2 ? "Direct" : "Source unavailable",
+    i < 4 ? [unlock] : [], { offset: "-" + (7 - i % 7) + " days" });
+}
+
+test("source opportunities reconcile with acquisition totals and exclude the source from its benchmark", t => {
+  const { db, visit, read } = fixture(t);
+  previousWeek(visit);
+  background(visit);
+  for (let i = 0; i < 20; i++) visit(i % 2 ? "Google" : "www.google.co.uk",
+    i < 16 ? [cv, unlock, cv, form] : [form, cv]);
+  visit("Google", [cv], { actor: "likely_bot" });
+  const results = readAcquisitionOpportunities(db, "7d", "combined", now);
+  assert.equal(results.length, 1);
+  const [item] = results;
+  assert.equal(item.source, "Google");
+  assert.equal(item.channel, "Search");
+  assert.equal(item.rule, "valuableSource");
+  assert.equal(item.trafficShare, 0.2);
+  assert.equal(item.highIntentShare, 0.8);
+  assert.equal(item.subjectRate, read().sources.find(row => row.source === "Google").highIntentRate);
+  assert.equal(item.referenceRate, 0.05);
+  assert.equal(item.differencePoints, 75);
+  assert.deepEqual(item.evidence.reference, { sessions: 80, successes: 4 });
+  visit("Google", [cv]);
+  assert.deepEqual(readAcquisitionOpportunities(db, "7d", "combined", now), []);
+});
+
+test("unattributed sources cannot trigger a recommendation even with a strong intent rate", t => {
+  const { db, visit } = fixture(t);
+  previousWeek(visit);
+  for (let i = 0; i < 320; i++) visit("Google", [], { offset: "-" + (7 - i % 7) + " days" });
+  for (const source of ["Direct", "", "invalid source", "Campaign · Other"]) {
+    for (let i = 0; i < 20; i++) visit(source, [cv]);
+  }
+  assert.deepEqual(readAcquisitionOpportunities(db, "7d", "combined", now), []);
+});
+
+test("tagged sources, referrals and organic traffic are independent and respect audience and coverage", t => {
+  const { db, visit } = fixture(t);
+  const read = (audience = "combined", range = "7d") => readAcquisitionOpportunities(db, range, audience, now);
+  background(visit, 120);
+  for (let i = 0; i < 20; i++) {
+    visit("lnkd.in", i < 14 ? [unlock] : []);
+    visit("Campaign · LinkedIn", [cv], { actor: "uncertain" });
+    visit("design.example", i < 16 ? [cv] : []);
+  }
+  assert.deepEqual(read(), []);
+  previousWeek(visit);
+  assert.deepEqual(read().map(row => row.source), ["Campaign · LinkedIn", "design.example", "LinkedIn"]);
+  assert.deepEqual(read("likely_human").map(row => row.source), ["design.example", "LinkedIn"]);
+  assert.deepEqual(read("uncertain"), []);
+  assert.deepEqual(read("combined","all"), []);
+  visit("Bing", [], {version: 1});
+  assert.deepEqual(read(), []);
+});
+
+test("small sources and modest differences remain silent", t => {
+  const { db, visit } = fixture(t);
+  previousWeek(visit);
+  background(visit, 200);
+  for (let i = 0; i < 19; i++) visit("design.example", [cv]);
+  for (let i = 0; i < 40; i++) visit("Bing", i < 6 ? [cv] : []);
+  assert.deepEqual(readAcquisitionOpportunities(db, "7d", "combined", now), []);
 });

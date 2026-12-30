@@ -110,7 +110,12 @@ function loadDashboardReports() {
     "./ReportTable": load("src/components/admin/EngagementOverview/ReportTable.tsx", styles) };
   const conversion = load("src/components/admin/EngagementOverview/ConversionPanel.tsx", reports);
   const acquisition = load("src/components/admin/EngagementOverview/AcquisitionPanel.tsx", reports);
-  return { ...dropOff, ...conversion, ...acquisition };
+  const insights = load("src/components/admin/EngagementOverview/ActionableInsights.tsx", {
+    ...reports, "./ActionableInsights.module.css": {},
+    "@/lib/comparisonRules": require("../src/lib/comparisonRules.ts"),
+    "@/components/EmptyState/EmptyState": load("src/components/EmptyState/EmptyState.tsx", { "./EmptyState.module.css": {} }),
+  });
+  return { ...dropOff, ...conversion, ...acquisition, ...insights };
 }
 
 test("drop-off panel renders session-based rankings and suppresses small group rates independently", () => {
@@ -213,4 +218,65 @@ test("dashboard trends distinguish change units, preserve gaps and hide unreliab
   assert.equal(render("conversionRate"), "");
   assert.doesNotMatch(render("sessions"), /previous equivalent/);
   assert.equal(render("sessions", { compact: true }), "");
+});
+
+test("dashboard prioritises qualified observations with evidence and actions, and explains missing evidence", t => {
+  const { ActionableInsights } = loadDashboardReports();
+  const { readActionableInsights } = require("../src/lib/actionableInsights.ts");
+  const { readAcquisitionPerformance } = require("../src/lib/acquisitionPerformance.ts");
+  const db = new DatabaseSync(":memory:");
+  t.after(() => db.close());
+  require("../src/lib/database/migrations/0001-create-core.ts").createCoreSchema(db);
+  require("../src/lib/database/migrations/0002-upgrade-legacy.ts").upgradeLegacyCore(db);
+  const migration = require("../src/lib/database/migrations/0014-content-availability.ts");
+  migration.createContentAvailability(db);
+  migration.observeAvailability(db, migration.caseInventory);
+  const now = new Date("2026-03-15T12:00:00Z");
+  const read = (audience = "combined") => readActionableInsights(db, [], "7d", audience, now,
+    readAcquisitionPerformance(db, "7d", audience, now));
+  const render = report => renderToStaticMarkup(React.createElement(ActionableInsights, {
+    report, audience: "Combined", period: "Last 7 days", reporting: [],
+  }));
+  assert.match(render(read()), /Actionable insights.*Waiting for the first session/);
+  const empty = status => render({ findings: [], status });
+  assert.match(empty({ reason: "small_sample", recent: 8, prior: 4 }), /Gathering evidence.*Current period.*8 of 20 sessions.*Previous period.*4 of 20 sessions/);
+  assert.match(empty({ reason: "all_time" }), /Choose a comparison period/);
+  assert.match(empty({ reason: "measurement_change" }), /Tracking methods differ/);
+  assert.match(empty({ reason: "unverified_coverage" }), /Incomplete tracking coverage/);
+  assert.match(empty({ reason: "insufficient_history", recent: 28, prior: 1 }), /Tracking started too recently.*28 sessions.*1 of 20 sessions/);
+  assert.match(empty(null), /No significant opportunities identified/);
+  for (const slug of ["a","b","c"]) db.prepare(
+    "INSERT INTO case_studies(slug,title,eyebrow,description) VALUES(?,?,'','')"
+  ).run(slug,"Project " + slug);
+  db.exec("UPDATE content_availability SET observed_since='2025-01-01'");
+  const session = db.prepare(`INSERT INTO engagement_sessions(session_id,source,actor_class,measurement_version,started_at,last_seen_at)
+    VALUES(?,?,'likely_human',2,?,?)`);
+  const page = db.prepare(`INSERT INTO engagement_pages(session_id,page_key,content_type,engagement_level)
+    VALUES(?,?,'case_study',?)`);
+  const event = db.prepare(`INSERT INTO engagement_events(event_key,session_id,page_key,event_type,detail,created_at)
+    VALUES(?,?,?,?,?,?)`);
+  for (let i=0; i<200; i++) {
+    const id = String(i);
+    const prior = i>=180;
+    const time = new Date(now.getTime()-((prior ? 14 : 7)-i%7)*86400000).toISOString().slice(0,19).replace("T"," ");
+    session.run(id,i<20 ? "LinkedIn" : "Direct",time,time);
+    if (!prior) page.run(id,i<100 ? "/work/a" : i<140 ? "/work/b" : "/work/c",i<100 ? "visited" : "deep");
+    if (i<20 || prior) {
+      event.run(id+"cv",id,"/about","action","cv_served",time);
+      event.run(id+"contact",id,"/contact","page_view","",time);
+      if (prior) event.run(id+"form",id,"/contact","action","contact_submission",time);
+    }
+  }
+  const findings = read();
+  assert.deepEqual(findings.findings.map(x => x.rule),["contactDropOff","intentDropOff","weakEngagement","valuableSource"]);
+  const html = render(findings);
+  assert.match(html,/Combined · Last 7 days/);
+  assert.match(html,/20 of 20 .*0 of 20/);
+  assert.match(html,/100 of 100|0 of 100/);
+  assert.match(html,/href="\/work\/a"/);
+  assert.match(html,/Show 1 more.*LinkedIn/);
+  assert.equal(html.match(/Suggested action/g).length,4);
+  assert.equal(html.match(/>Evidence</g).length,4);
+  assert.match(render(read("uncertain")), /Choose a different audience/);
+  assert.doesNotMatch(html, /Gathering evidence|No significant opportunities/);
 });

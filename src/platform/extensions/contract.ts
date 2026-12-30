@@ -8,6 +8,15 @@ export type HeroCollageItem = { kind: string; slug: string; title: string; image
 export type RelatedReadingContent = { slug: string; title: string; body: string; thumbnail_image: string };
 export type HomepageEvidenceOption = { id: number; type: "article"; title: string; href: string };
 export type ServiceEvidenceItem = { type: "article"; title: string; description: string; metadata: string; href: string };
+export type OpportunityInventory = {
+  contentType: string;
+  table: string;
+  accessColumns: readonly string[];
+  pages: (db: DatabaseSync) => readonly {
+    id: number; path: string; title: string; protected: boolean; scheduledAt?: string;
+  }[];
+};
+
 export type DashboardContentLabel = { path: string; title: string; editHref?: string };
 export type DashboardContentCheck = { label: string; detail: string; href: string; group: "Publishing" | "Essentials" | "Metadata" };
 export type DashboardContentSummary = { stats: readonly { kind: "published" | "draft"; label: string; value: number; href: string }[]; checks: readonly DashboardContentCheck[] };
@@ -36,6 +45,7 @@ export type PlatformExtension = {
   /** Published article evidence that matches the supplied category names and aliases. */
   readonly serviceEvidence?: (db: DatabaseSync, categoryNames: readonly string[], now: string) => readonly ServiceEvidenceItem[];
   readonly existingTagValues?: (db: DatabaseSync) => readonly string[];
+  readonly opportunityInventory?: OpportunityInventory;
   readonly dashboardContentLabels?: (db: DatabaseSync) => readonly DashboardContentLabel[];
   readonly dashboardContentSummary?: (db: DatabaseSync, now: string) => DashboardContentSummary;
   readonly adminNavigation?: readonly AdminNavigationItem[];

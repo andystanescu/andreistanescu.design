@@ -49,3 +49,7 @@
 .trend .down { color: var(--text-error); }
 .card td .trend { margin-inline-start: auto; margin-block: var(--space-50); }
 @container (max-width: 46rem) { .card td .trend { margin-inline-start: 0; } }
+
+@media (min-width: 768px) {
+  .header h2:target { scroll-margin-block-start: var(--space-1600); }
+}

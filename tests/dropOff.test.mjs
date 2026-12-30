@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import { createCoreSchema } from "../src/lib/database/migrations/0001-create-core.ts";
+import { readConversionOpportunities } from "../src/lib/conversionOpportunities.ts";
 import { readDropOff } from "../src/lib/dropOff.ts";
 
 function fixture(t) {
@@ -21,7 +22,7 @@ function fixture(t) {
         path.startsWith("/work/") ? "case_study" : "page", action ?? "", seconds, now.toISOString(), last);
     }
   }
-  return { visit, read: (audience = "combined") => readDropOff(db, "7d", audience, now) };
+  return { visit, opportunities: (range = "7d", audience = "combined") => readConversionOpportunities(db, range, audience, now), read: (audience = "combined") => readDropOff(db, "7d", audience, now) };
 }
 
 const cv = ["/about", "cv_served"];
@@ -80,4 +81,78 @@ test("rates use completed sessions only and require 20 per group", t => {
   assert.equal(read().contact.withoutEnquiryRate, null);
   visit([contact]);
   assert.equal(read().contact.withoutEnquiryRate, 1);
+});
+
+// Include starts exactly on the earlier and shared boundaries, and every UTC interval.
+function periods(visit, previous, current, count = 20) {
+  for (let i = 0; i < count; i++) {
+    for (const [days, events] of [[14, previous], [7, current]]) {
+      const start = "-" + (days - i % 7) + " days";
+      visit(events, { start, last: start });
+    }
+  }
+}
+
+test("conversion opportunities match completed drop-off totals and retain overlap", t => {
+  const { visit, read, opportunities } = fixture(t);
+  periods(visit, [cv, contact, enquiry, enquiry], [cv, contact, contact, unlock]);
+  visit([cv]);
+  visit([contact]);
+  visit([cv, contact], { last: "-1799 seconds" });
+  visit([cv, contact], { actor: "likely_bot" });
+  const [intent, page] = opportunities();
+  assert.equal(intent.rule, "intentDropOff");
+  assert.equal(page.rule, "contactDropOff");
+  const report = read();
+  for (const [item, group] of [[intent,report.highIntent],[page,report.contact]]) {
+    assert.equal(item.current.completed, group.completed);
+    assert.equal(item.current.withoutEnquiry, 21);
+    assert.equal(item.current.highIntentAndContactWithoutEnquiry, 20);
+    assert.equal(item.previous.completed, 20);
+    assert.equal(item.previous.withoutEnquiry, 0);
+    assert.equal(item.differencePoints, 100);
+  }
+  assert.deepEqual(opportunities("all"), []);
+  assert.deepEqual(opportunities("7d","uncertain"), []);
+});
+
+test("a Contact visit needs no intent, and a click alone is not a visit", t => {
+  const { visit, opportunities } = fixture(t);
+  periods(visit, [contact, enquiry, unlock], [contact]);
+  visit([["/", "contact_cta"]]);
+  const results = opportunities();
+  assert.deepEqual(results.map(item => item.rule), ["contactDropOff"]);
+  assert.equal(results[0].current.completed, 20);
+  assert.equal(results[0].current.highIntentAndContactWithoutEnquiry, 0);
+});
+
+test("later enquiries stay with the original session and active sessions cannot meet the minimum", t => {
+  const { visit, opportunities } = fixture(t);
+  periods(visit, [unlock, enquiry], [cv], 19);
+  visit([cv, enquiry], {start:"-604801 seconds", last:"-6 days"});
+  visit([cv], {last:"-1 minute"});
+  assert.deepEqual(opportunities(), []);
+  visit([cv]);
+  const [item] = opportunities();
+  assert.equal(item.rule, "intentDropOff");
+  assert.equal(item.previous.completed, 20);
+  assert.equal(item.previous.withoutEnquiry, 0);
+  assert.equal(item.current.completed, 20);
+  visit([cv], {version:1, actor:"uncertain"});
+  assert.deepEqual(opportunities(), []);
+  assert.equal(opportunities("7d","likely_human").length, 1);
+});
+
+test("equal or improving drop-off rates and gaps in tracking do not trigger suggestions", t => {
+  const { visit, opportunities } = fixture(t);
+  periods(visit, [contact, cv], [contact, cv]);
+  assert.deepEqual(opportunities(), []);
+  periods(visit, [contact, cv], [contact, cv, enquiry]);
+  assert.deepEqual(opportunities(), []);
+  const sparse = fixture(t);
+  for (let i=0; i<30; i++) {
+    sparse.visit([contact, enquiry], {start:"-14 days",last:"-14 days"});
+    sparse.visit([contact]);
+  }
+  assert.deepEqual(sparse.opportunities(), []);
 });
