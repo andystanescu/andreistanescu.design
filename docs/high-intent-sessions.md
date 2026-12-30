@@ -139,6 +139,57 @@ Use one observation per eligible session with an accepted enquiry. Summarise all
 
 Use medians to limit the effect of unusually long visits. Average the middle pair for even samples. An empty sample has no median. Include zero recorded attention, views or engaged pages in their respective medians and report how many sessions had evidence for each. Missing activity can reflect tracking gaps. The rankings describe associations and cannot establish causation.
 
+## Acquisition attribution
+
+The unit is a tracked tab session. Use engagement_sessions.source for acquisition, the same start period and audience as the other dashboard reports, and one channel per session. The separate legacy unique-view report deduplicates by content and visitor for 30 days and cannot supply session totals.
+
+### Audit findings
+
+The former browser trackers used different referrer rules. Substring tests could mislabel unrelated domains. They ignored campaign tags and reused the document referrer after inactivity. A server-side action could arrive before the first page view and permanently assign Direct. The analytics request's Referer generally identifies the current site page, so it is unsuitable for recovering a missing external referrer.
+
+### Entry rules
+
+Record the first browser source for a session. Preserve it across navigation, reloads and later campaign links in that tab. A server-only action starts with Source unavailable until a valid browser batch supplies evidence. Rejected or replayed batches cannot change the source. A new session after 30 idle minutes in an open document starts Direct. A fresh external landing can supply a new source.
+
+| Channel | Evidence |
+| --- | --- |
+| Campaign | A non-empty utm_source, utm_medium or utm_campaign on entry, unless the referrer is internal. Use the first value for each key. Recognised sources take priority over email or social medium labels. Other tags receive Campaign · Other. |
+| LinkedIn | Untagged linkedin.com or lnkd.in referrals, including subdomains. |
+| Search | Recognised Google, Bing, DuckDuckGo, Yahoo Search, Ecosia or Brave Search hosts. The list in acquisition.ts is explicit. Other domains remain referrals. |
+| Referral | Another valid external hostname. Strip www, path, query and fragment. |
+| Direct | No external evidence, including internal navigation, withheld referrers and untagged links from apps. This does not prove someone typed the URL. |
+| Unknown | Missing browser evidence, malformed sources or historical Other sources. |
+
+Campaign labels identify broad sources only. Never send raw UTM values, campaign names or referrer URLs in the source field. A tagged LinkedIn link counts once under Campaign with the label Campaign · LinkedIn. A referrer alone cannot prove whether a visit was paid. Source data is a browser-supplied estimate.
+
+Classify historical labels and hostnames at read time with acquisitionChannel. Preserve previously stored Direct labels. Missing campaign and referrer data cannot be reconstructed. Do not infer a source across tabs or from a password label.
+
+### Source performance
+
+Group selected sessions by normalised source and by channel. These are two views of the same sessions. Sum the underlying counts before calculating channel or overall rates. Order rows by session count, then by name. Keep Direct, unknown and tagged sources separate.
+
+| Metric | Counting rule |
+| --- | --- |
+| Engagement rate | Sessions classified engaged or deep divided by all selected sessions, including older tracking. Count deep sessions separately as a subset. |
+| High-intent rate | Sessions that qualified before the first enquiry divided by eligible sessions. |
+| Conversion rate | Eligible sessions with at least one accepted enquiry divided by eligible sessions. |
+| Subsequent enquiry rate | Qualified sessions followed by an enquiry divided by high-intent sessions. |
+| Enquiries | All linked accepted forms, including repeated submissions. |
+| CV downloads | Successful linked PDF deliveries. Exclude clicks, redirects and previews. Delivery cannot confirm that someone saved the file. |
+| Case study unlocks | Fresh successful case-study unlocks. Exclude remembered access. |
+
+Eligibility requires measurement version 2 or later for intent and conversion. Include ongoing sessions. Each rate needs 20 sessions in its own denominator. Keep raw counts for smaller samples.
+
+For downloads and unlocks, return both the action count and the number of sessions with at least one such action. Count actions up to the report time, including those after an enquiry. Only earlier actions can contribute to the first enquiry. Unlinked events have no source attribution.
+
+### Geographic performance
+
+Use the same sessions, action counts and rate definitions as source performance. Combine all sources for each recorded country or territory before calculating rates. Use the first valid location supplied by the hosting provider for a session. Treat it as an estimate of the connection location. It cannot establish a visitor's residence or nationality.
+
+Normalise UK to GB. Keep missing, invalid, aggregate and ambiguous obsolete codes in a separate unavailable group with counts only. Never infer country from language or referral domain. Known and unavailable session counts must sum to the selected audience. Country coverage is the share with a usable location, shown only for at least 20 selected sessions.
+
+Order countries by session count, then name. Retain small counts and withhold each rate until its own denominator reaches 20 within that country, audience and period. For example, 20 tracked sessions can support an engagement rate while only 3 high-intent sessions cannot support a subsequent enquiry rate. A missing rate is not zero. The threshold limits volatility but does not establish a statistically significant difference. Avoid ranking countries by conversion rate or treating unknown locations as a country.
+
 ## Validation
 
 The thresholds are hypotheses. Compare later enquiry rates by signal and audience over complete tracking periods. Check direct enquiries and manually assess enquiry quality before setting targets. Recorded order can differ from action order because attention arrives in batches. External CV hosting, older tracking without linked CV events, direct contact visits, off-site replies and cross-tab visits can understate intent. Time on a locked case study can overstate it. Avoid comparing periods with different signal coverage.

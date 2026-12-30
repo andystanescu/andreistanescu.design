@@ -1,16 +1,11 @@
 "use client";
 
+import { getSessionId, getSessionSource } from "@/lib/tabSession";
 import { useEffect } from "react";
 
 export function ContentViewTracker({ contentType, contentId }: { contentType: "article" | "case_study"; contentId: string }) {
   useEffect(() => {
-    let source = "Direct";
-    try {
-      const hostname = document.referrer ? new URL(document.referrer).hostname.toLowerCase() : "";
-      if (hostname.includes("google.")) source = "Google";
-      else if (hostname.includes("linkedin.")) source = "LinkedIn";
-      else if (hostname && hostname !== window.location.hostname) source = "Other sources";
-    } catch { source = "Other sources"; }
+    const source = getSessionSource(getSessionId());
     void fetch("/api/analytics", {
       method: "POST",
       headers: { "Content-Type": "application/json" },

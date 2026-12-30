@@ -1,8 +1,13 @@
+const countryNames = new Intl.DisplayNames(["en-GB"], { type: "region", fallback: "none" });
+
 /** Keep only a country-level provider value; unknown or malformed values stay unavailable. */
 export function normalizeJourneyCountry(value: string | null | undefined): string {
   const code = (value || "").trim().toUpperCase();
-  if (!/^[A-Z]{2}$/.test(code) || ["XX", "ZZ", "AA"].includes(code)) return "";
-  try { return new Intl.DisplayNames(["en"], { type: "region" }).of(code) === code ? "" : code; } catch { return ""; }
+  if (code === "UK") return "GB";
+  if (!/^[A-Z]{2}$/.test(code) || ["EU", "EZ", "UN", "XA", "XB", "ZZ"].includes(code)) return "";
+  // Avoid assigning obsolete regions to one of several successor countries.
+  if (new Intl.Locale("und-" + code).region !== code) return "";
+  return countryNames.of(code) ? code : "";
 }
 
 export function journeyCountryFromHeaders(headers: Headers): string {
@@ -13,15 +18,10 @@ export function journeyCountryFromHeaders(headers: Headers): string {
   return "";
 }
 
-/** Only source labels or a bare referring hostname are retained, never full URLs. */
-export function normalizeJourneySource(value: string): string {
-  if (["Direct", "Google", "LinkedIn", "Other sources"].includes(value)) return value;
-  const source = value.trim().toLowerCase();
-  return source.length <= 100 && /^[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?$/.test(source) && source.includes(".") ? source : "Other sources";
-}
+export { normalizeJourneySource } from "./acquisition.ts";
 
 export function displayJourneyCountry(value: string | null | undefined): string {
   const code = normalizeJourneyCountry(value);
   if (!code) return "Country unavailable";
-  try { return new Intl.DisplayNames(["en-GB"], { type: "region" }).of(code) || "Country unavailable"; } catch { return "Country unavailable"; }
+  return countryNames.of(code) ?? "Country unavailable";
 }

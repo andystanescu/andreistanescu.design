@@ -39,15 +39,19 @@ function canonicalPageKey(value: string) {
 }
 
 /** Accept only derived, threshold-based events. Raw interaction streams are never stored. */
-export function recordEngagementBatch(sessionId: string, events: EngagementInputEvent[], userAgent: string, source = "Direct", measurementVersion = 1, serverVerified = false, country = "") {
+export function recordEngagementBatch(sessionId: string, events: EngagementInputEvent[], userAgent: string, source = "Source unavailable", measurementVersion = 1, serverVerified = false, country = "") {
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(sessionId)) return false;
   const verifiedBot = VERIFIED_BOT_UA.test(userAgent);
-  const safeSource = normalizeJourneySource(source);
+  const safeSource = serverVerified ? "Source unavailable" : normalizeJourneySource(source);
   const safeCountry = normalizeJourneyCountry(country);
   db.exec("BEGIN IMMEDIATE;");
   try {
     const extensionRules = readEngagementRules(db);
     db.prepare("INSERT OR IGNORE INTO engagement_sessions(session_id, actor_class, source, country, measurement_version) VALUES (?, ?, ?, ?, ?)").run(sessionId, verifiedBot ? "verified_bot" : "uncertain", safeSource, safeCountry, measurementVersion === MEASUREMENT_VERSION ? MEASUREMENT_VERSION : 1);
+    // A verified action can arrive before the browser sends its landing evidence.
+    if (safeSource !== "Source unavailable") {
+      db.prepare("UPDATE engagement_sessions SET source=? WHERE session_id=? AND source='Source unavailable'").run(safeSource, sessionId);
+    }
     if (safeCountry) db.prepare("UPDATE engagement_sessions SET country = ? WHERE session_id = ? AND country = ''").run(safeCountry, sessionId);
     const insertEvent = db.prepare(`INSERT OR IGNORE INTO engagement_events(event_key, session_id, page_key, event_type, content_type, content_id, detail, value)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`);
@@ -289,16 +293,4 @@ export function getVisitorBreakdown(days = 30) {
   const topCountries = sorted.slice(0, 3);
   const other = sorted.slice(3).reduce((total, [, count]) => total + count, 0);
   return { sources, countries: [...topCountries, ...(other ? [["Other", other] as [string, number]] : [])] };
-}
-
-export function visitorContextFromHeaders(headers: Headers): VisitorContext {
-  const referrer = headers.get("referer") ?? "";
-  let source = "Direct";
-  try {
-    const hostname = referrer ? new URL(referrer).hostname.toLowerCase() : "";
-    if (hostname.includes("google.")) source = "Google";
-    else if (hostname.includes("linkedin.")) source = "LinkedIn";
-    else if (hostname) source = "Other sources";
-  } catch { source = "Other sources"; }
-  return { source, country: (headers.get("cf-ipcountry") ?? headers.get("x-vercel-ip-country") ?? headers.get("x-country") ?? "").toUpperCase() };
 }

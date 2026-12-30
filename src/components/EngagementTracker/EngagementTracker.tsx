@@ -1,6 +1,6 @@
 "use client";
 
-import { getSessionId } from "@/lib/tabSession";
+import { getSessionId, getSessionSource } from "@/lib/tabSession";
 
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
@@ -13,15 +13,6 @@ import type { ExtensionAnalytics } from "@/platform/extensions/contract";
 type QueuedEvent = { eventId: string; type: EngagementEventType; pageKey: string; title?: string; contentType: EngagementContentType; contentId?: string; detail?: string; value?: number };
 const ENDPOINT = "/api/analytics";
 
-function acquisitionSource() {
-  try {
-    const hostname = document.referrer ? new URL(document.referrer).hostname.toLowerCase() : "";
-    if (hostname.includes("google.")) return "Google";
-    if (hostname.includes("linkedin.")) return "LinkedIn";
-    return hostname && hostname !== window.location.hostname ? hostname.replace(/^www\./, "") : "Direct";
-  } catch { return "Other sources"; }
-}
-
 export function EngagementTracker({ extensionAnalytics }: { extensionAnalytics: readonly ExtensionAnalytics[] }) {
   const pathname = usePathname();
   const lastPage = useRef("");
@@ -30,6 +21,7 @@ export function EngagementTracker({ extensionAnalytics }: { extensionAnalytics: 
   useEffect(() => {
     if (!pathname || pathname.startsWith("/admin") || pathname.startsWith("/api")) return;
     let currentSession = getSessionId();
+    let source = getSessionSource(currentSession);
     const page = classifyPath(pathname, extensionAnalytics);
     const pageKey = pathname.length > 1 ? decodeURIComponent(pathname).replace(/\/$/, "") : "/";
     const title = document.title.split(/\s+[|—]\s+/)[0].slice(0, 180);
@@ -46,7 +38,7 @@ export function EngagementTracker({ extensionAnalytics }: { extensionAnalytics: 
 
     const flush = (beacon = false) => {
       while (queue.length) {
-        const body = JSON.stringify({ sessionId: currentSession, source: acquisitionSource(), measurementVersion: MEASUREMENT_VERSION, events: queue.splice(0, 25) });
+        const body = JSON.stringify({ sessionId: currentSession, source, measurementVersion: MEASUREMENT_VERSION, events: queue.splice(0, 25) });
         const sent = beacon && navigator.sendBeacon && navigator.sendBeacon(ENDPOINT, new Blob([body], { type: "application/json" }));
         if (!sent) void fetch(ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json" }, body, keepalive: true }).catch(() => undefined);
       }
@@ -60,6 +52,7 @@ export function EngagementTracker({ extensionAnalytics }: { extensionAnalytics: 
       if (next === currentSession) return;
       flushAttention(true);
       currentSession = next;
+      source = getSessionSource(next);
       lastPage.current = next + pathname;
       lastUserInput.current = lastActivity = activeRemainder = maxDepth = lastInteractionRecorded = 0;
       lastTick = lastExposureSample = Date.now();

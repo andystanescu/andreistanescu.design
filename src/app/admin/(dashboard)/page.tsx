@@ -11,6 +11,8 @@ import { VisitorJourneys } from "@/components/admin/VisitorJourneys/VisitorJourn
 import { EmptyState } from "@/components/EmptyState/EmptyState";
 import { readContentPerformance } from "@/lib/contentPerformance";
 import { audiences, readEngagementOverview } from "@/lib/engagementOverview";
+import { AcquisitionPanel } from "@/components/admin/EngagementOverview/AcquisitionPanel";
+import { readAcquisitionPerformance } from "@/lib/acquisitionPerformance";
 import { ConversionPanel } from "@/components/admin/EngagementOverview/ConversionPanel";
 import { readConversionAttribution } from "@/lib/conversionAttribution";
 import { readDropOff } from "@/lib/dropOff";
@@ -48,6 +50,7 @@ export default async function AdminHomePage({ searchParams }: { searchParams?: P
   const journeyQuery = journeyParams.size ? "&" + journeyParams.toString() : "";
   const engagement = getEngagementDashboardData(range, { journeyFilters, now: reportTime, audience, contentPage: parsePageNumber(query.contentPage), journeyPage: parsePageNumber(query.journeyPage) });
   const overview = readEngagementOverview(db, range, reportTime, audience);
+  const acquisition = readAcquisitionPerformance(db, range, audience, reportTime);
   const conversion = readConversionAttribution(db, range, audience, reportTime);
   const dropOff = readDropOff(db, range, audience, reportTime);
   const intent = readHighIntent(db, range, audience, reportTime);
@@ -124,6 +127,7 @@ export default async function AdminHomePage({ searchParams }: { searchParams?: P
     <VisitorJourneys filters={journeyFilters} audience={audience} journeys={engagement.journeys} total={engagement.journeyTotal} page={engagement.journeyPage} pageSize={engagement.journeyPageSize} range={range} contentType={contentPerformance.selectedGroup} contentPage={contentPerformance.page} titles={contentTitles} reporting={reporting} />
     <DropOffPanel data={dropOff} period={periodLabel} audience={audiences[audience]} titles={contentTitles} reporting={reporting} />
     <ConversionPanel data={conversion} period={periodLabel} audience={audiences[audience]} titles={contentTitles} reporting={reporting} />
+    <AcquisitionPanel data={acquisition} period={periodLabel} audience={audiences[audience]} />
     <section className={`${styles.panel} ${styles.actionQueue}`} aria-labelledby="action-queue">
       <div className={styles.panelHeader}><h2 id="action-queue" className="heading-03">Needs attention</h2><span className={styles.panelNote}>Publishing, content quality, metadata and incoming submissions</span></div>
       <div className={styles.actionQueueGrid}>

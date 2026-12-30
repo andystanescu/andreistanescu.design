@@ -101,10 +101,12 @@ function loadDashboardReports() {
     }),
   };
   const dropOff = load("src/components/admin/EngagementOverview/DropOffPanel.tsx", dependencies);
-  const conversion = load("src/components/admin/EngagementOverview/ConversionPanel.tsx", {
-    ...dependencies, "./DropOffPanel": dropOff, "./CvActivity.module.css": { panel: "panel", table: "table", reportTable: "reportTable" }, "./CountingDetails.module.css": {},
-  });
-  return { ...dropOff, ...conversion };
+  const styles = { "./CvActivity.module.css": { panel: "panel", table: "table", reportTable: "reportTable" }, "./CountingDetails.module.css": {} };
+  const reports = { ...dependencies, ...styles, "./DropOffPanel": dropOff,
+    "./ReportTable": load("src/components/admin/EngagementOverview/ReportTable.tsx", styles) };
+  const conversion = load("src/components/admin/EngagementOverview/ConversionPanel.tsx", reports);
+  const acquisition = load("src/components/admin/EngagementOverview/AcquisitionPanel.tsx", reports);
+  return { ...dropOff, ...conversion, ...acquisition };
 }
 
 test("drop-off panel renders session-based rankings and suppresses small group rates independently", () => {
@@ -156,5 +158,35 @@ test("conversion panel uses the selected audience, first enquiry and recorded mi
     assert.doesNotMatch(html, /NaN|undefined|Infinity/);
     for (let i = 0; i < 19; i++) db.prepare("INSERT INTO engagement_sessions(session_id,actor_class,measurement_version,started_at) VALUES (?,'uncertain',2,'2026-01-10 11:58:00')").run(String(i));
     assert.match(render(), />5%<\/strong>/);
+  } finally { db.close(); }
+});
+
+test("acquisition panel shows selected traffic, unavailable countries and independent sample thresholds", () => {
+  const { AcquisitionPanel } = loadDashboardReports();
+  const { readAcquisitionPerformance } = require("../src/lib/acquisitionPerformance.ts");
+  const db = new DatabaseSync(":memory:");
+  try {
+    require("../src/lib/database/migrations/0001-create-core.ts").createCoreSchema(db);
+    const render = () => renderToStaticMarkup(React.createElement(AcquisitionPanel, {
+      data: readAcquisitionPerformance(db, "7d", "uncertain", new Date("2026-01-10T12:00:00Z")),
+      period: "Last 7 days", audience: "Uncertain",
+    }));
+    assert.match(render(), /No sessions for this audience/);
+    const visit = db.prepare(`INSERT INTO engagement_sessions(session_id,source,country,actor_class,measurement_version,started_at)
+      VALUES(?,?,?,'uncertain',2,'2026-01-10 10:00:00')`);
+    visit.run("first", "Google", "");
+    assert.match(render(), /Country data is unavailable/);
+    assert.doesNotMatch(render(), /%/);
+    for (let i = 0; i < 19; i++) visit.run(String(i), "Google", "GB");
+    const action = db.prepare(`INSERT INTO engagement_events(event_key,session_id,page_key,event_type,content_type,detail,created_at)
+      VALUES(?, '0', '/work/test', 'action','case_study',?,'2026-01-10 11:00:00')`);
+    for (const name of ["cv_served","case_unlock","contact_submission"]) action.run(name, name);
+    const html = render();
+    for (const label of ["Uncertain", "Last 7 days", "Search", "Google", "United Kingdom", "Country unavailable",
+      "95%", "1 · 5%", "1 converted after intent · —", "How this is counted", 'data-label="CVs served"', 'data-label="Unlocks"']) {
+      assert.ok(html.includes(label), label);
+    }
+    assert.equal((html.match(/<table /g) || []).length, 3);
+    assert.doesNotMatch(html, /NaN|undefined|Infinity/);
   } finally { db.close(); }
 });

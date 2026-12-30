@@ -1,3 +1,4 @@
+import { landingSource, normalizeJourneySource } from "./acquisition.ts";
 import { sessionIdleMinutes } from "./sessionTiming.ts";
 
 const key = "conscept_engagement_session";
@@ -26,4 +27,21 @@ export function getSessionId(now = Date.now()) {
     }
   } catch { /* Keep the in-memory session across client navigations. */ }
   return id;
+}
+
+let entry: { id: string; source: string } | undefined;
+const sourceKey = key + "_source";
+
+// Freeze the first landing across route changes and reloads. A resumed document
+// must never credit its original referrer or campaign to a new idle session.
+export function getSessionSource(id: string) {
+  if (entry?.id === id) return entry.source;
+  let source = entry ? "Direct" : landingSource(window.location.href, document.referrer);
+  try {
+    const saved = sessionStorage.getItem(sourceKey);
+    if (saved?.startsWith(id + ":")) source = normalizeJourneySource(saved.slice(id.length + 1));
+    sessionStorage.setItem(sourceKey, id + ":" + source);
+  } catch { /* Keep the source in memory when storage is unavailable. */ }
+  entry = { id, source };
+  return source;
 }

@@ -36,6 +36,14 @@ test("historical dashboard counts evidence and onward journeys using stored path
     assert.equal(recordEngagementBatch(sessionId, [action], "Browser", "Direct", 2, true), true);
     assert.equal(recordEngagementBatch(sessionId, [action], "Browser", "Direct", 2, true), false);
     assert.equal(getEngagementDashboardData("all").journeys.find(item => item.actionCount && item.actions[0].detail==="cv_served").actionCount, 1);
+    const source = () => db.prepare("SELECT source FROM engagement_sessions WHERE session_id=?").get(sessionId).source;
+    assert.equal(source(), "Source unavailable");
+    const view = () => ({ eventId: crypto.randomUUID(), type: "page_view", pageKey: "/about", contentType: "about" });
+    assert.equal(recordEngagementBatch(sessionId, [action], "Browser", "Google", 2), false);
+    assert.equal(source(), "Source unavailable");
+    assert.equal(recordEngagementBatch(sessionId, [view()], "Browser", "LinkedIn", 2), true);
+    assert.equal(recordEngagementBatch(sessionId, [view()], "Browser", "Direct", 2), true);
+    assert.equal(source(), "LinkedIn");
     const cv = require("../src/lib/cvMetrics.ts");
     const { trackCv } = load("src/lib/cvTracking.ts", {
       "./auth": { verifySessionToken: value => value === "admin" },
