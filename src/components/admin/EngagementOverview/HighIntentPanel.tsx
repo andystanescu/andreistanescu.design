@@ -1,3 +1,4 @@
+import { Trend, type TotalTrend } from "./Trend";
 import { highIntentRules, type readHighIntent } from "@/lib/highIntent";
 import styles from "./EngagementOverview.module.css";
 
@@ -10,13 +11,15 @@ export function rate(value: number | null) {
   return percent.format(value);
 }
 
-export function HighIntentPanel({ data, period, audience }: {
+export function HighIntentPanel({ trend, data, period, audience }: {
+  trend?: TotalTrend;
   data: ReturnType<typeof readHighIntent>;
   period: string;
   audience: string;
 }) {
   const { contactSeconds, studySeconds, distinctStudies } = highIntentRules;
   const excluded = data.sessions - data.eligible;
+  const fields = ["highIntent", "highIntentRate", "enquiryRateAfterIntent", "served", "considered", "compared", "unlocked"] as const;
   const metrics = [
     ["High-intent sessions", data.highIntent.toLocaleString(), "Each session counts once, even with multiple signals."],
     ["Qualification rate", rate(data.highIntentRate), `${data.highIntent} of ${data.eligible} eligible sessions qualified.`],
@@ -34,12 +37,13 @@ export function HighIntentPanel({ data, period, audience }: {
       <p>{audience} · {period}</p>
     </header>
     <div className={styles.intentGrid}>
-      {metrics.map(([label, value, detail]) => (
+      {metrics.map(([label, value, detail], index) => (
         <div className={styles.cell} key={label}>
           <div className={styles.cellTop}>
             <div className={styles.labelGroup}><h3>{label}</h3></div>
             <strong className={styles.value}>{value}</strong>
           </div>
+          <Trend data={trend} field={fields[index]} />
           <p className={styles.extra}>{detail}</p>
         </div>
       ))}

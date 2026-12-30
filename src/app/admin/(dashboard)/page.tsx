@@ -1,3 +1,4 @@
+import { readSegmentTrends } from "@/lib/segmentTrends";
 import { parseJourneyFilters } from "@/lib/journeyStages";
 import Link from "next/link";
 import { db } from "@/lib/db";
@@ -50,6 +51,7 @@ export default async function AdminHomePage({ searchParams }: { searchParams?: P
   const journeyQuery = journeyParams.size ? "&" + journeyParams.toString() : "";
   const engagement = getEngagementDashboardData(range, { journeyFilters, now: reportTime, audience, contentPage: parsePageNumber(query.contentPage), journeyPage: parsePageNumber(query.journeyPage) });
   const overview = readEngagementOverview(db, range, reportTime, audience);
+  const trends = readSegmentTrends(db, range, audience, reportTime);
   const acquisition = readAcquisitionPerformance(db, range, audience, reportTime);
   const conversion = readConversionAttribution(db, range, audience, reportTime);
   const dropOff = readDropOff(db, range, audience, reportTime);
@@ -59,8 +61,8 @@ export default async function AdminHomePage({ searchParams }: { searchParams?: P
   const rawPerformance = readContentPerformance(db, range, { now: reportTime, audience, group: !insightsAvailable() && requestedType === "article" ? undefined : requestedType, page: parsePageNumber(query.contentPage) });
   const contentPerformance = insightsAvailable() ? rawPerformance : { ...rawPerformance, groups: rawPerformance.groups.filter((group) => group.group !== "article") };
   const periodLabel = range === "all" ? "All time" : `Last ${range.slice(0, -1)} days`;
-  const trackingStartLabel = engagement.trackingStart
-    ? new Date(`${engagement.trackingStart.replace(" ", "T")}Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })
+  const trackingStartLabel = overview.trackingStart
+    ? new Date(`${overview.trackingStart.replace(" ", "T")}Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })
     : "Not started";
   const earlySample = overview.current.sessions < 20;
   const caseStudies = db.prepare("SELECT id, slug, title, description, body, tags, thumbnail_image, cover_image, published, body_draft_enabled, meta_title, meta_description, canonical_url, og_image FROM case_studies ORDER BY id DESC").all() as Array<{ id: number; slug: string; title: string; description: string; body: string; tags: string; thumbnail_image: string; cover_image: string; published: number; body_draft_enabled: number; meta_title: string; meta_description: string; canonical_url: string; og_image: string }>;
@@ -110,24 +112,24 @@ export default async function AdminHomePage({ searchParams }: { searchParams?: P
         }))} />
       </div>
       <p className={styles.coverageNote}>All analytics use sessions started in this period. Published and draft counts are all-time totals.</p>
-      <HighIntentPanel data={intent} period={periodLabel} audience={audiences[audience]} />
-      <EngagementOverview data={overview} range={range} />
+      <HighIntentPanel trend={trends.totals} data={intent} period={periodLabel} audience={audiences[audience]} />
+      <EngagementOverview trend={trends.totals} data={overview} range={range} />
       <CountingDetails>
         <p><strong>Sessions.</strong> A session follows one browser tab. New visits start a fresh session after 30 minutes without activity. Earlier sessions retain their original boundaries. The audience filter applies across all reports. Of the sessions in this range, {engagement.counts.uncertain} remain uncertain and {engagement.counts.likelyBot + engagement.counts.verifiedBot} are classified as automation ({engagement.counts.verifiedBot} verified, {engagement.counts.likelyBot} likely). Classification is a best-effort estimate, not identity verification.</p>
         <p><strong>Enquiries.</strong> The overview counts accepted forms linked to selected sessions. Email status is tracked separately. Across all submissions received in this period, excluding blocked forms, {inbox.accepted} were accepted, {inbox.sent} notifications sent and {inbox.failed} failed. These inbox totals include unlinked submissions.</p>
-        <p><strong>Comparisons.</strong> Where shown, the percentage compares counts with the preceding period of equal length. Comparisons require at least 20 sessions in both periods, at least 20 in both metric counts, the same measurement rules across both periods, and an earliest recorded session before the comparison period. This does not guarantee uninterrupted tracking.</p>
+        <p><strong>Comparisons.</strong> Bars show the selected period from left to right, daily or monthly for all time. Gaps mean missing or insufficient observations. Each chart uses its own scale. Changes compare the preceding equal period. Counts use percent change and rates use percentage points (pp). Both periods need 20 sessions per group and 20 occurrences per count or 20 observations per rate denominator. Incomplete history, changed tracking rules or a day without recorded sessions hide comparisons.</p>
         <p><strong>Engagement levels.</strong> New sessions require attentive activity or a meaningful action for exploration; page count and scroll alone do not qualify. Engaged and deep levels combine attentive time with page-type-specific signals. Older sessions retain their original classifications, which used different exploration rules. These levels indicate evidence, not proof that all content was read.</p>
         <p><strong>Attention and scroll.</strong> Attentive active time accrues while a tab is visible and focused after recent user input. Scroll reach is the deepest page position recorded; 100% means the page end was reached, not that it was fully consumed.</p>
         <p><strong>Journeys and portfolio exploration.</strong> Journey elapsed time spans the first to last recorded event and can include inactive gaps; attentive active time sums the page measurements. {engagement.counts.portfolioExplorers} sessions in this range visited three or more content types (portfolio explorers).</p>
-        <p><strong>Coverage.</strong> {engagement.trackingStart ? `Engagement tracking has data since ${new Date(`${engagement.trackingStart.replace(" ", "T")}Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}; older visits have no attention or depth data.` : "No engagement sessions are available yet. New metrics begin after tracking is deployed; older visits have no attention or depth data."} Browser-side tracking cannot observe crawlers that do not run site scripts.</p>
+        <p><strong>Coverage.</strong> {overview.trackingStart ? `Engagement tracking has data since ${new Date(`${overview.trackingStart.replace(" ", "T")}Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}; older visits have no attention or depth data.` : "No engagement sessions are available yet. New metrics begin after tracking is deployed; older visits have no attention or depth data."} Browser-side tracking cannot observe crawlers that do not run site scripts.</p>
       </CountingDetails>
     </section>
-    <ContentPerformance journeyQuery={journeyQuery} audience={audience} data={contentPerformance} range={range} titles={contentTitles} editLinks={contentEditLinks} journeyPage={engagement.journeyPage} reporting={reporting} />
-    <CvActivity data={cv} period={periodLabel} />
+    <ContentPerformance trends={trends.content} journeyQuery={journeyQuery} audience={audience} data={contentPerformance} range={range} titles={contentTitles} editLinks={contentEditLinks} journeyPage={engagement.journeyPage} reporting={reporting} />
+    <CvActivity trend={trends.totals} data={cv} period={periodLabel} />
     <VisitorJourneys filters={journeyFilters} audience={audience} journeys={engagement.journeys} total={engagement.journeyTotal} page={engagement.journeyPage} pageSize={engagement.journeyPageSize} range={range} contentType={contentPerformance.selectedGroup} contentPage={contentPerformance.page} titles={contentTitles} reporting={reporting} />
     <DropOffPanel data={dropOff} period={periodLabel} audience={audiences[audience]} titles={contentTitles} reporting={reporting} />
-    <ConversionPanel data={conversion} period={periodLabel} audience={audiences[audience]} titles={contentTitles} reporting={reporting} />
-    <AcquisitionPanel data={acquisition} period={periodLabel} audience={audiences[audience]} />
+    <ConversionPanel trend={trends.totals} data={conversion} period={periodLabel} audience={audiences[audience]} titles={contentTitles} reporting={reporting} />
+    <AcquisitionPanel trends={trends} data={acquisition} period={periodLabel} audience={audiences[audience]} />
     <section className={`${styles.panel} ${styles.actionQueue}`} aria-labelledby="action-queue">
       <div className={styles.panelHeader}><h2 id="action-queue" className="heading-03">Needs attention</h2><span className={styles.panelNote}>Publishing, content quality, metadata and incoming submissions</span></div>
       <div className={styles.actionQueueGrid}>

@@ -1,3 +1,4 @@
+import { minimumSample } from "./comparisonRules.ts";
 import type { DatabaseSync } from "node:sqlite";
 import type { Audience, OverviewRange } from "./engagementOverview.ts";
 import { intentTimeline, signalNames } from "./highIntent.ts";
@@ -10,7 +11,7 @@ type Reason = keyof typeof signalNames;
 function outcome(completed: number, withoutEnquiry: number, active: number) {
   return {
     active, completed, withoutEnquiry, withEnquiry: completed - withoutEnquiry,
-    withoutEnquiryRate: completed >= 20 ? withoutEnquiry / completed : null,
+    withoutEnquiryRate: completed >= minimumSample ? withoutEnquiry / completed : null,
   };
 }
 

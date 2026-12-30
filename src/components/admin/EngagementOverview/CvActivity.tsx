@@ -1,3 +1,4 @@
+import { Trend, type TotalTrend } from "./Trend";
 import type { readCvMetrics } from "@/lib/cvMetrics";
 import { CountingDetails } from "./CountingDetails";
 import shared from "./EngagementOverview.module.css";
@@ -30,7 +31,7 @@ function VersionRow({ row, total }: { row: Row; total?: Row }) {
   </tr>;
 }
 
-export function CvActivity({ data: { rows, totals, unlinked }, period }: { data: Activity; period: string }) {
+export function CvActivity({ trend, data: { rows, totals, unlinked }, period }: { trend?: TotalTrend; data: Activity; period: string }) {
   const largest = Math.max(...stages.filter(stage => stage.key !== "cv_redirect").map(stage => totals[stage.key]));
   return <section className={`${shared.card} ${styles.panel}`} aria-labelledby="cv-activity">
     <header className={shared.header}>
@@ -44,6 +45,7 @@ export function CvActivity({ data: { rows, totals, unlinked }, period }: { data:
         {stage.key !== "cv_redirect" && <div className={shared.track} aria-hidden="true">
           <span style={{ width: (largest ? totals[stage.key] / largest * 100 : 0) + "%" }} />
         </div>}
+        {stage.key === "download" && <Trend data={trend} field="cvDownloads" actual={totals.download} />}
         <p className={shared.extra}>{"base" in stage
           ? percentage(totals[stage.key], totals[stage.base], stage.unit)
           : "CV version choices"}</p>

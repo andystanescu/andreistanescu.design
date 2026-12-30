@@ -1,4 +1,5 @@
 import type { DatabaseSync } from "node:sqlite";
+import { comparisonPeriods, minimumSample } from "./comparisonRules.ts";
 import { audienceSql, type Audience, type OverviewRange } from "./engagementOverview.ts";
 
 export const signalNames = { cv: "cv_served", contact: "contact_considered", work: "work_compared", unlock: "case_unlock" } as const;
@@ -23,8 +24,9 @@ type IntentCounts = {
 };
 
 /** Shared event order and first qualifying event for the overview and page attribution. */
-export function intentTimeline(range: OverviewRange, audience: Audience, now: Date, sessionIds?: readonly string[]) {
-  const start = range === "all" ? null : new Date(now.getTime() - Number(range.slice(0, -1)) * 86_400_000).toISOString();
+export function intentTimeline(range: OverviewRange, audience: Audience, now: Date, sessionIds?: readonly string[],
+  startTime = comparisonPeriods(range, now).current.start) {
+  const start = startTime === null ? null : new Date(startTime).toISOString();
   const windowParams = [now.toISOString(), start, start];
   const sql = `
     WITH selected AS (
@@ -92,7 +94,7 @@ export function readHighIntent(db: DatabaseSync, range: OverviewRange, audience:
   `).get(...params) as IntentCounts;
   return {
     ...counts,
-    highIntentRate: counts.eligible >= 20 ? counts.highIntent / counts.eligible : null,
-    enquiryRateAfterIntent: counts.highIntent >= 20 ? counts.convertedAfterIntent / counts.highIntent : null,
+    highIntentRate: counts.eligible >= minimumSample ? counts.highIntent / counts.eligible : null,
+    enquiryRateAfterIntent: counts.highIntent >= minimumSample ? counts.convertedAfterIntent / counts.highIntent : null,
   };
 }

@@ -190,6 +190,35 @@ Normalise UK to GB. Keep missing, invalid, aggregate and ambiguous obsolete code
 
 Order countries by session count, then name. Retain small counts and withhold each rate until its own denominator reaches 20 within that country, audience and period. For example, 20 tracked sessions can support an engagement rate while only 3 high-intent sessions cannot support a subsequent enquiry rate. A missing rate is not zero. The threshold limits volatility but does not establish a statistically significant difference. Avoid ranking countries by conversion rate or treating unknown locations as a country.
 
+## Period comparisons
+
+Use one report time at UTC second precision and the same audience in both windows. A day is 24 hours. For 7, 30 or 90 days, compare the rolling period ending at report time with the immediately preceding period of equal length. Include a session starting exactly at the shared boundary only in the current period. Include the report second and exclude future starts. All time has no comparison.
+
+Require evidence of tracking at or before the earlier start. Check each aligned 24-hour interval across both windows for at least one likely-human or uncertain session start anywhere on the site. Do not use bot traffic as evidence. An empty interval makes coverage unverified and suppresses comparisons, even if traffic was simply quiet. Recorded activity cannot rule out shorter outages. This conservative check can suppress long-range comparisons on low-traffic sites.
+
+Require a single measurement version across the selected audience in both windows. Historical schemas with no version field use a single legacy rule set. A new metric also needs a comparable definition and known coverage in both windows. Missing history must never become a zero baseline.
+
+- Require at least 20 selected sessions in each window. Keep raw totals when comparison is unavailable.
+- For counts, require at least 20 occurrences in each window. Report the difference divided by the previous count as a percentage. Never divide by zero.
+- For rates, require at least 20 observations in each rate's own denominator in both windows, including within any segment. Subtract the previous rate from the current rate and express the result in percentage points. Zero successes with sufficient observations is a measured zero.
+- Calculate before rounding. A missing comparison differs from a measured zero change. These thresholds do not establish statistical significance.
+
+### Performance trends
+
+Group sessions by their start time. Attribute linked activity through the report time to that same session, even when an action falls in the next interval. Use the source report's count and eligibility rules. Current sessions can still acquire activity. These reports describe session cohorts, not the dates of individual events.
+
+Provide aligned rolling 24-hour points for both windows of a 7, 30 or 90 day selection. Include starts at the report second in the last current point. For all time use UTC calendar months from the first tracked month, including the partial first and current months. Do not compare all time with another period.
+
+A point without selected sessions is a gap. A point with sessions and no recorded actions retains its zero counts. Apply the sample minimum separately to every point's rates. Recalculate period rates from summed counts, never from averages of daily percentages. Keep period values and suppress changes when comparison checks fail.
+
+### Individual content, channel and source trends
+
+Use the same windows and coverage checks for each segment. Include items seen in either period, even if they fall outside the displayed rankings. Apply the session minimum again within each segment. Missing days in a segment leave gaps in its series. Only site-wide gaps block coverage.
+
+Normalise the original session source before grouping by source and channel. Each session belongs to one source and one channel. Derive rates from pooled counts.
+
+Identify a page by its recorded type and page key. Use the latest recorded title. Include articles, case studies and registered detail types such as services. Count engagement on that page once per session. For intent, enquiries and CV downloads, require a recorded view under version 2 or later before the first corresponding milestone. Credit a direct contribution on the same page and an assist on an earlier page. Divide their sum by eligible viewing sessions. Count successful unlocks on the case study separately from distinct unlocking sessions. Several pages can contribute to one outcome, so do not sum page contributions to estimate site totals.
+
 ## Validation
 
 The thresholds are hypotheses. Compare later enquiry rates by signal and audience over complete tracking periods. Check direct enquiries and manually assess enquiry quality before setting targets. Recorded order can differ from action order because attention arrives in batches. External CV hosting, older tracking without linked CV events, direct contact visits, off-site replies and cross-tab visits can understate intent. Time on a locked case study can overstate it. Avoid comparing periods with different signal coverage.

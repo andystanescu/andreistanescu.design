@@ -18,7 +18,7 @@ test("service reporting metadata survives disablement and removal in both dashbo
   const { createExtensionReporting } = load("src/lib/database/migrations/0011-extension-reporting.ts");
   const { registerReporting, readReporting } = load("src/platform/extensions/reporting.ts");
   const labels = load("src/platform/extensions/reportingLabels.ts");
-  const { readContentPerformance } = load("src/lib/contentPerformance.ts", { "./highIntent.ts": require("../src/lib/highIntent.ts"), "./engagementOverview.ts": require("../src/lib/engagementOverview.ts"), "../platform/extensions/reporting.ts": { readReporting } });
+  const { readContentPerformance } = load("src/lib/contentPerformance.ts", { "./comparisonRules.ts": require("../src/lib/comparisonRules.ts"), "./highIntent.ts": require("../src/lib/highIntent.ts"), "./engagementOverview.ts": require("../src/lib/engagementOverview.ts"), "../platform/extensions/reporting.ts": { readReporting } });
   createExtensionReporting(db);
   db.exec(`CREATE TABLE engagement_sessions (session_id TEXT, actor_class TEXT, started_at TEXT, measurement_version INTEGER);
     CREATE TABLE engagement_pages (id INTEGER PRIMARY KEY, session_id TEXT, page_key TEXT, title TEXT, content_type TEXT, content_id TEXT, active_seconds INTEGER, max_depth INTEGER, engagement_level TEXT, last_seen_at TEXT);
@@ -30,7 +30,7 @@ test("service reporting metadata survives disablement and removal in both dashbo
   let enabled = true;
   const service = { id: "services", isEnabled: () => enabled, analytics: { detailType: "service", action: { detail: "evidence_open" }, reporting: metadata } };
   const emptyState = load("src/components/EmptyState/EmptyState.tsx", { "./EmptyState.module.css": {} });
-  const overrides = { "./JourneyFilterTags": { JourneyFilterTags: () => null }, "next/link": ({ children, ...props }) => React.createElement("a", props, children), "@/components/admin/AdminIcon/AdminIcon": { AdminIcon: () => null }, "@/components/EmptyState/EmptyState": emptyState, "@/platform/extensions/reportingLabels": labels, "./ContentPerformance.module.css": {}, "./VisitorJourneys.module.css": {}, "@/lib/journeyContext": { displayJourneyCountry: () => "United Kingdom" } };
+  const overrides = { "../EngagementOverview/Trend": loadTrend(), "./JourneyFilterTags": { JourneyFilterTags: () => null }, "next/link": ({ children, ...props }) => React.createElement("a", props, children), "@/components/admin/AdminIcon/AdminIcon": { AdminIcon: () => null }, "@/components/EmptyState/EmptyState": emptyState, "@/platform/extensions/reportingLabels": labels, "./ContentPerformance.module.css": {}, "./VisitorJourneys.module.css": {}, "@/lib/journeyContext": { displayJourneyCountry: () => "United Kingdom" } };
   const { ContentPerformance } = load("src/components/admin/ContentPerformance/ContentPerformance.tsx", overrides);
   const { VisitorJourneys } = load("src/components/admin/VisitorJourneys/VisitorJourneys.tsx", overrides);
   const journey = { progress: { stage: "engaged", contacted: false, intentEligible: true, firstIntent: null, signals: [], enquiryAfterIntent: false }, access: [], source: "Direct", country: "GB", classification: "likely_human", measurementVersion: 2, engagement: "engaged", started: "2026-01-01 00:00:00", duration: 50, activeSeconds: 50, pageCount: 1, views: [{ page_key: "/services/design" }], actionCount: 1, contacted: false, pages: [{ page_key: "/services/design", title: "Design", content_type: "service", active_seconds: 50, max_depth: 80, chapter_count: 0, engagement_level: "engaged", eligible: null, attended: 0 }], actions: [{ page_key: "/services/design", detail: "evidence_open" }] };
@@ -83,8 +83,12 @@ test("service reporting metadata survives disablement and removal in both dashbo
   } finally { db.close(); }
 });
 
+function loadTrend() {
+  return load("src/components/admin/EngagementOverview/Trend.tsx", { "./EngagementOverview.module.css": {} });
+}
+
 function loadDashboardReports() {
-  const shared = { "./EngagementOverview.module.css": { card: "card" } };
+  const shared = { "./Trend": loadTrend(), "./EngagementOverview.module.css": { card: "card" } };
   const dependencies = {
     ...shared,
     "./DropOffPanel.module.css": {},
@@ -189,4 +193,24 @@ test("acquisition panel shows selected traffic, unavailable countries and indepe
     assert.equal((html.match(/<table /g) || []).length, 3);
     assert.doesNotMatch(html, /NaN|undefined|Infinity/);
   } finally { db.close(); }
+});
+
+test("dashboard trends distinguish change units, preserve gaps and hide unreliable comparisons", () => {
+  const { Trend } = loadTrend();
+  const data = {
+    current: { sessions: 30, conversionRate: 0.2 },
+    previous: { sessions: 20, conversionRate: 0.25 },
+    changes: { countPercent: { sessions: 50 }, ratePoints: { conversionRate: -5 } },
+    series: { interval: "day", current: [10, null, 20].map((sessions, start) =>
+      ({ start, values: sessions === null ? null : { sessions, conversionRate: null } })) },
+  };
+  const render = (field, props = {}) => renderToStaticMarkup(React.createElement(Trend, { data, field, ...props }));
+  assert.match(render("sessions"), /Up 50 percent from 20/);
+  assert.match(render("conversionRate"), /Down 5 percentage points from 25%/);
+  assert.equal(render("sessions").match(/<rect/g).length, 2);
+  assert.equal(render("sessions", { actual: 29 }), "");
+  data.changes = null;
+  assert.equal(render("conversionRate"), "");
+  assert.doesNotMatch(render("sessions"), /previous equivalent/);
+  assert.equal(render("sessions", { compact: true }), "");
 });

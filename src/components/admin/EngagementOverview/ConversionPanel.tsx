@@ -1,3 +1,4 @@
+import { Trend, type TotalTrend } from "./Trend";
 import { Breakdown, ReportTable, type Row } from "./ReportTable";
 import type { readConversionAttribution } from "@/lib/conversionAttribution";
 import { sessionIdleMinutes } from "@/lib/sessionTiming";
@@ -12,6 +13,7 @@ import styles from "./CvActivity.module.css";
 
 type Report = ReturnType<typeof readConversionAttribution>;
 type Props = {
+  trend?: TotalTrend;
   data: Report;
   period: string;
   audience: string;
@@ -83,6 +85,7 @@ function Timing({ data: { timeToConversion: timing }, titles, reporting }: Props
 export function ConversionPanel(props: Props) {
   const { data, audience, period } = props;
   const { reached } = data.funnel;
+  const fields = ["eligible", null, "highIntent", "converted"] as const;
   const metrics = [
     ["Eligible sessions", reached.sessions], ["Engaged with content", reached.engaged],
     ["High intent", reached.highIntent], ["Converted sessions", reached.enquiries],
@@ -93,16 +96,18 @@ export function ConversionPanel(props: Props) {
       <p>{audience} · {period}</p>
     </header>
     <div className={styles.strip}>
-      {metrics.map(([label, count]) => <div className={styles.metric} key={label}>
+      {metrics.map(([label, count], index) => <div className={styles.metric} key={label}>
         <h3>{label}</h3>
         <strong className={shared.value}>{count.toLocaleString()}</strong>
         <div className={shared.track} aria-hidden="true">
           <span style={{ width: (reached.sessions ? 100 * count / reached.sessions : 0) + "%" }} />
         </div>
+        {fields[index] && <Trend data={props.trend} field={fields[index]} actual={count} />}
       </div>)}
       <div className={styles.metric}>
         <h3>Enquiry rate</h3>
         <strong className={shared.value}>{rate(data.overall.conversionRate)}</strong>
+        <Trend data={props.trend} field="conversionRate" />
         <p className={shared.extra}>{reached.sessions < 20 ? "Needs 20 eligible sessions" : "Of eligible sessions"}</p>
       </div>
     </div>

@@ -1,3 +1,4 @@
+import { minimumSample } from "./comparisonRules.ts";
 import { intentTimeline } from "./highIntent.ts";
 import type { DatabaseSync } from "node:sqlite";
 import { audienceSql, type Audience, type OverviewRange } from "./engagementOverview.ts";
@@ -14,6 +15,17 @@ type PageSummary = { group: ContentGroup; pageKey: string; contentType: string; 
 export type PerformanceItem = PageSummary & PageSignals & { intentContributionRate: number | null };
 export type PerformanceGroup = { group: ContentGroup; itemCount: number; sessions: number; engaged: number; medianAttention: number | null; items: PerformanceItem[] };
 export type ContentPerformanceData = { groups: PerformanceGroup[]; selectedGroup: ContentGroup | null; page: number; pageSize: number; total: number };
+
+/** One row per session and page, after qualifying the entire journey. */
+export function pageVisits(filter = "", extraColumns = "") {
+  return `
+    SELECT e.session_id, e.page_key, e.measurement_version, MIN(CASE WHEN e.event_type='page_view' THEN e.id END) AS viewed,
+      MAX(e.id=first_intent) AS intent_here, MAX(e.id=first_cv) AS cv_here, MAX(e.id=first_enquiry) AS enquiry_here,
+      SUM(e.event_type='action' AND e.content_type='case_study' AND e.detail='case_unlock') AS unlocks
+      ${extraColumns}
+    FROM events e LEFT JOIN qualified USING(session_id) JOIN outcomes USING(session_id)
+    ${filter} GROUP BY e.session_id,e.page_key,e.measurement_version`;
+}
 
 /** Rank page-level engagement within each type, using the dashboard audience. */
 export function readContentPerformance(db: DatabaseSync, range: OverviewRange, options: { now?: Date; audience?: Audience; group?: string; page?: number } = {}): ContentPerformanceData {
@@ -82,14 +94,11 @@ export function readContentPerformance(db: DatabaseSync, range: OverviewRange, o
   const actionDetails = [...new Set(reporting.map((item) => item.actionDetail))];
   // Restrict the displayed pages only after computing milestones across the whole journey.
   const signals = pageKeys.length ? db.prepare(`${timeline.sql}, visits AS (
-    SELECT e.session_id, e.page_key, e.measurement_version, MIN(CASE WHEN e.event_type='page_view' THEN e.id END) AS viewed,
-      MAX(e.id=first_intent) AS intent_here, MAX(e.id=first_cv) AS cv_here, MAX(e.id=first_enquiry) AS enquiry_here,
+    ${pageVisits("WHERE e.page_key IN (" + pageKeys.map(() => "?").join(",") + ")", `,
       MAX(e.event_type='action' AND e.detail IN (${actionDetails.length ? actionDetails.map(() => "?").join(",") : "NULL"})) AS evidence,
       MAX(e.event_type='action' AND e.detail='related_open') AS related,
       MAX(e.event_type='action' AND e.detail='contact_cta') AS contact_click_here,
-      MAX(e.event_type='action' AND e.detail='cv_download') AS cv_click
-    FROM events e LEFT JOIN qualified USING(session_id) JOIN outcomes USING(session_id)
-    WHERE e.page_key IN (${pageKeys.map(() => "?").join(",")}) GROUP BY e.session_id,e.page_key,e.measurement_version
+      MAX(e.event_type='action' AND e.detail='cv_download') AS cv_click`)}
   )
   SELECT page_key AS pageKey,
     COUNT(CASE WHEN viewed IS NOT NULL THEN first_intent END) AS highIntentSessions,
@@ -118,7 +127,7 @@ export function readContentPerformance(db: DatabaseSync, range: OverviewRange, o
         const signal = byKey.get(item.pageKey) ?? emptySignals;
         const contributions = signal.intentDirect + signal.intentAssisted;
         return { ...item, group: contentGroup, ...signal,
-          intentContributionRate: signal.eligibleViews >= 20 ? contributions / signal.eligibleViews : null };
+          intentContributionRate: signal.eligibleViews >= minimumSample ? contributions / signal.eligibleViews : null };
       }) }];
   });
   return { groups: resultGroups, selectedGroup, page, pageSize, total };

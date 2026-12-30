@@ -1,3 +1,5 @@
+import { minimumSample } from "./comparisonRules.ts";
+
 type Session = {
   engaged: boolean;
   engagedBeforeIntent: boolean;
@@ -19,7 +21,7 @@ function follow(group: ReturnType<typeof step>, advanced: boolean, skipped: bool
 }
 
 export function conversionRate(count: number, base: number) {
-  return base >= 20 ? count / base : null;
+  return base >= minimumSample ? count / base : null;
 }
 
 function summarise(group: ReturnType<typeof step>) {

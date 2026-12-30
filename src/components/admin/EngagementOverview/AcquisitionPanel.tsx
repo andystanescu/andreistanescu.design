@@ -1,3 +1,4 @@
+import { Trend, type Trends } from "./Trend";
 import type { readAcquisitionPerformance } from "@/lib/acquisitionPerformance";
 import { CountingDetails } from "./CountingDetails";
 import { rate } from "./HighIntentPanel";
@@ -13,18 +14,18 @@ function sessions(count: number) {
   return count.toLocaleString() + (count === 1 ? " session" : " sessions");
 }
 
-function performanceRow(label: string, group: Metrics | Counts): Row {
+function performanceRow(label: string, group: Metrics | Counts, trend?: Trends["channels"][number] | Trends["sources"][number]): Row {
   const rates = "engagementRate" in group ? group : null;
   return [
     label,
-    <>{group.sessions.toLocaleString()}<small>{group.eligible} eligible</small></>,
-    <>{group.engaged}{rates && ` · ${rate(rates.engagementRate)}`}<small>{group.deep} deep</small></>,
+    <>{group.sessions.toLocaleString()}<Trend data={trend} field="sessions" /><small>{group.eligible} eligible</small></>,
+    <>{group.engaged}{rates && ` · ${rate(rates.engagementRate)}`}<Trend data={trend} field="engagementRate" compact /><small>{group.deep} deep</small></>,
     <>{group.highIntent}{rates && ` · ${rate(rates.highIntentRate)}`}
-      <small>{group.convertedAfterIntent} converted after intent{rates && ` · ${rate(rates.enquiryRateAfterIntent)}`}</small></>,
+      <Trend data={trend} field="highIntentRate" compact /><small>{group.convertedAfterIntent} converted after intent{rates && ` · ${rate(rates.enquiryRateAfterIntent)}`}</small></>,
     <>{group.converted}{rates && ` · ${rate(rates.conversionRate)}`}
-      <small>{group.enquiries} {group.enquiries === 1 ? "enquiry" : "enquiries"}</small></>,
-    <>{group.cvDownloads}<small>{sessions(group.cvDownloadSessions)}</small></>,
-    <>{group.caseUnlocks}<small>{sessions(group.caseUnlockSessions)}</small></>,
+      <Trend data={trend} field="conversionRate" compact /><small>{group.enquiries} {group.enquiries === 1 ? "enquiry" : "enquiries"}</small></>,
+    <>{group.cvDownloads}<Trend data={trend} field="cvDownloads" compact /><small>{sessions(group.cvDownloadSessions)}</small></>,
+    <>{group.caseUnlocks}<Trend data={trend} field="caseUnlocks" compact /><small>{sessions(group.caseUnlockSessions)}</small></>,
   ];
 }
 
@@ -34,8 +35,10 @@ function PerformanceTable({ dimension, rows, totals }: { dimension: string; rows
     rows={rows} total={performanceRow("All sessions", totals)} />;
 }
 
-export function AcquisitionPanel({ data, period, audience }: { data: Report; period: string; audience: string }) {
+export function AcquisitionPanel({ data, period, audience, trends }: { trends?: Trends; data: Report; period: string; audience: string }) {
   const { totals, sources, channels, geography } = data;
+  const bySource = new Map(trends?.sources.map(row => [row.source, row]));
+  const byChannel = new Map(trends?.channels.map(row => [row.channel, row]));
   const { countries, unavailable, knownSessions, coverageRate } = geography;
   const metrics = [
     ["Sessions", totals.sessions],
@@ -64,10 +67,10 @@ export function AcquisitionPanel({ data, period, audience }: { data: Report; per
     <div className={styles.details}>
       {totals.sessions > 0 && <>
         <Breakdown title="Channel performance">
-          <PerformanceTable dimension="Channel" totals={totals} rows={channels.map(row => performanceRow(row.channel, row))} />
+          <PerformanceTable dimension="Channel" totals={totals} rows={channels.map(row => performanceRow(row.channel, row, byChannel.get(row.channel)))} />
         </Breakdown>
         <Breakdown title="Source performance">
-          <PerformanceTable dimension="Source" totals={totals} rows={sources.map(row => performanceRow(row.source, row))} />
+          <PerformanceTable dimension="Source" totals={totals} rows={sources.map(row => performanceRow(row.source, row, bySource.get(row.source)))} />
         </Breakdown>
         <Breakdown title="Geographic performance">
           {countries.length ? <PerformanceTable dimension="Country" totals={totals} rows={[

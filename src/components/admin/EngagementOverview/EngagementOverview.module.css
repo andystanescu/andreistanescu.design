@@ -33,3 +33,19 @@
 .sampleNote{padding:var(--space-150) var(--space-300);border-top:1px solid var(--border-default)}
 @media(max-width:1100px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.cell:nth-child(odd){border-left:0}.cell:nth-child(n+3){border-top:1px solid var(--border-default)}}
 @media(max-width:767px){.header{align-items:flex-start;flex-direction:column;gap:var(--space-50);padding:var(--space-150) var(--space-200)}.header p{text-align:left}.grid{grid-template-columns:1fr}.cell,.cell:nth-child(n){padding:var(--space-150) var(--space-200);border-top:1px solid var(--border-default);border-left:0}.cell:first-child{border-top:0}.cellTop{flex-direction:row;align-items:center;justify-content:space-between}.labelGroup{flex:1}.labelGroup h3{color:var(--text-primary);font-size:13px;font-weight:500;line-height:19px}.numberRow{flex-direction:row-reverse}.value{font-size:24px;line-height:30px}.change{order:0}.mobileDetail{display:block}.desktopDetail{display:none}.sampleNote{padding-inline:var(--space-200)}}
+
+.trend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-100);
+  align-items: center;
+  width: fit-content;
+  max-width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+.trend svg { width: var(--space-800); max-width: 100%; height: var(--space-200); fill: var(--text-accent); }
+.trend .change { font: 500 0.6875rem/1.4 var(--font-family-body); }
+.trend .up { color: var(--text-success); }
+.trend .down { color: var(--text-error); }
+.card td .trend { margin-inline-start: auto; margin-block: var(--space-50); }
+@container (max-width: 46rem) { .card td .trend { margin-inline-start: 0; } }
