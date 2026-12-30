@@ -1,0 +1,557 @@
+const gatekeeperProposals = {
+    "complete": {
+        "id": "CUP-001",
+        "label": "Complete proposal",
+        "title": "Date-range filtering",
+        "description": "A fully evidenced component candidate is ready for human review.",
+        "contributor": "Design contributor",
+        "items": [
+            {
+                "id": "create-filter",
+                "type": "created",
+                "name": "Date-range filter",
+                "description": "Introduce a component combining preset ranges and custom date selection.",
+                "evidence": [
+                    {
+                        "source": "Markdown",
+                        "detail": "Purpose, structure and usage documented.",
+                        "complete": true
+                    },
+                    {
+                        "source": "Figma",
+                        "detail": "Visual intent and token relationships supplied.",
+                        "complete": true
+                    },
+                    {
+                        "source": "Storybook",
+                        "detail": "Interaction scenarios and states documented.",
+                        "complete": true
+                    },
+                    {
+                        "source": "Git",
+                        "detail": "Candidate implementation available for review.",
+                        "complete": true
+                    }
+                ],
+                "requirements": [
+                    {
+                        "label": "Purpose and component structure",
+                        "complete": true
+                    },
+                    {
+                        "label": "Visual intent and semantic tokens",
+                        "complete": true
+                    },
+                    {
+                        "label": "Behaviour and supported states",
+                        "complete": true
+                    },
+                    {
+                        "label": "Accessibility verification",
+                        "complete": true
+                    }
+                ],
+                "overlap": "No equivalent canonical component or active duplicate proposal identified in this illustrative inventory.",
+                "duplicate": false,
+                "authorities": [
+                    "design",
+                    "engineering"
+                ],
+                "preview": true
+            }
+        ]
+    },
+    "mixed": {
+        "id": "CUP-002",
+        "label": "Partially complete",
+        "title": "Extend filtering capabilities",
+        "description": "A proposal containing independent additions, updates and removals at different levels of readiness.",
+        "contributor": "Cross-functional contributor",
+        "items": [
+            {
+                "id": "create-filter",
+                "type": "created",
+                "name": "Date-range filter",
+                "description": "Introduce a component combining preset ranges and custom date selection.",
+                "evidence": [
+                    {
+                        "source": "Markdown",
+                        "detail": "Purpose, structure and usage documented.",
+                        "complete": true
+                    },
+                    {
+                        "source": "Figma",
+                        "detail": "Visual intent and token relationships supplied.",
+                        "complete": true
+                    },
+                    {
+                        "source": "Storybook",
+                        "detail": "Interaction scenarios and states documented.",
+                        "complete": true
+                    },
+                    {
+                        "source": "Git",
+                        "detail": "Candidate implementation available for review.",
+                        "complete": true
+                    }
+                ],
+                "requirements": [
+                    {
+                        "label": "Purpose and component structure",
+                        "complete": true
+                    },
+                    {
+                        "label": "Visual intent and semantic tokens",
+                        "complete": true
+                    },
+                    {
+                        "label": "Behaviour and supported states",
+                        "complete": true
+                    },
+                    {
+                        "label": "Accessibility verification",
+                        "complete": true
+                    }
+                ],
+                "overlap": "No equivalent canonical component or active duplicate proposal identified in this illustrative inventory.",
+                "duplicate": false,
+                "authorities": [
+                    "design",
+                    "engineering"
+                ],
+                "preview": true
+            },
+            {
+                "id": "update-picker",
+                "type": "updated",
+                "name": "Date picker contract",
+                "description": "Document how the existing date picker participates in date-range filtering.",
+                "evidence": [
+                    {
+                        "source": "Markdown",
+                        "detail": "Updated usage and composition guidance supplied.",
+                        "complete": true
+                    },
+                    {
+                        "source": "Figma",
+                        "detail": "Existing visual intent retained.",
+                        "complete": true
+                    },
+                    {
+                        "source": "Storybook",
+                        "detail": "Range-related edge cases are not documented.",
+                        "complete": false
+                    },
+                    {
+                        "source": "Git",
+                        "detail": "Existing implementation identified.",
+                        "complete": true
+                    }
+                ],
+                "requirements": [
+                    {
+                        "label": "Updated composition guidance",
+                        "complete": true
+                    },
+                    {
+                        "label": "Compatibility with existing usage",
+                        "complete": true
+                    },
+                    {
+                        "label": "Range-related edge cases",
+                        "complete": false
+                    },
+                    {
+                        "label": "Accessibility verification",
+                        "complete": false
+                    }
+                ],
+                "overlap": "Extends an existing canonical contract rather than creating a duplicate component.",
+                "duplicate": false,
+                "authorities": [
+                    "design",
+                    "engineering"
+                ],
+                "preview": false
+            },
+            {
+                "id": "delete-pattern",
+                "type": "deleted",
+                "name": "Obsolete filter guidance",
+                "description": "Remove superseded guidance describing a legacy filtering composition.",
+                "evidence": [
+                    {
+                        "source": "Markdown",
+                        "detail": "Superseded guidance identified.",
+                        "complete": true
+                    },
+                    {
+                        "source": "Figma",
+                        "detail": "No active visual dependency identified.",
+                        "complete": true
+                    },
+                    {
+                        "source": "Storybook",
+                        "detail": "Existing usage references reviewed.",
+                        "complete": true
+                    },
+                    {
+                        "source": "Git",
+                        "detail": "Dependency impact reviewed.",
+                        "complete": true
+                    }
+                ],
+                "requirements": [
+                    {
+                        "label": "Reason for removal",
+                        "complete": true
+                    },
+                    {
+                        "label": "Dependency impact",
+                        "complete": true
+                    },
+                    {
+                        "label": "Replacement guidance identified",
+                        "complete": true
+                    }
+                ],
+                "overlap": "The guidance is superseded by an established canonical filtering pattern.",
+                "duplicate": false,
+                "authorities": [
+                    "design",
+                    "engineering"
+                ],
+                "preview": false
+            }
+        ]
+    },
+    "incomplete": {
+        "id": "CUP-003",
+        "label": "Incomplete proposal",
+        "title": "Early filtering exploration",
+        "description": "The visual exploration exists, but important behavioural and technical evidence is missing.",
+        "contributor": "Design contributor",
+        "items": [
+            {
+                "id": "create-filter",
+                "type": "created",
+                "name": "Date-range filter",
+                "description": "Introduce a date-range filter based on an early visual exploration.",
+                "evidence": [
+                    {
+                        "source": "Markdown",
+                        "detail": "Component purpose has been documented.",
+                        "complete": true
+                    },
+                    {
+                        "source": "Figma",
+                        "detail": "Initial visual exploration supplied.",
+                        "complete": true
+                    },
+                    {
+                        "source": "Storybook",
+                        "detail": "Interaction behaviour has not been established.",
+                        "complete": false
+                    },
+                    {
+                        "source": "Git",
+                        "detail": "No implementation evidence supplied.",
+                        "complete": false
+                    }
+                ],
+                "requirements": [
+                    {
+                        "label": "Component purpose",
+                        "complete": true
+                    },
+                    {
+                        "label": "Visual intent",
+                        "complete": true
+                    },
+                    {
+                        "label": "Interaction behaviour",
+                        "complete": false
+                    },
+                    {
+                        "label": "Accessibility verification",
+                        "complete": false
+                    },
+                    {
+                        "label": "Implementation evidence",
+                        "complete": false
+                    }
+                ],
+                "overlap": "No equivalent canonical component or active duplicate proposal identified in this illustrative inventory.",
+                "duplicate": false,
+                "authorities": [
+                    "design",
+                    "engineering"
+                ],
+                "preview": false
+            }
+        ]
+    },
+    "duplicate": {
+        "id": "CUP-004",
+        "label": "Duplicate proposal",
+        "title": "Alternative date filter",
+        "description": "The proposed component overlaps with an existing canonical solution.",
+        "contributor": "Engineering contributor",
+        "items": [
+            {
+                "id": "create-filter",
+                "type": "created",
+                "name": "Quick date filter",
+                "description": "Introduce a renamed component with functionality already covered by an established solution.",
+                "evidence": [
+                    {
+                        "source": "Markdown",
+                        "detail": "Purpose, structure and usage documented.",
+                        "complete": true
+                    },
+                    {
+                        "source": "Figma",
+                        "detail": "Visual intent and token relationships supplied.",
+                        "complete": true
+                    },
+                    {
+                        "source": "Storybook",
+                        "detail": "Interaction scenarios and states documented.",
+                        "complete": true
+                    },
+                    {
+                        "source": "Git",
+                        "detail": "Candidate implementation available for review.",
+                        "complete": true
+                    }
+                ],
+                "requirements": [
+                    {
+                        "label": "Purpose and component structure",
+                        "complete": true
+                    },
+                    {
+                        "label": "Visual intent and semantic tokens",
+                        "complete": true
+                    },
+                    {
+                        "label": "Behaviour and supported states",
+                        "complete": true
+                    },
+                    {
+                        "label": "Accessibility verification",
+                        "complete": true
+                    }
+                ],
+                "overlap": "An equivalent canonical component already fulfils this purpose. No distinct requirement has been established.",
+                "duplicate": true,
+                "authorities": [
+                    "design",
+                    "engineering"
+                ],
+                "preview": true
+            }
+        ]
+    }
+};
+function CanonicalGatekeeperWorkflow() {
+    const [scenario, setScenario] = React.useState("mixed");
+    const [selectedId, setSelectedId] = React.useState("create-filter");
+    const [decisions, setDecisions] = React.useState({});
+    const [reviews, setReviews] = React.useState({});
+    const [notes, setNotes] = React.useState("");
+    const [submitted, setSubmitted] = React.useState("");
+    const [open, setOpen] = React.useState("");
+    const id = React.useId();
+    const proposal = gatekeeperProposals[scenario];
+    const items = proposal.items;
+    const item = items.find((entry) => entry.id === selectedId) || items[0];
+    const evidenceReady = (entry) => [...entry.evidence, ...entry.requirements].every((check) => check.complete);
+    const reviewed = (entry) => entry.authorities.every((role) => reviews[entry.id + "-" + role]);
+    const eligible = (entry) => evidenceReady(entry) && !entry.duplicate && reviewed(entry);
+    const accepted = items.filter((entry) => decisions[entry.id] === "accept");
+    const deferred = items.filter((entry) => decisions[entry.id] === "defer");
+    const pending = items.length - accepted.length - deferred.length;
+    const canSubmit = !submitted && pending === 0 && accepted.every(eligible) && (!deferred.length || notes.trim());
+    const kind = { created: "Add", updated: "Update", deleted: "Remove" };
+    const outcome = accepted.length === items.length ? "Full canonicalisation"
+        : accepted.length ? "Partial canonicalisation" : "Full deferral";
+    const reason = item.duplicate ? "An equivalent component already exists."
+        : !evidenceReady(item) ? "Evidence or requirements are incomplete."
+            : !reviewed(item) ? "Record both required reviews to enable acceptance." : "Ready for a decision.";
+    function reset(next = scenario) {
+        setScenario(next);
+        setSelectedId(gatekeeperProposals[next].items[0].id);
+        setDecisions({});
+        setReviews({});
+        setNotes("");
+        setSubmitted("");
+        setOpen("");
+    }
+    function setReview(role, checked) {
+        setReviews((previous) => ({ ...previous, [item.id + "-" + role]: checked }));
+        if (!checked && decisions[item.id] === "accept") {
+            setDecisions((previous) => ({ ...previous, [item.id]: "" }));
+        }
+    }
+    function decideAll(value) {
+        setDecisions(Object.fromEntries(items.map((entry) => [entry.id, value])));
+    }
+    const disclosures = [
+        { key: "evidence", title: "Evidence and requirements", body: React.createElement(React.Fragment, null,
+                React.createElement("ul", null, item.evidence.map((entry) => React.createElement("li", { key: entry.source },
+                    React.createElement("strong", null, entry.source),
+                    " \u00B7 ",
+                    entry.detail,
+                    " ",
+                    React.createElement("small", null, entry.complete ? "Complete" : "Needs evidence")))),
+                React.createElement("ul", null, item.requirements.map((entry) => React.createElement("li", { key: entry.label },
+                    entry.label,
+                    " \u00B7 ",
+                    entry.complete ? "Complete" : "Open")))) },
+        { key: "overlap", title: "Overlap with the existing system", body: React.createElement("p", null, item.overlap) },
+        ...(item.preview ? [{ key: "preview", title: "Date-range filter preview", body: React.createElement(GatekeeperFilterPreview, null) }] : []),
+    ];
+    return (React.createElement("section", { className: "cg", "aria-label": "Canonical Gatekeeper workflow" },
+        React.createElement("header", { className: "cg-header" },
+            React.createElement("h3", null, "Review a canonical update proposal"),
+            React.createElement("label", { htmlFor: id + "-scenario" }, "Illustrative scenario"),
+            React.createElement("select", { id: id + "-scenario", value: scenario, onChange: (event) => reset(event.target.value) }, Object.entries(gatekeeperProposals).map(([key, entry]) => React.createElement("option", { key: key, value: key }, entry.label)))),
+        React.createElement("div", { className: "cg-grid" },
+            React.createElement("div", { className: "cg-card" },
+                React.createElement("small", null, proposal.id),
+                React.createElement("h4", null, proposal.title),
+                React.createElement("p", null, proposal.description),
+                React.createElement("div", { className: "cg-items", role: "group", "aria-label": "Proposed changes" }, items.map((entry) => React.createElement("button", { type: "button", key: entry.id, "aria-pressed": item.id === entry.id, onClick: () => { setSelectedId(entry.id); setOpen(""); } },
+                    React.createElement("strong", null, entry.name),
+                    React.createElement("small", null,
+                        kind[entry.type],
+                        " \u00B7 ",
+                        decisions[entry.id] === "accept" ? "Accept" : decisions[entry.id] === "defer" ? "Defer" : "Pending"))))),
+            React.createElement("div", { className: "cg-card" },
+                React.createElement("h4", null, item.name),
+                React.createElement("p", null, item.description),
+                disclosures.map((detail) => {
+                    const expanded = open === detail.key;
+                    const panel = id + "-" + detail.key;
+                    return React.createElement("div", { className: "cg-disclosure", key: item.id + "-" + detail.key },
+                        React.createElement("h5", null,
+                            React.createElement("button", { type: "button", "aria-expanded": expanded, "aria-controls": panel, onClick: () => setOpen(expanded ? "" : detail.key) },
+                                detail.title,
+                                React.createElement("span", { "aria-hidden": "true" }, expanded ? "−" : "+"))),
+                        React.createElement("div", { className: "cg-detail", id: panel, hidden: !expanded }, expanded && detail.body));
+                }),
+                React.createElement("fieldset", { disabled: !!submitted || !evidenceReady(item) || item.duplicate },
+                    React.createElement("legend", null, "Required reviews"),
+                    item.authorities.map((role) => React.createElement("label", { key: role },
+                        React.createElement("input", { type: "checkbox", checked: !!reviews[item.id + "-" + role], onChange: (event) => setReview(role, event.target.checked) }),
+                        role === "design" ? "Design review" : "Engineering review"))),
+                React.createElement("p", null, reason),
+                React.createElement("div", { className: "cg-actions", role: "group", "aria-label": "Decision for " + item.name }, ["accept", "defer"].map((value) => React.createElement("button", { type: "button", key: value, "aria-pressed": decisions[item.id] === value, disabled: !!submitted || (value === "accept" && !eligible(item)), onClick: () => setDecisions((previous) => ({ ...previous, [item.id]: value })) }, value === "accept" ? "Accept" : "Defer"))))),
+        React.createElement("div", { className: "cg-card cg-summary" },
+            React.createElement("div", { role: "status" },
+                React.createElement("h4", null, submitted === "rejected" ? "Proposal rejected" : submitted || "Record the review"),
+                !submitted && React.createElement("p", null,
+                    accepted.length,
+                    " to accept \u00B7 ",
+                    deferred.length,
+                    " to defer \u00B7 ",
+                    pending,
+                    " pending"),
+                submitted && submitted !== "rejected" && React.createElement(React.Fragment, null,
+                    accepted.length > 0 && React.createElement("p", null,
+                        React.createElement("strong", null, "Published in this simulation:"),
+                        " ",
+                        accepted.map((entry) => entry.name).join(", "),
+                        "."),
+                    deferred.length > 0 && React.createElement("p", null,
+                        React.createElement("strong", null,
+                            accepted.length ? "Linked follow-up " + proposal.id + "-D01" : "Deferred in " + proposal.id,
+                            ":"),
+                        " ",
+                        deferred.map((entry) => entry.name).join(", "),
+                        ".")),
+                submitted && notes.trim() && React.createElement("p", null,
+                    React.createElement("strong", null, "Review rationale:"),
+                    " ",
+                    notes.trim())),
+            !submitted && React.createElement(React.Fragment, null,
+                items.length > 1 && React.createElement("div", { className: "cg-actions" },
+                    React.createElement("button", { type: "button", disabled: !items.every(eligible), onClick: () => decideAll("accept") }, "Accept all"),
+                    React.createElement("button", { type: "button", onClick: () => decideAll("defer") }, "Defer all")),
+                React.createElement("label", { htmlFor: id + "-notes" }, "Rationale (required for deferral or rejection)"),
+                React.createElement("textarea", { id: id + "-notes", rows: 2, value: notes, onChange: (event) => setNotes(event.target.value) }),
+                React.createElement("div", { className: "cg-actions" },
+                    React.createElement("button", { className: "cg-primary", type: "button", disabled: !canSubmit, onClick: () => setSubmitted(outcome) }, "Submit review"),
+                    React.createElement("button", { type: "button", disabled: !notes.trim(), onClick: () => setSubmitted("rejected") }, "Reject proposal"))),
+            React.createElement("div", { className: "cg-actions" },
+                React.createElement("button", { type: "button", onClick: () => reset() }, "Reset"))),
+        React.createElement("style", null, `
+        .cg {
+          --surface: var(--bg-surface, Canvas); --ink: var(--text-primary, CanvasText);
+          --muted: var(--text-secondary, CanvasText); --primary: var(--action-primary-bg, #3358a4);
+          --on-primary: var(--action-primary-text, #fff);
+          --line: color-mix(in srgb, var(--ink) 20%, var(--surface));
+          --tint: color-mix(in srgb, var(--primary) 10%, var(--surface));
+          display: grid; gap: 1rem; width: 100%; max-width: 55rem; margin-inline: auto;
+          padding: clamp(.75rem, 3vw, 1.5rem);
+          color: var(--ink); font: 1rem/1.5 var(--font-family-body, system-ui, sans-serif);
+        }
+        .cg, .cg * { box-sizing: border-box; }
+        .cg :is(h3,h4,h5,p,ul,fieldset) { margin: 0; }
+        .cg :is(p,small,label,li) { color: var(--muted); font-size: .875rem; }
+        .cg small { display: block; }
+        .cg :is(select,textarea,input,button) { color: inherit; font: inherit; }
+        .cg button { cursor: pointer; }
+        .cg button:disabled { opacity: .65; cursor: default; }
+        .cg :is(button,input,select,textarea):focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+        .cg-header,.cg-card { display: grid; gap: .55rem; }
+        .cg-header h3 { font-size: 1.25rem; }
+        .cg-header select { width: min(100%, 22rem); }
+        .cg :is(select,textarea,input[type="date"]) { min-width: 0; max-width: 100%; padding: .45rem .6rem; border: 1px solid var(--line); border-radius: .5rem; background: var(--surface); }
+        .cg select { min-height: 44px; }
+        .cg-grid { display: grid; align-items: start; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); }
+        .cg-card { min-width: 0; padding: 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: 1rem; box-shadow: 0 2px 8px rgb(0 0 0 / .07); }
+        .cg-items,.cg-preview { display: grid; gap: .5rem; }
+        .cg-items button,.cg-disclosure button { width: 100%; min-height: 48px; padding: .5rem .75rem; text-align: start; background: var(--surface); border: 1px solid var(--line); border-radius: .65rem; }
+        .cg-disclosure h5 button { display: flex; justify-content: space-between; align-items: center; gap: .5rem; font-size: .875rem; font-weight: 650; }
+        .cg button[aria-expanded="true"],.cg button[aria-pressed="true"] { background: var(--tint); border-color: var(--primary); }
+        .cg-detail { padding: .65rem; }
+        .cg-detail ul { padding-inline-start: 1.15rem; }
+        .cg-detail ul + ul { margin-top: .5rem; }
+        .cg fieldset { min-width: 0; display: grid; gap: .3rem; border: 1px solid var(--line); border-radius: .65rem; }
+        .cg fieldset legend { font-size: .875rem; font-weight: 650; }
+        .cg fieldset label { display: flex; align-items: center; gap: .4rem; }
+        .cg input[type="checkbox"] { accent-color: var(--primary); }
+        .cg-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+        .cg-actions button { min-height: 44px; padding: .35rem .85rem; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; font-size: .875rem; }
+        .cg-actions .cg-primary { background: var(--primary); color: var(--on-primary); }
+        .cg-summary p + p { margin-top: .35rem; }
+        .cg-preview label { display: grid; gap: .2rem; }
+      `)));
+}
+function GatekeeperFilterPreview() {
+    const [from, setFrom] = React.useState("2026-03-12");
+    const [to, setTo] = React.useState("2026-03-16");
+    const [applied, setApplied] = React.useState(false);
+    function setPreset(start) {
+        setFrom(start);
+        setTo("2026-03-16");
+        setApplied(false);
+    }
+    return React.createElement("div", { className: "cg-preview" },
+        React.createElement("small", null, "Illustrative prototype"),
+        React.createElement("div", { className: "cg-actions" },
+            React.createElement("button", { type: "button", onClick: () => setPreset("2026-03-16") }, "Today"),
+            React.createElement("button", { type: "button", onClick: () => setPreset("2026-03-10") }, "Last 7 days")),
+        React.createElement("label", null,
+            "From",
+            React.createElement("input", { type: "date", value: from, onChange: (event) => { setFrom(event.target.value); setApplied(false); } })),
+        React.createElement("label", null,
+            "To",
+            React.createElement("input", { type: "date", value: to, onChange: (event) => { setTo(event.target.value); setApplied(false); } })),
+        React.createElement("div", { className: "cg-actions" },
+            React.createElement("button", { type: "button", disabled: !from || !to || from > to, onClick: () => setApplied(true) }, "Apply filter")),
+        React.createElement("p", { role: "status" }, applied ? "Preview range applied: " + from + " to " + to : ""));
+}
+render(React.createElement(CanonicalGatekeeperWorkflow, null));
