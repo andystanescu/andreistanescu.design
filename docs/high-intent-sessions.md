@@ -89,6 +89,56 @@ For completed high-intent sessions without an enquiry, assign one last page and 
 
 These measures describe the last recorded activity. They cannot establish why a visitor left. A CV download can itself be a successful outcome. Off-site contact and enquiries in another session are outside this attribution.
 
+## Conversion attribution
+
+Use the same audience, session start period and tracking coverage as Professional interest. Include active sessions, so rates can change as more events arrive. Report older sessions separately as excluded. Count one conversion at the first accepted contact_submission in a tracked tab session, independent of email delivery. The overview counts accepted forms and can therefore show a higher number. Do not link activity across tabs, password labels or later visits.
+
+For each of the four signals, count sessions that recorded it before conversion, or by the report time for unconverted sessions. Divide converted sessions with that signal by all sessions with that signal. Apply the same calculation overall, with intent and without intent. Suppress each rate below 20 sessions in its own denominator.
+
+Each signal can receive credit once per converted session. These counts overlap. First and last credit go separately to the earliest and latest qualifying events by recorded ID. Each of these two distributions sums to conversions with prior intent. One event can receive both credits. Repeated CV deliveries and fresh unlocks can change last credit.
+
+Assign each eligible converted session to exactly one path.
+
+| Path | Prior engaged content | Prior high intent |
+| --- | --- | --- |
+| Direct | No | No |
+| Content only | Yes | No |
+| Intent only | No | Yes |
+| Content and intent | Yes | Yes |
+
+For content, reconstruct each non-Contact page's engagement from events before the first enquiry. Apply the same engaged or deep thresholds used by the tracker, including stored extension rules. Repeat visits contribute to that page. A page view alone or activity spread across several pages below their thresholds does not qualify. Contact attention can qualify as intent independently.
+
+Direct means no qualifying activity was recorded before submission. It says nothing about the referral source. Delayed event delivery can affect attribution. These associations cannot show that an action caused an enquiry.
+
+## Conversion funnel
+
+Use the same eligible sessions, first accepted enquiry and event order as conversion attribution. Count total reach independently for sessions, engaged content, high intent and enquiries. Reach can increase between steps because visitors can skip steps. Never infer drop-off by subtracting adjacent reach counts.
+
+| Step entered | Advanced | Skipped ahead |
+| --- | --- | --- |
+| Session started | Content engagement before intent or enquiry | Intent first, or a direct enquiry |
+| Content engagement first | High intent before enquiry | Enquiry without prior intent |
+| High intent, by any route | Accepted enquiry | None |
+
+Use the first qualifying signal. Content must meet the page engagement threshold strictly before that signal to enter the engagement step. If the same event establishes both milestones, intent takes precedence. Later engagement before enquiry counts toward content reach and attribution without moving the session backwards. Contact page activity alone does not count as content engagement.
+
+A session with no further milestone remains pending at its furthest step until 30 minutes of inactivity. It then counts as dropped at that step only. A drop describes recorded activity and cannot establish why a session ended.
+
+For each step, resolved sessions equal entries minus pending sessions. Divide advanced, skipped and dropped counts separately by resolved sessions. These three rates sum to 100% before rounding. Suppress rates below 20 resolved sessions at that step. Overall enquiry rate uses all eligible sessions, including active sessions, as in conversion attribution.
+
+All enquiries reconcile to direct enquiries plus enquiries after engagement without intent plus enquiries after intent. Journey tags and pagination do not affect these totals.
+
+## Time to conversion
+
+Use one observation per eligible session with an accepted enquiry. Summarise all conversions and each of the four attribution paths separately. Stop at the first submission in recorded event ID order, even when events share a timestamp. Use the same reporting cutoff, period and audience as the funnel.
+
+- Elapsed seconds run from the recorded tab session start to the first accepted submission, including pauses. Same-second submissions count as zero. Missing or negative intervals are excluded only from elapsed time. Report the number of timed sessions.
+- Active seconds sum attention recorded before submission across all pages, including Contact. The tracker batches attention. Late samples are excluded, and recorded seconds may differ from elapsed time. Keep both measurements independent.
+- Page views count every recorded view, including returns and Contact. Distinct pages count each viewed path once. An action alone does not establish a page view.
+- Engaged pages count distinct non-Contact paths that met their content engagement threshold before submission, including engagement after intent. Use only the full pre-enquiry totals, never the additional pre-intent snapshot. Rank these paths by converted sessions, counting each session once per path. Several pages can contribute to one session.
+
+Use medians to limit the effect of unusually long visits. Average the middle pair for even samples. An empty sample has no median. Include zero recorded attention, views or engaged pages in their respective medians and report how many sessions had evidence for each. Missing activity can reflect tracking gaps. The rankings describe associations and cannot establish causation.
+
 ## Validation
 
 The thresholds are hypotheses. Compare later enquiry rates by signal and audience over complete tracking periods. Check direct enquiries and manually assess enquiry quality before setting targets. Recorded order can differ from action order because attention arrives in batches. External CV hosting, older tracking without linked CV events, direct contact visits, off-site replies and cross-tab visits can understate intent. Time on a locked case study can overstate it. Avoid comparing periods with different signal coverage.

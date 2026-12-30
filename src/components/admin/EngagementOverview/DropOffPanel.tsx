@@ -30,7 +30,7 @@ function Outcome({ title, group }: { title: string; group: Report["highIntent"] 
   </div>;
 }
 
-function Ranking({ title, rows, total }: {
+export function Ranking({ title, rows, total }: {
   title: string;
   rows: { key: string | null; label: string; sessions: number }[];
   total: number;

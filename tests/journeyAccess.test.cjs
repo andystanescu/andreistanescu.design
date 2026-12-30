@@ -23,6 +23,7 @@ test("only verified unlocks qualify and remembered labels do not create views", 
   const deps = {
     "@/lib/auth": { getSessionSecret: () => "test-only", verifySessionToken: token => token === "admin" },
     "@/lib/journeyStages": require("../src/lib/journeyStages.ts"), "@/lib/db": { db }, "@/lib/engagementOverview": require("../src/lib/engagementOverview.ts"),
+    "@/lib/pageEngagement": require("../src/lib/pageEngagement.ts"),
     "@/lib/engagementMeasurement": { hasHumanEvidence: () => false, MEASUREMENT_VERSION: 2 },
     "@/lib/journeyContext": { normalizeJourneyCountry: v => v, normalizeJourneySource: v => v, journeyCountryFromHeaders: () => "" },
     "@/platform/extensions/engagementRules": load("src/platform/extensions/engagementRules.ts"),

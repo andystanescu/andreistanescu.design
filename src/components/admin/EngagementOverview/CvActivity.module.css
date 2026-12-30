@@ -52,3 +52,9 @@
   .table td::before { content: attr(data-label); display: block; color: var(--text-secondary); font-size: 12px; }
   .details { padding-inline: var(--space-200); }
 }
+
+/* Leave room for six numeric columns inside a dashboard disclosure. */
+@container (width > 46rem) {
+  .table.reportTable th:first-child { width: 24%; padding-left: 0; }
+  .table.reportTable :is(th,td):last-child { padding-right: 0; }
+}

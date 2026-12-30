@@ -22,7 +22,8 @@ test("historical dashboard counts evidence and onward journeys using stored path
         ('a','one','/services/recorded-path','page_view',''), ('b','one','/services/recorded-path','action','evidence_open'), ('c','one','/contact','page_view','');`);
     const { getEngagementDashboardData, recordEngagementBatch, recordAnalyticsEvent } = load("src/lib/analytics.ts", { "@/lib/journeyAccess": { readJourneyAccess: () => [] },
       "@/lib/journeyStages": require("../src/lib/journeyStages.ts"), "@/lib/db": { db }, "@/lib/auth": { getSessionSecret: () => "unused" },
-      "@/lib/engagementOverview": require("../src/lib/engagementOverview.ts"), "@/lib/engagementMeasurement": { hasHumanEvidence: () => false, MEASUREMENT_VERSION: 2 },
+      "@/lib/engagementOverview": require("../src/lib/engagementOverview.ts"), "@/lib/pageEngagement": require("../src/lib/pageEngagement.ts"),
+    "@/lib/engagementMeasurement": { hasHumanEvidence: () => false, MEASUREMENT_VERSION: 2 },
       "@/lib/journeyContext": { normalizeJourneyCountry: (v) => v, normalizeJourneySource: (v) => v },
       "@/platform/extensions/engagementRules": load("src/platform/extensions/engagementRules.ts"),
     });

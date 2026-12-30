@@ -83,9 +83,9 @@ test("service reporting metadata survives disablement and removal in both dashbo
   } finally { db.close(); }
 });
 
-test("drop-off panel renders session-based rankings and suppresses small group rates independently", () => {
-  const shared = { "./EngagementOverview.module.css": {} };
-  const { DropOffPanel } = load("src/components/admin/EngagementOverview/DropOffPanel.tsx", {
+function loadDashboardReports() {
+  const shared = { "./EngagementOverview.module.css": { card: "card" } };
+  const dependencies = {
     ...shared,
     "./DropOffPanel.module.css": {},
     "@/lib/sessionTiming": require("../src/lib/sessionTiming.ts"),
@@ -99,7 +99,16 @@ test("drop-off panel renders session-based rankings and suppresses small group r
       "@/components/EmptyState/EmptyState": {}, "@/platform/extensions/reportingLabels": {},
       "./VisitorJourneys.module.css": {}, "@/lib/journeyContext": {},
     }),
+  };
+  const dropOff = load("src/components/admin/EngagementOverview/DropOffPanel.tsx", dependencies);
+  const conversion = load("src/components/admin/EngagementOverview/ConversionPanel.tsx", {
+    ...dependencies, "./DropOffPanel": dropOff, "./CvActivity.module.css": { panel: "panel", table: "table", reportTable: "reportTable" }, "./CountingDetails.module.css": {},
   });
+  return { ...dropOff, ...conversion };
+}
+
+test("drop-off panel renders session-based rankings and suppresses small group rates independently", () => {
+  const { DropOffPanel } = loadDashboardReports();
   const small = { completed: 1, withoutEnquiry: 1, active: 0, withoutEnquiryRate: null };
   const render = data => renderToStaticMarkup(React.createElement(DropOffPanel, {
     data, period: "Last 7 days", audience: "Uncertain", titles: { "/work/test": "Test project" },
@@ -117,4 +126,35 @@ test("drop-off panel renders session-based rankings and suppresses small group r
   }
   const empty = render({ highIntent: { ...small, withoutEnquiry: 0 }, contact: small, lastPages: [], lastSignals: [] });
   assert.doesNotMatch(empty, /Last page viewed|%|NaN/);
+});
+
+test("conversion panel uses the selected audience, first enquiry and recorded milestones", () => {
+  const { ConversionPanel } = loadDashboardReports();
+  const { readConversionAttribution } = require("../src/lib/conversionAttribution.ts");
+  const db = new DatabaseSync(":memory:");
+  try {
+    require("../src/lib/database/migrations/0001-create-core.ts").createCoreSchema(db);
+    require("../src/lib/database/migrations/0010-extension-engagement-rules.ts").createExtensionEngagementRules(db);
+    const render = () => renderToStaticMarkup(React.createElement(ConversionPanel, {
+      data: readConversionAttribution(db, "7d", "uncertain", new Date("2026-01-10T12:00:00Z")), period: "Last 7 days", audience: "Uncertain",
+      titles: { "/insights/test": "Example article" }, reporting: [],
+    }));
+    assert.match(render(), /No eligible sessions/);
+    db.exec("INSERT INTO engagement_sessions(session_id,actor_class,measurement_version,started_at) VALUES ('reader','uncertain',2,'2026-01-10 11:58:00')");
+    assert.match(render(), /No eligible sessions led to an enquiry/);
+    assert.doesNotMatch(render(), /Time to conversion/);
+    const insert = db.prepare("INSERT INTO engagement_events(event_key,session_id,page_key,content_type,event_type,detail,value,created_at) VALUES(?, 'reader', ?, ?, ?, ?, ?, '2026-01-10 11:59:30')");
+    insert.run("1", "/insights/test", "article", "page_view", "", 0);
+    insert.run("2", "/insights/test", "article", "attention", "", 60);
+    insert.run("3", "/insights/test", "article", "depth", "", 50);
+    insert.run("4", "/about", "about", "action", "cv_served", 0);
+    insert.run("5", "/contact", "contact", "action", "contact_submission", 0);
+    const html = render();
+    for (const label of ["Uncertain", "Last 7 days", "Conversion funnel", "Skipped ahead", "Conversion attribution",
+      "First signal", "Last signal", "CV served", "Time to conversion", "1m 30s", "1m 0s", "Example article",
+      "Content and high intent", "How this is counted", "Needs 20 eligible sessions"]) assert.ok(html.includes(label), label);
+    assert.doesNotMatch(html, /NaN|undefined|Infinity/);
+    for (let i = 0; i < 19; i++) db.prepare("INSERT INTO engagement_sessions(session_id,actor_class,measurement_version,started_at) VALUES (?,'uncertain',2,'2026-01-10 11:58:00')").run(String(i));
+    assert.match(render(), />5%<\/strong>/);
+  } finally { db.close(); }
 });

@@ -6,8 +6,9 @@ import { createHmac, randomUUID } from "crypto";
 import { getSessionSecret } from "@/lib/auth";
 import { hasHumanEvidence, MEASUREMENT_VERSION } from "@/lib/engagementMeasurement";
 import { normalizeJourneyCountry, normalizeJourneySource } from "@/lib/journeyContext";
-import { extensionEngagement, readEngagementRules } from "@/platform/extensions/engagementRules";
-import type { ExtensionEngagementRule } from "@/platform/extensions/contract";
+import { readEngagementRules } from "@/platform/extensions/engagementRules";
+import { ENGAGEMENT_RULES, interactionValue, pageEngagement } from "@/lib/pageEngagement";
+export { ENGAGEMENT_RULES };
 
 export type AnalyticsContentType = "case_study" | "article" | "cv";
 
@@ -26,41 +27,10 @@ export type EngagementInputEvent = {
   value?: number;
 };
 
-// Deterministic thresholds are intentionally centralized and content-aware.
-export const ENGAGEMENT_RULES = {
-  idleAfterSeconds: 45,
-  checkpointSeconds: 20,
-  exploreAttentionSeconds: 20,
-  article: { engagedAttention: 60, engagedDepth: 50, deepAttention: 180, deepDepth: 90 },
-  case_study: { engagedAttention: 90, engagedChapters: 3, deepAttention: 180, deepChapters: 4 },
-  page: { engagedAttention: 45, engagedDepth: 50, deepAttention: 120, deepDepth: 75 },
-} as const;
-
 const VERIFIED_BOT_UA = /googlebot|googleother|google-extended|bingbot|duckduckbot|baiduspider|yandexbot|slurp|sogou|exabot|seznambot|applebot|facebookexternalhit|meta-externalagent|meta-externalfetcher|twitterbot|linkedinbot|slackbot|discordbot|whatsapp|telegrambot|gptbot|chatgpt-user|oai-searchbot|claudebot|anthropic-ai|perplexitybot|bytespider|ccbot|amazonbot|cohere-(?:ai|searchbot)|diffbot|ai2bot|petalbot|ahrefsbot|semrushbot|mj12bot|uptimerobot|pingdom|statuscake|site24x7|betterstack|checkly|datadog/i;
 
 function levelRank(level: string) { return level === "deep" ? 3 : level === "engaged" ? 2 : level === "explored" ? 1 : 0; }
 function maxLevel(...levels: string[]) { return levels.reduce((best, level) => levelRank(level) > levelRank(best) ? level : best, "visited"); }
-
-function pageEngagement(page: { content_type: string; active_seconds: number; max_depth: number; chapter_count: number; interaction_count: number }, version = 1, meaningfulAction = false, attendedSection = false, extensionRules: ReadonlyMap<string, ExtensionEngagementRule> = new Map()) {
-  const type = page.content_type;
-  const isCase = type === "case_study";
-  const isArticle = type === "article";
-  const contribution = extensionRules.get(type);
-  const extensionResult = contribution ? extensionEngagement(contribution, page) : undefined;
-  const rules: { engagedAttention: number; engagedDepth?: number; engagedChapters?: number; deepAttention: number; deepDepth?: number; deepChapters?: number } = isArticle ? ENGAGEMENT_RULES.article : isCase ? ENGAGEMENT_RULES.case_study : ENGAGEMENT_RULES.page;
-  const explored = version >= MEASUREMENT_VERSION ? page.active_seconds >= ENGAGEMENT_RULES.exploreAttentionSeconds || meaningfulAction || attendedSection : page.active_seconds >= ENGAGEMENT_RULES.exploreAttentionSeconds || page.max_depth >= 25 || page.interaction_count >= 1 || page.chapter_count >= 1;
-  const engaged = isCase
-    ? (page.active_seconds >= rules.engagedAttention && page.chapter_count >= (rules.engagedChapters ?? 0)) || (page.active_seconds >= 120 && page.max_depth >= 50)
-    : isArticle
-      ? (page.active_seconds >= rules.engagedAttention && page.max_depth >= (rules.engagedDepth ?? 0)) || (page.active_seconds >= 90 && page.max_depth >= 25)
-      : extensionResult?.engaged ?? (page.active_seconds >= rules.engagedAttention && page.max_depth >= (rules.engagedDepth ?? 0));
-  const deep = isCase
-    ? page.active_seconds >= rules.deepAttention && page.chapter_count >= (rules.deepChapters ?? 0)
-    : isArticle
-      ? page.active_seconds >= rules.deepAttention && page.max_depth >= (rules.deepDepth ?? 0)
-      : extensionResult?.deep ?? (page.active_seconds >= rules.deepAttention && page.max_depth >= (rules.deepDepth ?? 0));
-  return deep ? "deep" : engaged ? "engaged" : explored ? "explored" : "visited";
-}
 
 function canonicalPageKey(value: string) {
   if (value.length > 220 || !value.startsWith("/") || value.startsWith("//") || value.includes("?") || value.includes("#")) return null;
@@ -115,7 +85,7 @@ export function recordEngagementBatch(sessionId: string, events: EngagementInput
       addSessionPage.run(sessionId, pageKey, (typeof event.title === "string" ? event.title : "").slice(0, 180), event.contentType,
         event.type === "action" && detail === "case_unlock" ? pageKey.slice("/work/".length) : contentId);
       const chapter = event.type === "chapter_view" ? 1 : 0;
-      const interaction = event.type === "interaction" || (event.type === "action" && !["cv_preview", "cv_served", "cv_redirect"].includes(detail)) ? 1 : 0;
+      const interaction = interactionValue(event.type, detail);
       const page = db.prepare("SELECT content_type, active_seconds, max_depth, chapter_count, interaction_count FROM engagement_pages WHERE session_id = ? AND page_key = ?").get(sessionId, pageKey) as { content_type: string; active_seconds: number; max_depth: number; chapter_count: number; interaction_count: number };
       const meaningfulAction = version >= MEASUREMENT_VERSION && Boolean(db.prepare("SELECT 1 FROM engagement_events WHERE session_id=? AND page_key=? AND event_type='action' AND detail IN ('case_unlock','category_filter','evidence_open','related_open','chapter_navigation','contact_cta','cv_download','contact_submission') LIMIT 1").get(sessionId, pageKey));
       const attendedSection = version >= MEASUREMENT_VERSION && Boolean(db.prepare("SELECT 1 FROM engagement_events WHERE session_id=? AND page_key=? AND event_type='exposure_attended' LIMIT 1").get(sessionId, pageKey));
