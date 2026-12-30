@@ -8,6 +8,8 @@ import { VisitorJourneys } from "@/components/admin/VisitorJourneys/VisitorJourn
 import { EmptyState } from "@/components/EmptyState/EmptyState";
 import { readContentPerformance } from "@/lib/contentPerformance";
 import { audiences, readEngagementOverview } from "@/lib/engagementOverview";
+import { readHighIntent } from "@/lib/highIntent";
+import { HighIntentPanel } from "@/components/admin/EngagementOverview/HighIntentPanel";
 import { SegmentedLinks } from "@/components/admin/SegmentedToggle/SegmentedToggle";
 import { readCvMetrics } from "@/lib/cvMetrics";
 import { publishedCv } from "@/lib/cvPublication";
@@ -32,7 +34,9 @@ export default async function AdminHomePage({ searchParams }: { searchParams?: P
     COUNT(CASE WHEN emailed=0 AND email_error IS NOT NULL THEN 1 END) AS failed
     FROM submissions WHERE blocked=0 ${periodParams.length ? "AND created_at>=datetime('now',?)" : ""}`).get(...periodParams) as { accepted: number; sent: number; failed: number };
   const engagement = getEngagementDashboardData(range, { audience, contentPage: parsePageNumber(query.contentPage), journeyPage: parsePageNumber(query.journeyPage) });
-  const overview = readEngagementOverview(db, range, new Date(), audience);
+  const reportTime = new Date();
+  const overview = readEngagementOverview(db, range, reportTime, audience);
+  const intent = readHighIntent(db, range, audience, reportTime);
   const cv = readCvMetrics(db, range, publishedCv()?.purposes ?? [], audience);
   const requestedType = Array.isArray(query.contentType) ? query.contentType[0] : query.contentType;
   const rawPerformance = readContentPerformance(db, range, { audience, group: !insightsAvailable() && requestedType === "article" ? undefined : requestedType, page: parsePageNumber(query.contentPage) });
@@ -81,12 +85,15 @@ export default async function AdminHomePage({ searchParams }: { searchParams?: P
         <div className={`${styles.headerCoverageItem} ${earlySample ? styles.headerSampleEarly : styles.headerSampleReady}`}><span>Engagement sample</span><strong>{earlySample ? `Early · ${overview.current.sessions} sessions` : `${overview.current.sessions} sessions`}</strong></div>
       </div>
     </div>
-    <section className={styles.engagementPanel} aria-labelledby="engagement-overview">
-      <nav className={styles.rangeTabs} aria-label="Engagement date range">{(["7d", "30d", "90d", "all"] as EngagementRange[]).map((value) => <Link key={value} href={`/admin?range=${value}&audience=${audience}`} aria-current={range === value ? "page" : undefined} className={range === value ? styles.rangeActive : undefined}>{value === "all" ? "All time" : `Last ${value.slice(0, -1)} days`}</Link>)}</nav>
-      <SegmentedLinks label="Session audience" selected={audience} options={Object.entries(audiences).map(([value, label]) => ({
-        value, label, href: `/admin?range=${range}&audience=${value}`,
-      }))} />
+    <section className={styles.engagementPanel} aria-label="Session analytics">
+      <div className={styles.analyticsFilters}>
+        <nav className={styles.rangeTabs} aria-label="Engagement date range">{(["7d", "30d", "90d", "all"] as EngagementRange[]).map((value) => <Link key={value} href={`/admin?range=${value}&audience=${audience}`} aria-current={range === value ? "page" : undefined} className={range === value ? styles.rangeActive : undefined}>{value === "all" ? "All time" : `Last ${value.slice(0, -1)} days`}</Link>)}</nav>
+        <SegmentedLinks label="Session audience" selected={audience} options={Object.entries(audiences).map(([value, label]) => ({
+          value, label, href: `/admin?range=${range}&audience=${value}`,
+        }))} />
+      </div>
       <p className={styles.coverageNote}>All analytics use sessions started in this period. Published and draft counts are all-time totals.</p>
+      <HighIntentPanel data={intent} period={periodLabel} audience={audiences[audience]} />
       <EngagementOverview data={overview} range={range} />
       <details className={styles.countingDetails}>
         <summary>How this is counted <span className={styles.disclosureIcon} aria-hidden="true" /></summary>

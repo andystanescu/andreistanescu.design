@@ -3,6 +3,18 @@
 .header h2{margin:0;color:var(--text-primary);font:600 14px/20px var(--font-family-body)}
 .header p{margin:0;color:var(--text-tertiary);font:400 11px/16px var(--font-family-body);text-align:right}
 .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.intentGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));font-variant-numeric:tabular-nums}
+.intentGrid .cell:first-child .value{color:var(--text-accent)}
+.intentGrid .cell:nth-child(n+4){border-top:1px solid var(--border-default);background:var(--bg-subtle)}
+.intentGrid .cell:nth-child(4){border-left:0}
+.intentGrid .cell:nth-child(n+4) .value{font-size:1.25rem;line-height:1.4}
+.intentPanel{container-type:inline-size}
+@container(max-width:42rem){
+  .intentGrid{grid-template-columns:1fr}
+  .intentGrid .cell{border-left:0;padding:var(--space-150) var(--space-200)}
+  .intentGrid .cell+.cell{border-top:1px solid var(--border-default)}
+  .intentGrid .cellTop{flex-direction:row;align-items:center;justify-content:space-between}
+}
 .cell{display:flex;flex-direction:column;gap:var(--space-100);min-width:0;padding:var(--space-200) var(--space-300);border-left:1px solid var(--border-default)}
 .cell:first-child{border-left:0}
 .cellTop,.labelGroup,.numberRow{display:flex;min-width:0}

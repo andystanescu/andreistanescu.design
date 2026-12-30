@@ -128,3 +128,5 @@
   .cvTable th { grid-column: 1 / -1; }
   .cvTable td::before { content: attr(data-label); display: block; color: var(--text-secondary); font-weight: 400; font-size: var(--space-150); }
 }
+.analyticsFilters{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-200)}
+.analyticsFilters>nav{min-width:0;max-width:100%}
