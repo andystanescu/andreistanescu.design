@@ -43,6 +43,16 @@ test("service reporting metadata survives disablement and removal in both dashbo
       const performance = renderToStaticMarkup(React.createElement(ContentPerformance, { data, range: "all", titles: {}, editLinks: {}, journeyPage: 1, reporting }));
       assert.match(performance, /Services/);
       assert.match(performance, /Supporting evidence selected/);
+      assert.match(performance, /High intent<\/span><span>Contribution rate/);
+      assert.match(performance, /Insufficient data .*1 of 20 eligible sessions/);
+      for (const label of ["Consumption", "Direct intent", "Assisted intent", "Direct enquiries", "Assisted enquiries", "Direct CV downloads", "Assisted CV downloads"]) {
+        assert.ok(performance.includes(label), label);
+      }
+      const item = data.groups.find(group => group.group === "service").items[0];
+      Object.assign(item, { sessions: 20, eligibleViews: 20, highIntentSessions: 9, intentDirect: 2, intentAssisted: 3, intentContributionRate: 0.25 });
+      const qualified = renderToStaticMarkup(React.createElement(ContentPerformance, { data, range: "all", titles: {}, editLinks: {}, journeyPage: 1, reporting }));
+      assert.equal(qualified.match(/<strong>25%<\/strong><small>5 of 20 eligible sessions/g)?.length, 2);
+      assert.match(qualified, /High-intent sessions<\/span><strong>9<\/strong>/);
       const journeys = renderToStaticMarkup(React.createElement(VisitorJourneys, { journeys: [journey], total: 1, page: 1, pageSize: 10, range: "all", contentType: null, contentPage: 1, titles: {}, reporting }));
       assert.match(journeys, /Service/);
       assert.match(journeys, /Evidence selected/);

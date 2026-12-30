@@ -2,6 +2,8 @@ import Link from "next/link";
 import { db } from "@/lib/db";
 import { listSubmissions } from "@/lib/submissions";
 import { DashboardGreeting } from "@/components/admin/DashboardGreeting/DashboardGreeting";
+import { CountingDetails } from "@/components/admin/EngagementOverview/CountingDetails";
+import { CvActivity } from "@/components/admin/EngagementOverview/CvActivity";
 import { EngagementOverview } from "@/components/admin/EngagementOverview/EngagementOverview";
 import { ContentPerformance } from "@/components/admin/ContentPerformance/ContentPerformance";
 import { VisitorJourneys } from "@/components/admin/VisitorJourneys/VisitorJourneys";
@@ -95,47 +97,18 @@ export default async function AdminHomePage({ searchParams }: { searchParams?: P
       <p className={styles.coverageNote}>All analytics use sessions started in this period. Published and draft counts are all-time totals.</p>
       <HighIntentPanel data={intent} period={periodLabel} audience={audiences[audience]} />
       <EngagementOverview data={overview} range={range} />
-      <details className={styles.countingDetails}>
-        <summary>How this is counted <span className={styles.disclosureIcon} aria-hidden="true" /></summary>
-        <div className={styles.countingContent}>
-          <p><strong>Sessions.</strong> A session follows one browser tab. New visits start a fresh session after 30 minutes without activity. Earlier sessions retain their original boundaries. The audience filter applies across all reports. Of the sessions in this range, {engagement.counts.uncertain} remain uncertain and {engagement.counts.likelyBot + engagement.counts.verifiedBot} are classified as automation ({engagement.counts.verifiedBot} verified, {engagement.counts.likelyBot} likely). Classification is a best-effort estimate, not identity verification.</p>
-          <p><strong>Enquiries.</strong> The overview counts accepted forms linked to selected sessions. Email status is tracked separately. Across all submissions received in this period, excluding blocked forms, {inbox.accepted} were accepted, {inbox.sent} notifications sent and {inbox.failed} failed. These inbox totals include unlinked submissions.</p>
-          <p><strong>Comparisons.</strong> Where shown, the percentage compares counts with the preceding period of equal length. Comparisons require at least 20 sessions in both periods, at least 20 in both metric counts, the same measurement rules across both periods, and an earliest recorded session before the comparison period. This does not guarantee uninterrupted tracking.</p>
-          <p><strong>Engagement levels.</strong> New sessions require attentive activity or a meaningful action for exploration; page count and scroll alone do not qualify. Engaged and deep levels combine attentive time with page-type-specific signals. Older sessions retain their original classifications, which used different exploration rules. These levels indicate evidence, not proof that all content was read.</p>
-          <p><strong>Attention and scroll.</strong> Attentive active time accrues while a tab is visible and focused after recent user input. Scroll reach is the deepest page position recorded; 100% means the page end was reached, not that it was fully consumed.</p>
-          <p><strong>Journeys and portfolio exploration.</strong> Journey elapsed time spans the first to last recorded event and can include inactive gaps; attentive active time sums the page measurements. {engagement.counts.portfolioExplorers} sessions in this range visited three or more content types (portfolio explorers).</p>
-          <p><strong>Coverage.</strong> {engagement.trackingStart ? `Engagement tracking has data since ${new Date(`${engagement.trackingStart.replace(" ", "T")}Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}; older visits have no attention or depth data.` : "No engagement sessions are available yet. New metrics begin after tracking is deployed; older visits have no attention or depth data."} Browser-side tracking cannot observe crawlers that do not run site scripts.</p>
-        </div>
-      </details>
+      <CountingDetails>
+        <p><strong>Sessions.</strong> A session follows one browser tab. New visits start a fresh session after 30 minutes without activity. Earlier sessions retain their original boundaries. The audience filter applies across all reports. Of the sessions in this range, {engagement.counts.uncertain} remain uncertain and {engagement.counts.likelyBot + engagement.counts.verifiedBot} are classified as automation ({engagement.counts.verifiedBot} verified, {engagement.counts.likelyBot} likely). Classification is a best-effort estimate, not identity verification.</p>
+        <p><strong>Enquiries.</strong> The overview counts accepted forms linked to selected sessions. Email status is tracked separately. Across all submissions received in this period, excluding blocked forms, {inbox.accepted} were accepted, {inbox.sent} notifications sent and {inbox.failed} failed. These inbox totals include unlinked submissions.</p>
+        <p><strong>Comparisons.</strong> Where shown, the percentage compares counts with the preceding period of equal length. Comparisons require at least 20 sessions in both periods, at least 20 in both metric counts, the same measurement rules across both periods, and an earliest recorded session before the comparison period. This does not guarantee uninterrupted tracking.</p>
+        <p><strong>Engagement levels.</strong> New sessions require attentive activity or a meaningful action for exploration; page count and scroll alone do not qualify. Engaged and deep levels combine attentive time with page-type-specific signals. Older sessions retain their original classifications, which used different exploration rules. These levels indicate evidence, not proof that all content was read.</p>
+        <p><strong>Attention and scroll.</strong> Attentive active time accrues while a tab is visible and focused after recent user input. Scroll reach is the deepest page position recorded; 100% means the page end was reached, not that it was fully consumed.</p>
+        <p><strong>Journeys and portfolio exploration.</strong> Journey elapsed time spans the first to last recorded event and can include inactive gaps; attentive active time sums the page measurements. {engagement.counts.portfolioExplorers} sessions in this range visited three or more content types (portfolio explorers).</p>
+        <p><strong>Coverage.</strong> {engagement.trackingStart ? `Engagement tracking has data since ${new Date(`${engagement.trackingStart.replace(" ", "T")}Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}; older visits have no attention or depth data.` : "No engagement sessions are available yet. New metrics begin after tracking is deployed; older visits have no attention or depth data."} Browser-side tracking cannot observe crawlers that do not run site scripts.</p>
+      </CountingDetails>
     </section>
     <ContentPerformance audience={audience} data={contentPerformance} range={range} titles={contentTitles} editLinks={contentEditLinks} journeyPage={engagement.journeyPage} reporting={reporting} />
-    <section className={styles.panel} aria-labelledby="cv-activity">
-      <div className={styles.panelHeader}>
-        <h2 className="heading-03" id="cv-activity">CV activity</h2>
-        <span className={styles.panelNote}>{periodLabel}</span>
-      </div>
-      <div className={styles.cvTable}>
-        <table aria-label="CV activity by purpose">
-          <thead><tr><th scope="col">Version</th><th scope="col">Selections</th><th scope="col">CV previews</th><th scope="col">PDF previews</th><th scope="col">PDFs served</th><th scope="col">External redirects</th></tr></thead>
-          <tbody>{[...cv.rows, cv.totals].map((row, index) => <tr key={index === cv.rows.length ? "totals" : "purpose-" + row.id}>
-            <th scope="row">{row.name}</th>
-            <td data-label="Selections">{row.cv_select}</td>
-            <td data-label="CV previews">{row.cv_preview}</td>
-            <td data-label="PDF previews">{row.cv_pdf_preview}</td>
-            <td data-label="PDFs served">{row.download}</td><td data-label="External redirects">{row.cv_redirect}</td>
-          </tr>)}</tbody>
-        </table>
-      </div>
-      <details className={styles.countingDetails}>
-        <summary>How this is counted <span className={styles.disclosureIcon} aria-hidden="true" /></summary>
-        <div className={styles.countingContent}>
-          <p>These counts measure actions. Repeat visits count again. Signed-in admin activity is excluded.</p>
-          <p>Selections count changes in either purpose menu. CV previews count visible CV page loads, including direct visits. PDF previews count openings of the PDF panel.</p>
-          <p>PDFs served count successful responses. External redirects count handoffs to another site. Neither confirms a file was saved.</p>
-          <p>{cv.unlinked} CV actions recorded in this period have no session link and are excluded from the table. Older download records can include redirects.</p>
-        </div>
-      </details>
-    </section>
+    <CvActivity data={cv} period={periodLabel} />
     <VisitorJourneys audience={audience} journeys={engagement.journeys} total={engagement.journeyTotal} page={engagement.journeyPage} pageSize={engagement.journeyPageSize} range={range} contentType={contentPerformance.selectedGroup} contentPage={contentPerformance.page} titles={contentTitles} reporting={reporting} />
     <section className={`${styles.panel} ${styles.actionQueue}`} aria-labelledby="action-queue">
       <div className={styles.panelHeader}><h2 id="action-queue" className="heading-03">Needs attention</h2><span className={styles.panelNote}>Publishing, content quality, metadata and incoming submissions</span></div>
