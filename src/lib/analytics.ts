@@ -1,3 +1,4 @@
+import { readJourneyAccess } from "@/lib/journeyAccess";
 import { audienceSql, type Audience } from "@/lib/engagementOverview";
 import { db } from "@/lib/db";
 import { createHmac, randomUUID } from "crypto";
@@ -100,7 +101,7 @@ export function recordEngagementBatch(sessionId: string, events: EngagementInput
       if (!( ["page_view", "interaction", "attention", "depth", "chapter_view", "action", "navigation", "exposure_ready", "exposure_seen", "exposure_attended", "exposure_return"] as string[]).includes(event.type)) continue;
       const contentId = (typeof event.contentId === "string" ? event.contentId : "").slice(0, 100);
       const detail = (typeof event.detail === "string" ? event.detail : "").replace(/[\r\n\u0000-\u001f]/g, " ").slice(0, 120);
-      if (event.type === "action" && ["contact_submission", "cv_served", "cv_redirect", "cv_preview", "cv_select", "cv_pdf_preview"].includes(detail) && !serverVerified) continue;
+      if (event.type === "action" && ["case_unlock", "contact_submission", "cv_served", "cv_redirect", "cv_preview", "cv_select", "cv_pdf_preview"].includes(detail) && !serverVerified) continue;
       if (event.type === "navigation" && !canonicalPageKey(detail)) continue;
       const value = Number.isFinite(event.value) ? Math.max(0, Math.min(event.type === "attention" ? 60 : 100, Math.floor(event.value || 0))) : 0;
       const existingPage = db.prepare("SELECT max_depth FROM engagement_pages WHERE session_id = ? AND page_key = ?").get(sessionId, pageKey) as { max_depth: number } | undefined;
@@ -110,11 +111,12 @@ export function recordEngagementBatch(sessionId: string, events: EngagementInput
       const inserted = insertEvent.run(event.eventId, sessionId, pageKey, event.type, event.contentType, contentId, detail, value).changes > 0;
       if (!inserted) continue;
       recorded = true;
-      addSessionPage.run(sessionId, pageKey, (typeof event.title === "string" ? event.title : "").slice(0, 180), event.contentType, contentId);
+      addSessionPage.run(sessionId, pageKey, (typeof event.title === "string" ? event.title : "").slice(0, 180), event.contentType,
+        event.type === "action" && detail === "case_unlock" ? pageKey.slice("/work/".length) : contentId);
       const chapter = event.type === "chapter_view" ? 1 : 0;
       const interaction = event.type === "interaction" || (event.type === "action" && !["cv_preview", "cv_served", "cv_redirect"].includes(detail)) ? 1 : 0;
       const page = db.prepare("SELECT content_type, active_seconds, max_depth, chapter_count, interaction_count FROM engagement_pages WHERE session_id = ? AND page_key = ?").get(sessionId, pageKey) as { content_type: string; active_seconds: number; max_depth: number; chapter_count: number; interaction_count: number };
-      const meaningfulAction = version >= MEASUREMENT_VERSION && Boolean(db.prepare("SELECT 1 FROM engagement_events WHERE session_id=? AND page_key=? AND event_type='action' AND detail IN ('category_filter','evidence_open','related_open','chapter_navigation','contact_cta','cv_download','contact_submission') LIMIT 1").get(sessionId, pageKey));
+      const meaningfulAction = version >= MEASUREMENT_VERSION && Boolean(db.prepare("SELECT 1 FROM engagement_events WHERE session_id=? AND page_key=? AND event_type='action' AND detail IN ('case_unlock','category_filter','evidence_open','related_open','chapter_navigation','contact_cta','cv_download','contact_submission') LIMIT 1").get(sessionId, pageKey));
       const attendedSection = version >= MEASUREMENT_VERSION && Boolean(db.prepare("SELECT 1 FROM engagement_events WHERE session_id=? AND page_key=? AND event_type='exposure_attended' LIMIT 1").get(sessionId, pageKey));
       updatePage.run(event.type === "attention" ? value : 0, event.type === "depth" ? value : 0, chapter, interaction, pageEngagement({ ...page, active_seconds: page.active_seconds + (event.type === "attention" ? value : 0), max_depth: Math.max(page.max_depth, event.type === "depth" ? value : 0), chapter_count: page.chapter_count + chapter, interaction_count: page.interaction_count + interaction }, version, meaningfulAction, attendedSection, extensionRules), sessionId, pageKey);
       if (event.type === "page_view") db.prepare("UPDATE engagement_sessions SET page_count = (SELECT COUNT(*) FROM engagement_pages WHERE session_id = ?), last_seen_at = datetime('now') WHERE session_id = ?").run(sessionId, sessionId);
@@ -234,6 +236,7 @@ export function getEngagementDashboardData(range: EngagementRange, options: { au
       source: session.source,
       country: session.country,
       classification: session.actor_class,
+      access: readJourneyAccess(db, session.session_id),
       measurementVersion: session.measurement_version,
       engagement: session.engagement_level,
       started: session.started_at,

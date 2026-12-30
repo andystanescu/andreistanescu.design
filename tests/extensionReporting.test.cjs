@@ -18,14 +18,14 @@ test("service reporting metadata survives disablement and removal in both dashbo
   const { createExtensionReporting } = load("src/lib/database/migrations/0011-extension-reporting.ts");
   const { registerReporting, readReporting } = load("src/platform/extensions/reporting.ts");
   const labels = load("src/platform/extensions/reportingLabels.ts");
-  const { readContentPerformance } = load("src/lib/contentPerformance.ts", { "./engagementOverview.ts": require("../src/lib/engagementOverview.ts"), "../platform/extensions/reporting.ts": { readReporting } });
+  const { readContentPerformance } = load("src/lib/contentPerformance.ts", { "./highIntent.ts": require("../src/lib/highIntent.ts"), "./engagementOverview.ts": require("../src/lib/engagementOverview.ts"), "../platform/extensions/reporting.ts": { readReporting } });
   createExtensionReporting(db);
   db.exec(`CREATE TABLE engagement_sessions (session_id TEXT, actor_class TEXT, started_at TEXT, measurement_version INTEGER);
     CREATE TABLE engagement_pages (id INTEGER PRIMARY KEY, session_id TEXT, page_key TEXT, title TEXT, content_type TEXT, content_id TEXT, active_seconds INTEGER, max_depth INTEGER, engagement_level TEXT, last_seen_at TEXT);
-    CREATE TABLE engagement_events (id INTEGER PRIMARY KEY, session_id TEXT, page_key TEXT, event_type TEXT, detail TEXT, value INTEGER DEFAULT 0);
+    CREATE TABLE engagement_events (id INTEGER PRIMARY KEY, session_id TEXT, page_key TEXT, event_type TEXT, detail TEXT, value INTEGER DEFAULT 0, content_type TEXT DEFAULT 'page', created_at TEXT DEFAULT (datetime('now')));
     INSERT INTO engagement_sessions VALUES ('a','likely_human',datetime('now'),2);
     INSERT INTO engagement_pages VALUES (1,'a','/services/design','Design','service','design',50,80,'engaged',datetime('now'));
-    INSERT INTO engagement_events VALUES (1,'a','/services/design','page_view','',0), (2,'a','/services/design','action','evidence_open',0);`);
+    INSERT INTO engagement_events(id,session_id,page_key,event_type,detail,value) VALUES (1,'a','/services/design','page_view','',0), (2,'a','/services/design','action','evidence_open',0);`);
   const metadata = readReporting(db)[0];
   let enabled = true;
   const service = { id: "services", isEnabled: () => enabled, analytics: { detailType: "service", action: { detail: "evidence_open" }, reporting: metadata } };
@@ -33,7 +33,7 @@ test("service reporting metadata survives disablement and removal in both dashbo
   const overrides = { "next/link": ({ children, ...props }) => React.createElement("a", props, children), "@/components/admin/AdminIcon/AdminIcon": { AdminIcon: () => null }, "@/components/EmptyState/EmptyState": emptyState, "@/platform/extensions/reportingLabels": labels, "./ContentPerformance.module.css": {}, "./VisitorJourneys.module.css": {}, "@/lib/journeyContext": { displayJourneyCountry: () => "United Kingdom" } };
   const { ContentPerformance } = load("src/components/admin/ContentPerformance/ContentPerformance.tsx", overrides);
   const { VisitorJourneys } = load("src/components/admin/VisitorJourneys/VisitorJourneys.tsx", overrides);
-  const journey = { source: "Direct", country: "GB", classification: "likely_human", measurementVersion: 2, engagement: "engaged", started: "2026-01-01 00:00:00", duration: 50, activeSeconds: 50, pageCount: 1, views: [{ page_key: "/services/design" }], actionCount: 1, contacted: false, pages: [{ page_key: "/services/design", title: "Design", content_type: "service", active_seconds: 50, max_depth: 80, chapter_count: 0, engagement_level: "engaged", eligible: null, attended: 0 }], actions: [{ page_key: "/services/design", detail: "evidence_open" }] };
+  const journey = { access: [], source: "Direct", country: "GB", classification: "likely_human", measurementVersion: 2, engagement: "engaged", started: "2026-01-01 00:00:00", duration: 50, activeSeconds: 50, pageCount: 1, views: [{ page_key: "/services/design" }], actionCount: 1, contacted: false, pages: [{ page_key: "/services/design", title: "Design", content_type: "service", active_seconds: 50, max_depth: 80, chapter_count: 0, engagement_level: "engaged", eligible: null, attended: 0 }], actions: [{ page_key: "/services/design", detail: "evidence_open" }] };
   try {
     for (const installed of [[service], [service], []]) {
       registerReporting(db, installed);

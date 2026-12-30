@@ -26,6 +26,7 @@ export function HighIntentPanel({ data, period, audience }: {
     ["CV served", data.cvServed.toLocaleString(), "A standard or personalised PDF was served."],
     ["Contact considered", data.contactConsidered.toLocaleString(), `At least ${contactSeconds}s active on Contact after a contact link click.`],
     ["Work compared", data.workCompared.toLocaleString(), `At least ${studySeconds}s active on each of ${distinctStudies} different case studies.`],
+    ["Case study unlocked", data.unlocked.toLocaleString(), "A private case study accepted a password during this session. Remembered access is excluded."],
   ];
   return <section className={`${styles.card} ${styles.intentPanel}`} aria-labelledby="high-intent">
     <header className={styles.header}>

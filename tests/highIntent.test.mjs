@@ -13,7 +13,7 @@ function fixture(t) {
   function visit(id, actions, actor = "likely_human", version = 2, offset = "0 days") {
     session.run(id, actor, version, offset);
     for (const action of actions) {
-      const [path, seconds] = Array.isArray(action) ? action : ["/about", 0];
+      const [path, seconds] = Array.isArray(action) ? action : [action === "case_unlock" ? "/work/example" : "/about", 0];
       event.run(crypto.randomUUID(), id, path, seconds ? "attention" : "action",
         path.startsWith("/work/") ? "case_study" : "page", seconds ? "active_attention" : action, seconds);
     }
@@ -56,4 +56,13 @@ test("shared audience, session start, coverage and rate thresholds", t => {
   assert.equal(readHighIntent(db,"7d","likely_human").highIntentRate, null);
   assert.equal(readHighIntent(db,"7d","uncertain").highIntent, 0);
   assert.equal(readHighIntent(db,"30d").enquiryRateAfterIntent, 0);
+});
+
+test("fresh unlocks qualify once per session and only before an enquiry", t => {
+  const { db, visit } = fixture(t);
+  visit("first", ["case_unlock","case_unlock","contact_submission"]);
+  visit("late", ["contact_submission","case_unlock"]);
+  visit("overlap", ["case_unlock","cv_served"]);
+  const result = readHighIntent(db, "all");
+  assert.deepEqual([result.highIntent,result.unlocked,result.cvServed,result.convertedAfterIntent], [2,2,1,1]);
 });

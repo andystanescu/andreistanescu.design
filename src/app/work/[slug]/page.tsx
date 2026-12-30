@@ -13,7 +13,7 @@ import { TableOfContents } from "@/components/TableOfContents/TableOfContents";
 import styles from "./case-study.module.css";
 import { CaseStudyPasswordGate } from "@/components/CaseStudyPasswordGate/CaseStudyPasswordGate";
 import { ContentViewTracker } from "@/components/ContentViewTracker/ContentViewTracker";
-import { caseStudyAccessCookieName, verifyCaseStudyAccessToken } from "@/lib/caseStudyAccess";
+import { passwordEntries, caseStudyAccessCookieName, verifyCaseStudyAccessToken } from "@/lib/caseStudyAccess";
 import { contentMetadata, absoluteUrl } from "@/lib/seo";
 import { getSettings } from "@/lib/settings";
 import { displayDate } from "@/lib/dateUtils";
@@ -67,8 +67,7 @@ export default async function CaseStudyDetailPage({ params, searchParams }: { pa
   const rawPublishedAt = "published_at" in study && typeof study.published_at === "string" ? study.published_at : "";
   const publishedAt = rawPublishedAt ? displayDate(rawPublishedAt) : "";
   const publicationDetails = [publishedAt, study.year].filter(Boolean).join(" · ");
-  let passwordHashes: string[] = [];
-  try { const parsed = JSON.parse(study.password_hashes || "[]"); passwordHashes = Array.isArray(parsed) ? parsed.map((value) => typeof value === "string" ? value : value && typeof value === "object" && typeof value.hash === "string" ? value.hash : null).filter((value): value is string => Boolean(value)) : []; } catch { passwordHashes = []; }
+  const passwordHashes = passwordEntries(study.password_hashes).map(entry => entry.hash);
   const accessToken = cookieStore.get(caseStudyAccessCookieName(study.slug))?.value;
   const accessGranted = preview || !study.password_required || verifyCaseStudyAccessToken(accessToken, study.slug, passwordHashes);
   const overview = parseCaseStudyOverview(study.overview);

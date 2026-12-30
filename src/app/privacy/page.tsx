@@ -27,6 +27,7 @@ export default function PrivacyPage() {
         </p>
         <h1 className="display-small">{page.title}</h1>
         <RichContent html={page.body} />
+        <p>Unlocking a private case study sets a cookie for up to 30 days. The site owner can see which password label was used alongside your activity on this site, including return visits while the cookie is valid. Clearing the cookie stops future associations. Earlier visits remain in the analytics history. Analytics does not store the password.</p>
       </main>
       <Footer />
     </>

@@ -1,21 +1,31 @@
+import { intentTimeline } from "./highIntent.ts";
 import type { DatabaseSync } from "node:sqlite";
 import { audienceSql, type Audience, type OverviewRange } from "./engagementOverview.ts";
 import { readReporting } from "../platform/extensions/reporting.ts";
 
 export type ContentGroup = string;
-export type PerformanceItem = { group: ContentGroup; pageKey: string; contentType: string; contentId: string; title: string; sessions: number; engaged: number; deep: number; medianAttention: number | null; depth25: number; depth50: number; depth75: number; depth90: number; reachedEnd: number; exposurePercent: number | null; measuredSessions: number; outcomeMeasured: number; outcomesReached: number; returns: number; trackedSessions: number; onward: number; evidenceOpened: number; relatedOpened: number; contactClicks: number; cvClicks: number; submissionSessions: number; cvSessions: number; cvDirect: number; contactDirect: number };
+const emptySignals = {
+  eligibleViews: 0, highIntentSessions: 0, intentDirect: 0, intentAssisted: 0,
+  onward: 0, evidenceOpened: 0, relatedOpened: 0, contactClicks: 0, cvClicks: 0,
+  submissionSessions: 0, cvSessions: 0, cvDirect: 0, contactDirect: 0,
+};
+type PageSignals = typeof emptySignals;
+type PageSummary = { group: ContentGroup; pageKey: string; contentType: string; contentId: string; title: string; sessions: number; engaged: number; deep: number; medianAttention: number | null; depth25: number; depth50: number; depth75: number; depth90: number; reachedEnd: number; exposurePercent: number | null; measuredSessions: number; outcomeMeasured: number; outcomesReached: number; returns: number; trackedSessions: number };
+export type PerformanceItem = PageSummary & PageSignals & { intentContributionRate: number | null };
 export type PerformanceGroup = { group: ContentGroup; itemCount: number; sessions: number; engaged: number; medianAttention: number | null; items: PerformanceItem[] };
 export type ContentPerformanceData = { groups: PerformanceGroup[]; selectedGroup: ContentGroup | null; page: number; pageSize: number; total: number };
 
 /** Rank page-level engagement within each type, using the dashboard audience. */
-export function readContentPerformance(db: DatabaseSync, range: OverviewRange, options: { audience?: Audience; group?: string; page?: number } = {}): ContentPerformanceData {
+export function readContentPerformance(db: DatabaseSync, range: OverviewRange, options: { now?: Date; audience?: Audience; group?: string; page?: number } = {}): ContentPerformanceData {
   const reporting = readReporting(db);
   const groups = ["case_study", "article", ...reporting.map((item) => item.contentType), "general"];
   const selectedGroup = groups.find((group) => group === options.group) ?? null;
   // Reporting types are validated identifiers before being interpolated here.
   const groupCase = `CASE WHEN p.content_type IN (${groups.filter((group) => group !== "general").map((group) => `'${group}'`).join(",")}) THEN p.content_type ELSE 'general' END`;
-  const timeClause = range === "all" ? "" : " AND s.started_at >= datetime('now', ?)";
-  const params = range === "all" ? [] : [`-${range.slice(0, -1)} days`];
+  const now = options.now ?? new Date();
+  const timeline = intentTimeline(range, options.audience ?? "combined", now);
+  const timeClause = " AND s.started_at <= datetime(?) AND (? IS NULL OR s.started_at >= datetime(?))";
+  const params = timeline.windowParams;
   const base = `SELECT p.session_id, p.page_key, p.title, p.content_type, p.content_id, p.active_seconds, p.max_depth, p.engagement_level, p.last_seen_at, p.id, s.measurement_version, ${groupCase} AS content_group
     FROM engagement_pages p JOIN engagement_sessions s ON s.session_id=p.session_id
     WHERE s.actor_class ${audienceSql(options.audience)}${timeClause}`;
@@ -66,33 +76,50 @@ export function readContentPerformance(db: DatabaseSync, range: OverviewRange, o
       FROM ranked_attention GROUP BY content_group, page_key
     ), numbered AS (
       SELECT *, ROW_NUMBER() OVER (PARTITION BY contentGroup ORDER BY engaged DESC, sessions DESC, pageKey ASC) AS item_rank FROM aggregated
-    ) SELECT * FROM numbered WHERE item_rank BETWEEN ? AND ? ${groupFilter.replace("content_group", "contentGroup")} ORDER BY contentGroup, item_rank`).all(...params, first, last, ...(selectedGroup ? [selectedGroup] : [])) as Array<Omit<PerformanceItem, "group" | "onward" | "evidenceOpened" | "relatedOpened" | "contactClicks" | "cvClicks" | "submissionSessions" | "cvSessions" | "cvDirect" | "contactDirect"> & { contentGroup: ContentGroup }>;
+    ) SELECT * FROM numbered WHERE item_rank BETWEEN ? AND ? ${groupFilter.replace("content_group", "contentGroup")} ORDER BY contentGroup, item_rank`).all(...params, first, last, ...(selectedGroup ? [selectedGroup] : [])) as Array<Omit<PageSummary, "group"> & { contentGroup: ContentGroup }>;
 
   const pageKeys = items.map((item) => item.pageKey);
   const actionDetails = [...new Set(reporting.map((item) => item.actionDetail))];
-  const signals = pageKeys.length ? db.prepare(`SELECT e.page_key AS pageKey,
-    COUNT(DISTINCT CASE WHEN e.event_type='page_view' AND EXISTS (SELECT 1 FROM engagement_events later WHERE later.session_id=e.session_id AND later.event_type='page_view' AND later.id>e.id AND later.page_key<>e.page_key) THEN e.session_id END) AS onward,
-    COUNT(DISTINCT CASE WHEN s.measurement_version>=2 AND e.event_type='action' AND e.detail IN (${actionDetails.length ? actionDetails.map(() => "?").join(",") : "NULL"}) THEN e.session_id END) AS evidenceOpened,
-    COUNT(DISTINCT CASE WHEN s.measurement_version>=2 AND e.event_type='action' AND e.detail='related_open' THEN e.session_id END) AS relatedOpened,
-    COUNT(DISTINCT CASE WHEN s.measurement_version>=2 AND e.event_type='action' AND e.detail='contact_cta' THEN e.session_id END) AS contactClicks,
-    COUNT(DISTINCT CASE WHEN s.measurement_version>=2 AND e.event_type='action' AND e.detail='cv_download' THEN e.session_id END) AS cvClicks,
-    COUNT(DISTINCT CASE WHEN s.measurement_version>=2 AND e.event_type='action' AND e.detail='contact_submission' THEN e.session_id END) AS contactDirect,
-    COUNT(DISTINCT CASE WHEN s.measurement_version>=2 AND e.event_type='action' AND e.detail='cv_served' THEN e.session_id END) AS cvDirect,
-    COUNT(DISTINCT CASE WHEN s.measurement_version>=2 AND e.event_type='page_view' AND EXISTS (
-      SELECT 1 FROM engagement_events conversion WHERE conversion.session_id=e.session_id AND conversion.id>e.id
-        AND conversion.page_key<>e.page_key AND conversion.event_type='action' AND conversion.detail='contact_submission'
-    ) THEN e.session_id END) AS submissionSessions,
-    COUNT(DISTINCT CASE WHEN s.measurement_version>=2 AND e.event_type='page_view' AND EXISTS (
-      SELECT 1 FROM engagement_events conversion WHERE conversion.session_id=e.session_id AND conversion.id>e.id
-        AND conversion.page_key<>e.page_key AND conversion.event_type='action' AND conversion.detail='cv_served'
-    ) THEN e.session_id END) AS cvSessions
-    FROM engagement_events e JOIN engagement_sessions s ON s.session_id=e.session_id WHERE s.actor_class ${audienceSql(options.audience)}${timeClause} AND e.page_key IN (${pageKeys.map(() => "?").join(",")}) GROUP BY e.page_key`).all(...actionDetails, ...params, ...pageKeys) as Array<{ pageKey: string; onward: number; evidenceOpened: number; relatedOpened: number; contactClicks: number; cvClicks: number; submissionSessions: number; cvSessions: number; cvDirect: number; contactDirect: number }> : [];
-  const byKey = new Map(signals.map((signal) => [signal.pageKey, signal]));
+  // Restrict the displayed pages only after computing milestones across the whole journey.
+  const signals = pageKeys.length ? db.prepare(`${timeline.sql}, visits AS (
+    SELECT e.session_id, e.page_key, e.measurement_version, MIN(CASE WHEN e.event_type='page_view' THEN e.id END) AS viewed,
+      MAX(e.id=first_intent) AS intent_here, MAX(e.id=first_cv) AS cv_here, MAX(e.id=first_enquiry) AS enquiry_here,
+      MAX(e.event_type='action' AND e.detail IN (${actionDetails.length ? actionDetails.map(() => "?").join(",") : "NULL"})) AS evidence,
+      MAX(e.event_type='action' AND e.detail='related_open') AS related,
+      MAX(e.event_type='action' AND e.detail='contact_cta') AS contact_click_here,
+      MAX(e.event_type='action' AND e.detail='cv_download') AS cv_click
+    FROM events e LEFT JOIN qualified USING(session_id) JOIN outcomes USING(session_id)
+    WHERE e.page_key IN (${pageKeys.map(() => "?").join(",")}) GROUP BY e.session_id,e.page_key,e.measurement_version
+  )
+  SELECT page_key AS pageKey,
+    COUNT(CASE WHEN viewed IS NOT NULL THEN first_intent END) AS highIntentSessions,
+    COUNT(CASE WHEN measurement_version>=2 THEN viewed END) AS eligibleViews,
+    COUNT(CASE WHEN viewed<first_intent AND intent_here THEN 1 END) AS intentDirect,
+    COUNT(CASE WHEN viewed<first_intent AND NOT intent_here THEN 1 END) AS intentAssisted,
+    COUNT(CASE WHEN enquiry_here THEN 1 END) AS contactDirect,
+    COUNT(CASE WHEN viewed<first_enquiry AND NOT enquiry_here THEN 1 END) AS submissionSessions,
+    COUNT(CASE WHEN cv_here THEN 1 END) AS cvDirect,
+    COUNT(CASE WHEN viewed<first_cv AND NOT cv_here THEN 1 END) AS cvSessions,
+    COUNT(CASE WHEN evidence THEN 1 END) AS evidenceOpened,
+    COUNT(CASE WHEN related THEN 1 END) AS relatedOpened,
+    COUNT(CASE WHEN contact_click_here THEN 1 END) AS contactClicks,
+    COUNT(CASE WHEN cv_click THEN 1 END) AS cvClicks,
+    COUNT(CASE WHEN EXISTS (SELECT 1 FROM engagement_events later WHERE later.session_id=v.session_id
+      AND later.event_type='page_view' AND later.id>v.viewed AND later.page_key<>v.page_key AND later.created_at<=datetime(?))
+      THEN 1 END) AS onward
+  FROM visits v LEFT JOIN qualified USING(session_id) JOIN outcomes USING(session_id)
+  GROUP BY page_key`).all(...timeline.params, ...actionDetails, ...pageKeys, now.toISOString()) as Array<PageSignals & {pageKey: string}> : [];
+  const byKey = new Map(signals.map(signal => [signal.pageKey, signal]));
   const resultGroups = groups.flatMap((group) => {
     const summary = summaries.find((entry) => entry.contentGroup === group);
     if (!summary || (selectedGroup && group !== selectedGroup)) return [];
     return [{ group, itemCount: summary.itemCount, sessions: summary.sessions, engaged: summary.engaged, medianAttention: summary.medianAttention,
-      items: items.filter((item) => item.contentGroup === group).map(({ contentGroup, ...item }) => ({ ...item, group: contentGroup, onward: byKey.get(item.pageKey)?.onward ?? 0, evidenceOpened: byKey.get(item.pageKey)?.evidenceOpened ?? 0, relatedOpened: byKey.get(item.pageKey)?.relatedOpened ?? 0, contactClicks: byKey.get(item.pageKey)?.contactClicks ?? 0, cvClicks: byKey.get(item.pageKey)?.cvClicks ?? 0, contactDirect: byKey.get(item.pageKey)?.contactDirect ?? 0, cvDirect: byKey.get(item.pageKey)?.cvDirect ?? 0, cvSessions: byKey.get(item.pageKey)?.cvSessions ?? 0, submissionSessions: byKey.get(item.pageKey)?.submissionSessions ?? 0 })) }];
+      items: items.filter((item) => item.contentGroup === group).map(({ contentGroup, ...item }) => {
+        const signal = byKey.get(item.pageKey) ?? emptySignals;
+        const contributions = signal.intentDirect + signal.intentAssisted;
+        return { ...item, group: contentGroup, ...signal,
+          intentContributionRate: signal.eligibleViews >= 20 ? contributions / signal.eligibleViews : null };
+      }) }];
   });
   return { groups: resultGroups, selectedGroup, page, pageSize, total };
 }

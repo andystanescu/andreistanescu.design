@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import { getSessionId } from "@/lib/tabSession";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import styles from "./CaseStudyPasswordGate.module.css";
@@ -16,7 +17,9 @@ export function CaseStudyPasswordGate({ slug, error, onUnlocked }: { slug: strin
     setSubmitting(true);
     setMessage("");
     try {
-      const response = await fetch(`/api/case-studies/${encodeURIComponent(slug)}/unlock`, { method: "POST", body: new FormData(event.currentTarget), headers: { "x-card-unlock": "1" } });
+      const form = new FormData(event.currentTarget);
+      try { form.set("engagementSession", getSessionId()); } catch { /* Access works without tracking. */ }
+      const response = await fetch(`/api/case-studies/${encodeURIComponent(slug)}/unlock`, { method: "POST", body: form, headers: { "x-card-unlock": "1" } });
       const result = await response.json().catch(() => ({}));
       if (!response.ok || !result.unlocked) {
         setMessage(response.status === 401 ? incorrectPassword : result.error || "The password could not be checked. Please try again.");
@@ -29,5 +32,5 @@ export function CaseStudyPasswordGate({ slug, error, onUnlocked }: { slug: strin
       setSubmitting(false);
     }
   }
-  return <section className={`container ${styles.gate}`} aria-labelledby="protected-story-title"><div className={styles.card}><h2 id="protected-story-title" className="heading-02">This case study is private</h2><p className="body-default">It includes work I can’t share publicly. Enter the password I sent you to read it in full.</p>{message && <p className={styles.error} role="alert">{message}</p>}<form action={`/api/case-studies/${encodeURIComponent(slug)}/unlock`} method="POST" autoComplete="off" onSubmit={handleSubmit}><label className={styles.field}><span className="label-small">Password</span><input name="password" type="password" required autoComplete="off" /></label><button type="submit" disabled={submitting}>{submitting ? "Checking…" : "Unlock case study"}</button></form><p className={styles.contactMessage}>Don’t have a password? <Link href="/contact">Get in touch</Link> and I’ll send you one.</p></div></section>;
+  return <section className={`container ${styles.gate}`} aria-labelledby="protected-story-title"><div className={styles.card}><h2 id="protected-story-title" className="heading-02">This case study is private</h2><p className="body-default">It includes work I can’t share publicly. Enter the password I sent you to read it in full.</p><p className="body-small">This browser remembers access for 30 days. I can see the password label alongside this visit and return visits while access is remembered.</p>{message && <p className={styles.error} role="alert">{message}</p>}<form action={`/api/case-studies/${encodeURIComponent(slug)}/unlock`} method="POST" autoComplete="off" onSubmit={handleSubmit}><label className={styles.field}><span className="label-small">Password</span><input name="password" type="password" required autoComplete="off" /></label><button type="submit" disabled={submitting}>{submitting ? "Checking…" : "Unlock case study"}</button></form><p className={styles.contactMessage}>Don’t have a password? <Link href="/contact">Get in touch</Link> and I’ll send you one.</p></div></section>;
 }

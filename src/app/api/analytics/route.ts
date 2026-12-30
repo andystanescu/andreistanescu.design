@@ -1,3 +1,5 @@
+import { db } from "@/lib/db";
+import { recordRememberedAccess } from "@/lib/journeyAccess";
 import { randomUUID } from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { recordAnalyticsEvent, recordUniqueView, recordEngagementBatch, visitorContextFromHeaders, type AnalyticsContentType, type EngagementInputEvent } from "@/lib/analytics";
@@ -15,6 +17,10 @@ export async function POST(request: NextRequest) {
     if (body.sessionId && Array.isArray(body.events)) {
       if (body.events.length > 25) return NextResponse.json({ error: "Too many events" }, { status: 413 });
       const accepted = recordEngagementBatch(body.sessionId, body.events, request.headers.get("user-agent") || "", body.source || "Direct", body.measurementVersion, false, journeyCountryFromHeaders(request.headers));
+      if (accepted && body.events.some(event => event?.type === "page_view")) {
+        try { recordRememberedAccess(db, body.sessionId, request.cookies.getAll()); }
+        catch { console.warn("Could not associate remembered case study access."); }
+      }
       return NextResponse.json({ ok: accepted });
     }
     if (!body.eventType || !body.contentType || !body.contentId || !["article", "case_study"].includes(body.contentType)) return NextResponse.json({ error: "Invalid event" }, { status: 400 });

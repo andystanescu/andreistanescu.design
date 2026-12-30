@@ -45,7 +45,7 @@ test("event processing uses retained rules when the extension is not registered"
   load("src/lib/database/migrations/0001-create-core.ts").createCoreSchema(db);
   load("src/lib/database/migrations/0010-extension-engagement-rules.ts").createExtensionEngagementRules(db);
   const rules = load("src/platform/extensions/engagementRules.ts");
-  const { recordEngagementBatch } = load("src/lib/analytics.ts", { "@/lib/db": { db }, "@/lib/auth": { getSessionSecret: () => "unused" }, "@/lib/engagementOverview": require("../src/lib/engagementOverview.ts"), "@/lib/engagementMeasurement": { hasHumanEvidence: () => true, MEASUREMENT_VERSION: 2 }, "@/lib/journeyContext": { normalizeJourneyCountry: (v) => v, normalizeJourneySource: (v) => v }, "@/platform/extensions/engagementRules": rules });
+  const { recordEngagementBatch } = load("src/lib/analytics.ts", { "@/lib/journeyAccess": { readJourneyAccess: () => [] }, "@/lib/db": { db }, "@/lib/auth": { getSessionSecret: () => "unused" }, "@/lib/engagementOverview": require("../src/lib/engagementOverview.ts"), "@/lib/engagementMeasurement": { hasHumanEvidence: () => true, MEASUREMENT_VERSION: 2 }, "@/lib/journeyContext": { normalizeJourneyCountry: (v) => v, normalizeJourneySource: (v) => v }, "@/platform/extensions/engagementRules": rules });
   const session = randomUUID();
   const event = (type, value, detail = "") => ({ eventId: randomUUID(), type, value, detail, pageKey: "/services/design", contentType: "service", contentId: "design" });
   try {

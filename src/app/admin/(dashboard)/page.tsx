@@ -39,7 +39,7 @@ export default async function AdminHomePage({ searchParams }: { searchParams?: P
   const intent = readHighIntent(db, range, audience, reportTime);
   const cv = readCvMetrics(db, range, publishedCv()?.purposes ?? [], audience);
   const requestedType = Array.isArray(query.contentType) ? query.contentType[0] : query.contentType;
-  const rawPerformance = readContentPerformance(db, range, { audience, group: !insightsAvailable() && requestedType === "article" ? undefined : requestedType, page: parsePageNumber(query.contentPage) });
+  const rawPerformance = readContentPerformance(db, range, { now: reportTime, audience, group: !insightsAvailable() && requestedType === "article" ? undefined : requestedType, page: parsePageNumber(query.contentPage) });
   const contentPerformance = insightsAvailable() ? rawPerformance : { ...rawPerformance, groups: rawPerformance.groups.filter((group) => group.group !== "article") };
   const periodLabel = range === "all" ? "All time" : `Last ${range.slice(0, -1)} days`;
   const trackingStartLabel = engagement.trackingStart

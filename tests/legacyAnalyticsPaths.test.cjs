@@ -20,7 +20,7 @@ test("historical dashboard counts evidence and onward journeys using stored path
       INSERT INTO engagement_pages(session_id, page_key, content_type, content_id, title) VALUES ('one','/services/recorded-path','service','old-id','Service');
       INSERT INTO engagement_events(event_key,session_id,page_key,event_type,detail) VALUES
         ('a','one','/services/recorded-path','page_view',''), ('b','one','/services/recorded-path','action','evidence_open'), ('c','one','/contact','page_view','');`);
-    const { getEngagementDashboardData, recordEngagementBatch, recordAnalyticsEvent } = load("src/lib/analytics.ts", {
+    const { getEngagementDashboardData, recordEngagementBatch, recordAnalyticsEvent } = load("src/lib/analytics.ts", { "@/lib/journeyAccess": { readJourneyAccess: () => [] },
       "@/lib/db": { db }, "@/lib/auth": { getSessionSecret: () => "unused" },
       "@/lib/engagementOverview": require("../src/lib/engagementOverview.ts"), "@/lib/engagementMeasurement": { hasHumanEvidence: () => false, MEASUREMENT_VERSION: 2 },
       "@/lib/journeyContext": { normalizeJourneyCountry: (v) => v, normalizeJourneySource: (v) => v },

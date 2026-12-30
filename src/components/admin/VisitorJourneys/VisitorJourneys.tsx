@@ -9,7 +9,7 @@ import styles from "./VisitorJourneys.module.css";
 
 type Journey = ReturnType<typeof getEngagementDashboardData>["journeys"][number];
 type Props = { audience?: string; journeys: Journey[]; total: number; page: number; pageSize: number; range: EngagementRange; contentType: string | null; contentPage: number; titles: Record<string, string>; reporting?: readonly ExtensionReporting[] };
-const actionLabels: Record<string, string> = { contact_submission: "Enquiry received", contact_cta: "Contact selected", cv_download: "CV download selected", cv_served: "CV PDF served", cv_redirect: "External CV redirect", cv_select: "CV purpose selected", cv_preview: "CV previewed", cv_pdf_preview: "PDF preview opened", related_open: "Related content selected", chapter_navigation: "Chapter selected", category_filter: "Category selected" };
+const actionLabels: Record<string, string> = { case_unlock: "Private case study unlocked", contact_submission: "Enquiry received", contact_cta: "Contact selected", cv_download: "CV download selected", cv_served: "CV PDF served", cv_redirect: "External CV redirect", cv_select: "CV purpose selected", cv_preview: "CV previewed", cv_pdf_preview: "PDF preview opened", related_open: "Related content selected", chapter_navigation: "Chapter selected", category_filter: "Category selected" };
 function duration(value: number) { return value < 60 ? `${value}s` : `${Math.floor(value / 60)}m ${String(value % 60).padStart(2, "0")}s`; }
 function date(value: string) { return new Date(`${value.replace(" ", "T")}Z`).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); }
 function typeName(type: string, labels: ReturnType<typeof reportingLabels>) { return labels.types[type] ?? "General page"; }
@@ -34,8 +34,19 @@ export function VisitorJourneys(props: Props) {
           .map(item => names.get(item.page_key) ?? item.page_key).join(" → ") + (journey.views.length > 50 ? " …" : "");
         const location = `${journey.source} · ${displayJourneyCountry(journey.country)}`;
         return <details className={styles.journey} key={`${journey.started}-${index}`}>
-          <summary className={styles.summary}><ExpandIcon /><span className={styles.when}><strong>{date(journey.started)}</strong><small>{location}</small></span><span className={styles.source} title={location}>{location}</span><span className={styles.path} title={path}>{path}</span><span className={styles.count}>{journey.pageCount}<span className={styles.pagesWord}> {journey.pageCount === 1 ? "page" : "pages"}</span></span><strong className={styles.attention}><span className={styles.mobileCount}>{journey.pageCount} {journey.pageCount === 1 ? "page" : "pages"} · </span>{duration(journey.activeSeconds)}<span className={styles.activeWord}> active</span></strong><span className={`${styles.tag} ${journey.contacted ? styles.highlight : ""}`}>{outcome}</span></summary>
+          <summary className={styles.summary}><ExpandIcon /><span className={styles.when}><strong>{date(journey.started)}
+            {journey.access.length > 0 && <span className={styles.accessLabel}>
+              {journey.access[0].unlocked ? "Unlocked" : "Remembered"} · {journey.access[0].label}
+              {journey.access.length > 1 && " +" + (journey.access.length - 1)}
+            </span>}
+          </strong><small>{location}</small></span><span className={styles.source} title={location}>{location}</span><span className={styles.path} title={path}>{path}</span><span className={styles.count}>{journey.pageCount}<span className={styles.pagesWord}> {journey.pageCount === 1 ? "page" : "pages"}</span></span><strong className={styles.attention}><span className={styles.mobileCount}>{journey.pageCount} {journey.pageCount === 1 ? "page" : "pages"} · </span>{duration(journey.activeSeconds)}<span className={styles.activeWord}> active</span></strong><span className={`${styles.tag} ${journey.contacted ? styles.highlight : ""}`}>{outcome}</span></summary>
           <div className={styles.detail}>
+            {journey.access.length > 0 && <div className={styles.context}>
+              {journey.access.map((entry, i) => <div key={i}>
+                <strong>{entry.unlocked ? "Unlocked" : "Remembered access"} · {entry.title}</strong> — Password label · {entry.label}
+              </div>)}
+              Password labels identify the access used. Anyone with the password or the same browser could have visited.
+            </div>}
             <p className={styles.context}>{journey.classification === "likely_human" ? "Likely human" : "Uncertain"} · {location} · {date(journey.started)} · {duration(journey.duration)} elapsed</p>
             <p className={styles.explanation}>{journey.views.length ? "The sequence shows up to 50 recorded views including repeat visits." : "No page views recorded. The sequence uses available page activity."} The page count and details below group repeat visits together.</p>
             <div className={styles.stepColumns}><span>Page</span><span>Active attention</span><span>Exposure</span><span>Significant interaction</span></div>
