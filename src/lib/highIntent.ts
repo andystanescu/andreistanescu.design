@@ -1,6 +1,8 @@
 import type { DatabaseSync } from "node:sqlite";
 import { audienceSql, type Audience, type OverviewRange } from "./engagementOverview.ts";
 
+export const signalNames = { cv: "cv_served", contact: "contact_considered", work: "work_compared", unlock: "case_unlock" } as const;
+
 export const highIntentRules = {
   version: 2,
   contactSeconds: 10,
@@ -21,7 +23,7 @@ type IntentCounts = {
 };
 
 /** Shared event order and first qualifying event for the overview and page attribution. */
-export function intentTimeline(range: OverviewRange, audience: Audience, now: Date) {
+export function intentTimeline(range: OverviewRange, audience: Audience, now: Date, sessionIds?: readonly string[]) {
   const start = range === "all" ? null : new Date(now.getTime() - Number(range.slice(0, -1)) * 86_400_000).toISOString();
   const windowParams = [now.toISOString(), start, start];
   const sql = `
@@ -29,6 +31,7 @@ export function intentTimeline(range: OverviewRange, audience: Audience, now: Da
       SELECT session_id, measurement_version FROM engagement_sessions
       WHERE actor_class ${audienceSql(audience)} AND started_at <= datetime(?)
         AND (? IS NULL OR started_at >= datetime(?))
+        ${sessionIds ? `AND session_id IN (${sessionIds.map(() => "?").join(",")})` : ""}
     ), events AS (
       SELECT s.measurement_version, e.session_id, e.id, e.page_key, e.content_type, e.event_type, e.detail, e.value,
         MIN(CASE WHEN e.event_type='action' AND e.detail='contact_submission' THEN e.id END)
@@ -48,7 +51,6 @@ export function intentTimeline(range: OverviewRange, audience: Audience, now: Da
       WINDOW page_order AS (PARTITION BY session_id,page_key ORDER BY id ROWS UNBOUNDED PRECEDING)
     ), milestones AS (
       SELECT session_id,page_key,
-        MIN(CASE WHEN event_type='action' AND detail='cv_served' THEN id END) AS served,
         MIN(CASE WHEN contact_seconds>=? THEN id END) AS considered,
         MIN(CASE WHEN study_seconds>=? THEN id END) AS studied
       FROM running GROUP BY session_id,page_key
@@ -56,7 +58,7 @@ export function intentTimeline(range: OverviewRange, audience: Audience, now: Da
       SELECT session_id, studied, ROW_NUMBER() OVER (PARTITION BY session_id ORDER BY studied) AS position
       FROM milestones WHERE studied IS NOT NULL
     ), triggers AS (
-      SELECT session_id, served AS id, 'cv' AS reason FROM milestones WHERE served IS NOT NULL
+      SELECT session_id, id, 'cv' AS reason FROM running WHERE event_type='action' AND detail='cv_served'
       UNION ALL SELECT session_id, considered, 'contact' FROM milestones WHERE considered IS NOT NULL
       UNION ALL SELECT session_id, studied, 'work' FROM studies WHERE position=?
       UNION ALL SELECT session_id, id, 'unlock' FROM running
@@ -70,7 +72,7 @@ export function intentTimeline(range: OverviewRange, audience: Audience, now: Da
         MIN(CASE WHEN event_type='action' AND detail='cv_served' THEN id END) AS first_cv
       FROM events GROUP BY session_id
     )`;
-  const params = [...windowParams, now.toISOString(), highIntentRules.contactSeconds,
+  const params = [...windowParams, ...(sessionIds ?? []), now.toISOString(), highIntentRules.contactSeconds,
     highIntentRules.studySeconds, highIntentRules.distinctStudies];
   return { sql, params, windowParams };
 }

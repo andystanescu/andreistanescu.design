@@ -22,7 +22,7 @@ test("only verified unlocks qualify and remembered labels do not create views", 
   db.prepare("INSERT INTO case_studies(slug,eyebrow,title,description,password_hashes) VALUES ('demo','','Study','',?)").run(JSON.stringify(entries));
   const deps = {
     "@/lib/auth": { getSessionSecret: () => "test-only", verifySessionToken: token => token === "admin" },
-    "@/lib/db": { db }, "@/lib/engagementOverview": require("../src/lib/engagementOverview.ts"),
+    "@/lib/journeyStages": require("../src/lib/journeyStages.ts"), "@/lib/db": { db }, "@/lib/engagementOverview": require("../src/lib/engagementOverview.ts"),
     "@/lib/engagementMeasurement": { hasHumanEvidence: () => false, MEASUREMENT_VERSION: 2 },
     "@/lib/journeyContext": { normalizeJourneyCountry: v => v, normalizeJourneySource: v => v, journeyCountryFromHeaders: () => "" },
     "@/platform/extensions/engagementRules": load("src/platform/extensions/engagementRules.ts"),
@@ -65,6 +65,14 @@ test("only verified unlocks qualify and remembered labels do not create views", 
   assert.deepEqual(journey.readJourneyAccess(db,second), [{ label: "Second", title: "Study", unlocked: false }]);
   assert.equal(db.prepare("SELECT COUNT(*) n FROM engagement_events WHERE event_type='remembered_access'").get().n,1);
   assert.equal(db.prepare("SELECT COUNT(*) n FROM engagement_pages WHERE session_id=?").get(second).n,1);
+  const filtered = analytics.getEngagementDashboardData("all", { journeyFilters: { stages: [], signals: ["case_unlock"] } });
+  assert.equal(filtered.journeyTotal,1);
+  assert.equal(filtered.journeys[0].access[0].unlocked,true);
+  assert.equal(filtered.counts.humans,2);
+  assert.equal(analytics.getEngagementDashboardData("all",{ journeyFilters: { stages:["enquiry"], signals:[] } }).journeys.length,0);
+  const journeys = analytics.getEngagementDashboardData("all").journeys;
+  assert.equal(journeys.find(j => j.access[0].unlocked).progress.stage, "high_intent");
+  assert.equal(journeys.find(j => !j.access[0].unlocked).progress.firstIntent, null);
   assert.equal(readHighIntent(db,"all").highIntent, 1);
   assert.doesNotMatch(JSON.stringify(db.prepare("SELECT * FROM engagement_events").all()), /Second|\$2[ab]\$/);
   db.exec("UPDATE case_studies SET password_hashes='[]'");

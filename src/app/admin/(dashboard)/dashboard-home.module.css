@@ -48,7 +48,8 @@
 .header h1{margin-top:var(--space-100);margin-bottom:0}
 .dashboardSection{margin-bottom:var(--space-600)}
 .sectionHeading{margin:0 0 var(--space-200);font:600 20px/1.2 var(--font-family-heading);color:var(--text-primary)}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space-300)}
+.stats{display:flex;flex-wrap:wrap;gap:var(--space-400)}
+.stats > .stat{flex:1 0 max-content;min-width:0;max-width:100%;overflow-wrap:anywhere}
 .detailStats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-300)}
 .stat,.metric{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-height:132px;padding:var(--space-300);border:1px solid var(--border-default);border-radius:var(--radius-lg);background:var(--bg-surface);color:var(--text-primary)}
 .stat{transition:border-color .15s ease,transform .15s ease}.stat:hover,.stat:focus-visible{border-color:var(--accent-foundation);transform:translateY(-2px)}
@@ -81,16 +82,16 @@
 .attentionRow{display:flex;align-items:center;gap:var(--space-150);min-height:52px;border-top:1px solid var(--border-default);color:var(--text-primary);font:14px/1.4 var(--font-family-body)}.attentionRow:hover{color:var(--accent-foundation)}.attentionRow span:nth-child(2){flex:1}.alert{display:inline-flex;width:22px;height:22px;align-items:center;justify-content:center;border-radius:var(--radius-full);background:color-mix(in srgb,var(--accent-foundation) 12%,transparent);color:var(--accent-foundation);font-weight:600}
 .attentionDetail{display:block;margin-top:var(--space-50);color:var(--text-tertiary);font:12px/1.35 var(--font-family-body)}.attentionAction{display:block;flex:0 0 auto;color:var(--accent-foundation);font:600 12px/1.3 var(--font-family-body)}.queueMore{border-top:1px solid var(--border-default)}.queueMore summary{display:flex;min-height:48px;align-items:center;cursor:pointer;color:var(--accent-foundation);font:600 13px/1.3 var(--font-family-body)}.queueMore summary:focus-visible{outline:2px solid var(--accent-foundation);outline-offset:3px}
 .quick{display:flex;flex-wrap:wrap;gap:var(--space-200)}.quick a{display:flex;align-items:center;padding:var(--space-150) var(--space-200);border:1px solid var(--border-default);border-radius:var(--radius-md);color:var(--accent-foundation);font:500 14px/1.3 var(--font-family-body);transition:border-color .15s ease,background .15s ease}.quick a:hover,.quick a:focus-visible{border-color:var(--accent-foundation);background:color-mix(in srgb,var(--accent-foundation) 8%,transparent)}
-@media (max-width:900px){.stats,.detailStats{grid-template-columns:repeat(2,minmax(0,1fr))}.visitorGrid{grid-template-columns:1fr;gap:var(--space-400)}}
+@media (max-width:900px){.detailStats{grid-template-columns:repeat(2,minmax(0,1fr))}.visitorGrid{grid-template-columns:1fr;gap:var(--space-400)}}
 @media (max-width:900px){.engagementStats{grid-template-columns:repeat(2,minmax(0,1fr))}.chapterGrid{grid-template-columns:1fr}.journey summary{grid-template-columns:1fr auto}.journey summary strong{grid-column:1}.journey summary time{grid-column:2;grid-row:1}}
 @media (max-width:900px){.actionQueueGrid{grid-template-columns:1fr;gap:var(--space-400)}}
-@media (max-width:560px){.stats,.detailStats{grid-template-columns:1fr}.header{flex-direction:column}.headerCoverage{width:100%;justify-content:flex-start;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-200)}.headerCoverageItem{min-width:0;padding-left:var(--space-150)}.headerCoverageItem:last-child{grid-column:1/-1}.panelHeader{align-items:flex-start;flex-direction:column;gap:var(--space-100)}.readRow{grid-template-columns:30px minmax(0,1fr);padding:var(--space-150) 0}.type,.views{grid-column:2}.readListFooter{align-items:flex-start;flex-direction:column}.readListFooter button{align-self:flex-end}.statValue,.metricValue{font-size:32px}.engagementStats{gap:var(--space-100)}.engagementStat{min-height:120px;padding:var(--space-200)}.analyticsTable{min-width:600px}.journey summary{grid-template-columns:1fr}.journey summary time{grid-column:1;grid-row:auto}.legacyTraffic>summary{align-items:flex-start;flex-direction:column;gap:var(--space-100)}.legacyTrafficContent{padding:var(--space-200) var(--space-150) 0}}
+@media (max-width:560px){.detailStats{grid-template-columns:1fr}.header{flex-direction:column}.headerCoverage{width:100%;justify-content:flex-start;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-200)}.headerCoverageItem{min-width:0;padding-left:var(--space-150)}.headerCoverageItem:last-child{grid-column:1/-1}.panelHeader{align-items:flex-start;flex-direction:column;gap:var(--space-100)}.readRow{grid-template-columns:30px minmax(0,1fr);padding:var(--space-150) 0}.type,.views{grid-column:2}.readListFooter{align-items:flex-start;flex-direction:column}.readListFooter button{align-self:flex-end}.statValue,.metricValue{font-size:32px}.engagementStats{gap:var(--space-100)}.engagementStat{min-height:120px;padding:var(--space-200)}.analyticsTable{min-width:600px}.journey summary{grid-template-columns:1fr}.journey summary time{grid-column:1;grid-row:auto}.legacyTraffic>summary{align-items:flex-start;flex-direction:column;gap:var(--space-100)}.legacyTrafficContent{padding:var(--space-200) var(--space-150) 0}}
 
 /* Card grids use sibling spacing and the shared responsive columns. */
-.engagementStats,.stats,.detailStats{gap:var(--space-400)}
-@media (min-width:1024px){.engagementStats,.stats,.detailStats{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media (min-width:768px) and (max-width:1023px){.engagementStats,.stats,.detailStats{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:767px){.dashboard{gap:var(--space-400)}.engagementStats,.stats,.detailStats{grid-template-columns:minmax(0,1fr);gap:var(--space-300)}.engagementStat,.stat,.metric{padding:var(--space-200);gap:var(--space-150)}}
+.engagementStats,.detailStats{gap:var(--space-400)}
+@media (min-width:1024px){.engagementStats,.detailStats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:768px) and (max-width:1023px){.engagementStats,.detailStats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:767px){.dashboard{gap:var(--space-400)}.stats{gap:var(--space-300)}.engagementStats,.detailStats{grid-template-columns:minmax(0,1fr);gap:var(--space-300)}.engagementStat,.stat,.metric{padding:var(--space-200);gap:var(--space-150)}}
 
 @media (max-width:767px){
   .actionQueueColumn{display:flex;flex-direction:column;gap:var(--space-150)}

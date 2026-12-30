@@ -1,3 +1,4 @@
+import { parseJourneyFilters } from "@/lib/journeyStages";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { listSubmissions } from "@/lib/submissions";
@@ -10,6 +11,8 @@ import { VisitorJourneys } from "@/components/admin/VisitorJourneys/VisitorJourn
 import { EmptyState } from "@/components/EmptyState/EmptyState";
 import { readContentPerformance } from "@/lib/contentPerformance";
 import { audiences, readEngagementOverview } from "@/lib/engagementOverview";
+import { readDropOff } from "@/lib/dropOff";
+import { DropOffPanel } from "@/components/admin/EngagementOverview/DropOffPanel";
 import { readHighIntent } from "@/lib/highIntent";
 import { HighIntentPanel } from "@/components/admin/EngagementOverview/HighIntentPanel";
 import { SegmentedLinks } from "@/components/admin/SegmentedToggle/SegmentedToggle";
@@ -25,7 +28,7 @@ import { isValidSlug, metadataIssues, stripMarkup } from "@/lib/dashboardContent
 
 export const dynamic = "force-dynamic";
 
-export default async function AdminHomePage({ searchParams }: { searchParams?: Promise<{ audience?: string; range?: string; contentType?: string | string[]; contentPage?: string | string[]; journeyPage?: string | string[] }> }) {
+export default async function AdminHomePage({ searchParams }: { searchParams?: Promise<{ audience?: string; range?: string; contentType?: string | string[]; contentPage?: string | string[]; journeyStage?: string | string[]; journeySignal?: string | string[]; journeyPage?: string | string[] }> }) {
   const query = searchParams ? await searchParams : {};
   const insightsAvailable = () => installedExtensions.some((extension) => extension.id === "insights" && extension.isEnabled());
   const rawRange = Array.isArray(query.range) ? query.range[0] : query.range;
@@ -35,9 +38,15 @@ export default async function AdminHomePage({ searchParams }: { searchParams?: P
   const inbox = db.prepare(`SELECT COUNT(*) AS accepted, COUNT(CASE WHEN emailed=1 THEN 1 END) AS sent,
     COUNT(CASE WHEN emailed=0 AND email_error IS NOT NULL THEN 1 END) AS failed
     FROM submissions WHERE blocked=0 ${periodParams.length ? "AND created_at>=datetime('now',?)" : ""}`).get(...periodParams) as { accepted: number; sent: number; failed: number };
-  const engagement = getEngagementDashboardData(range, { audience, contentPage: parsePageNumber(query.contentPage), journeyPage: parsePageNumber(query.journeyPage) });
   const reportTime = new Date();
+  const journeyFilters = parseJourneyFilters(query.journeyStage, query.journeySignal);
+  const journeyParams = new URLSearchParams();
+  for (const stage of journeyFilters.stages) journeyParams.append("journeyStage", stage);
+  for (const signal of journeyFilters.signals) journeyParams.append("journeySignal", signal);
+  const journeyQuery = journeyParams.size ? "&" + journeyParams.toString() : "";
+  const engagement = getEngagementDashboardData(range, { journeyFilters, now: reportTime, audience, contentPage: parsePageNumber(query.contentPage), journeyPage: parsePageNumber(query.journeyPage) });
   const overview = readEngagementOverview(db, range, reportTime, audience);
+  const dropOff = readDropOff(db, range, audience, reportTime);
   const intent = readHighIntent(db, range, audience, reportTime);
   const cv = readCvMetrics(db, range, publishedCv()?.purposes ?? [], audience);
   const requestedType = Array.isArray(query.contentType) ? query.contentType[0] : query.contentType;
@@ -89,9 +98,9 @@ export default async function AdminHomePage({ searchParams }: { searchParams?: P
     </div>
     <section className={styles.engagementPanel} aria-label="Session analytics">
       <div className={styles.analyticsFilters}>
-        <nav className={styles.rangeTabs} aria-label="Engagement date range">{(["7d", "30d", "90d", "all"] as EngagementRange[]).map((value) => <Link key={value} href={`/admin?range=${value}&audience=${audience}`} aria-current={range === value ? "page" : undefined} className={range === value ? styles.rangeActive : undefined}>{value === "all" ? "All time" : `Last ${value.slice(0, -1)} days`}</Link>)}</nav>
+        <nav className={styles.rangeTabs} aria-label="Engagement date range">{(["7d", "30d", "90d", "all"] as EngagementRange[]).map((value) => <Link key={value} href={`/admin?range=${value}&audience=${audience}${journeyQuery}`} aria-current={range === value ? "page" : undefined} className={range === value ? styles.rangeActive : undefined}>{value === "all" ? "All time" : `Last ${value.slice(0, -1)} days`}</Link>)}</nav>
         <SegmentedLinks label="Session audience" selected={audience} options={Object.entries(audiences).map(([value, label]) => ({
-          value, label, href: `/admin?range=${range}&audience=${value}`,
+          value, label, href: `/admin?range=${range}&audience=${value}${journeyQuery}`,
         }))} />
       </div>
       <p className={styles.coverageNote}>All analytics use sessions started in this period. Published and draft counts are all-time totals.</p>
@@ -107,9 +116,10 @@ export default async function AdminHomePage({ searchParams }: { searchParams?: P
         <p><strong>Coverage.</strong> {engagement.trackingStart ? `Engagement tracking has data since ${new Date(`${engagement.trackingStart.replace(" ", "T")}Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}; older visits have no attention or depth data.` : "No engagement sessions are available yet. New metrics begin after tracking is deployed; older visits have no attention or depth data."} Browser-side tracking cannot observe crawlers that do not run site scripts.</p>
       </CountingDetails>
     </section>
-    <ContentPerformance audience={audience} data={contentPerformance} range={range} titles={contentTitles} editLinks={contentEditLinks} journeyPage={engagement.journeyPage} reporting={reporting} />
+    <ContentPerformance journeyQuery={journeyQuery} audience={audience} data={contentPerformance} range={range} titles={contentTitles} editLinks={contentEditLinks} journeyPage={engagement.journeyPage} reporting={reporting} />
     <CvActivity data={cv} period={periodLabel} />
-    <VisitorJourneys audience={audience} journeys={engagement.journeys} total={engagement.journeyTotal} page={engagement.journeyPage} pageSize={engagement.journeyPageSize} range={range} contentType={contentPerformance.selectedGroup} contentPage={contentPerformance.page} titles={contentTitles} reporting={reporting} />
+    <VisitorJourneys filters={journeyFilters} audience={audience} journeys={engagement.journeys} total={engagement.journeyTotal} page={engagement.journeyPage} pageSize={engagement.journeyPageSize} range={range} contentType={contentPerformance.selectedGroup} contentPage={contentPerformance.page} titles={contentTitles} reporting={reporting} />
+    <DropOffPanel data={dropOff} period={periodLabel} audience={audiences[audience]} titles={contentTitles} reporting={reporting} />
     <section className={`${styles.panel} ${styles.actionQueue}`} aria-labelledby="action-queue">
       <div className={styles.panelHeader}><h2 id="action-queue" className="heading-03">Needs attention</h2><span className={styles.panelNote}>Publishing, content quality, metadata and incoming submissions</span></div>
       <div className={styles.actionQueueGrid}>

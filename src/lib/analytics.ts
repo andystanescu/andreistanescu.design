@@ -1,3 +1,4 @@
+import { filteredJourneyPage, readJourneyStages, type JourneyFilters } from "@/lib/journeyStages";
 import { readJourneyAccess } from "@/lib/journeyAccess";
 import { audienceSql, type Audience } from "@/lib/engagementOverview";
 import { db } from "@/lib/db";
@@ -159,10 +160,12 @@ export function recordEngagementBatch(sessionId: string, events: EngagementInput
 }
 
 export type EngagementRange = "7d" | "30d" | "90d" | "all";
-function rangeSql(range: EngagementRange, column = "s.started_at") { return range === "all" ? { clause: "", params: [] as string[] } : { clause: ` AND ${column} >= datetime('now', ?)`, params: [`-${range.slice(0, -1)} days`] }; }
-export function getEngagementDashboardData(range: EngagementRange, options: { audience?: Audience; contentPage?: number; journeyPage?: number } = {}) {
-  const filter = rangeSql(range);
-  const includedFilter = rangeSql(range);
+export function getEngagementDashboardData(range: EngagementRange, options: { journeyFilters?: JourneyFilters; now?: Date; audience?: Audience; contentPage?: number; journeyPage?: number } = {}) {
+  const now = options.now ?? new Date();
+  const filter = {
+    clause: " AND s.started_at <= datetime(?)" + (range === "all" ? "" : " AND s.started_at >= datetime(?, ?)"),
+    params: range === "all" ? [now.toISOString()] : [now.toISOString(), now.toISOString(), "-" + range.slice(0, -1) + " days"],
+  };
   const summary = db.prepare(`SELECT
     SUM(CASE WHEN actor_class ${audienceSql(options.audience)} THEN 1 ELSE 0 END) AS humans,
     SUM(CASE WHEN actor_class ${audienceSql(options.audience)} AND engagement_level IN ('explored','engaged','deep') THEN 1 ELSE 0 END) AS explored,
@@ -174,9 +177,9 @@ export function getEngagementDashboardData(range: EngagementRange, options: { au
     FROM engagement_sessions s WHERE 1=1${filter.clause}`).get(...filter.params) as { humans: number; explored: number; engaged: number; deep: number; uncertain: number; likelyBot: number; verifiedBot: number };
   const portfolioExplorers = (db.prepare(`SELECT COUNT(*) AS count FROM (
     SELECT p.session_id FROM engagement_pages p JOIN engagement_sessions s USING(session_id)
-    WHERE s.actor_class ${audienceSql(options.audience)}${includedFilter.clause}
+    WHERE s.actor_class ${audienceSql(options.audience)}${filter.clause}
     GROUP BY p.session_id HAVING COUNT(DISTINCT p.content_type) >= 3
-  )`).get(...includedFilter.params) as { count: number }).count;
+  )`).get(...filter.params) as { count: number }).count;
   const counts = { ...summary, humans: summary.humans || 0, explored: summary.explored || 0, engaged: summary.engaged || 0, deep: summary.deep || 0, uncertain: summary.uncertain || 0, likelyBot: summary.likelyBot || 0, verifiedBot: summary.verifiedBot || 0, portfolioExplorers };
   const contentPageSize = 10;
   const requestedContentPage = Math.max(1, Math.min(1_000_000, Math.floor(options.contentPage || 1)));
@@ -225,11 +228,19 @@ export function getEngagementDashboardData(range: EngagementRange, options: { au
   const journeyPageSize = 10;
   const requestedJourneyPage = Math.max(1, Math.min(1_000_000, Math.floor(options.journeyPage || 1)));
   const journeyCondition = " AND EXISTS (SELECT 1 FROM engagement_pages p WHERE p.session_id=s.session_id)";
-  const journeyTotal = (db.prepare(`SELECT COUNT(*) AS total FROM engagement_sessions s WHERE s.actor_class ${audienceSql(options.audience)}${filter.clause}${journeyCondition}`).get(...filter.params) as { total: number }).total;
+  const filters = options.journeyFilters;
+  const matches = filters && (filters.stages.length || filters.signals.length)
+    ? filteredJourneyPage(db, range, options.audience ?? "combined", now, filters, requestedJourneyPage, journeyPageSize)
+    : null;
+  const journeyTotal = matches?.total ?? (db.prepare(`SELECT COUNT(*) AS total FROM engagement_sessions s WHERE s.actor_class ${audienceSql(options.audience)}${filter.clause}${journeyCondition}`).get(...filter.params) as { total: number }).total;
   const journeyPage = Math.min(requestedJourneyPage, Math.max(1, Math.ceil(journeyTotal / journeyPageSize)));
   const journeyOffset = (journeyPage - 1) * journeyPageSize;
-  const journeySessions = db.prepare(`SELECT s.session_id, s.source, s.country, s.actor_class, s.engagement_level, s.started_at, s.duration_seconds, s.active_seconds, s.measurement_version FROM engagement_sessions s WHERE s.actor_class ${audienceSql(options.audience)}${filter.clause}${journeyCondition} ORDER BY s.started_at DESC, s.session_id LIMIT ? OFFSET ?`).all(...filter.params, journeyPageSize, journeyOffset) as Array<{ session_id: string; source: string; country: string; actor_class: string; engagement_level: string; started_at: string; duration_seconds: number; active_seconds: number; measurement_version: number }>;
+  const restriction = matches ? " AND s.session_id IN (" + matches.ids.map(() => "?").join(",") + ")" : "";
+  const journeySessions = db.prepare(`SELECT s.session_id, s.source, s.country, s.actor_class, s.engagement_level, s.started_at, s.duration_seconds, s.active_seconds, s.measurement_version FROM engagement_sessions s WHERE s.actor_class ${audienceSql(options.audience)}${filter.clause}${journeyCondition}${restriction} ORDER BY s.started_at DESC, s.session_id LIMIT ? OFFSET ?`).all(...filter.params, ...(matches?.ids ?? []), journeyPageSize, matches ? 0 : journeyOffset) as Array<{ session_id: string; source: string; country: string; actor_class: string; engagement_level: string; started_at: string; duration_seconds: number; active_seconds: number; measurement_version: number }>;
+  const stages = readJourneyStages(db, range, options.audience ?? "combined", now, journeySessions.map(session => session.session_id));
   const journeys = journeySessions.map((session) => {
+    const progress = stages.get(session.session_id);
+    if (!progress) throw new Error("Missing stage for selected journey");
     const pageCount = (db.prepare("SELECT COUNT(*) AS count FROM engagement_pages WHERE session_id = ?").get(session.session_id) as { count: number }).count;
     const actionCount = (db.prepare("SELECT COUNT(*) AS count FROM engagement_events WHERE session_id = ? AND event_type='action'").get(session.session_id) as { count: number }).count;
     return {
@@ -250,7 +261,8 @@ export function getEngagementDashboardData(range: EngagementRange, options: { au
         (SELECT COUNT(DISTINCT detail) FROM engagement_events e WHERE e.session_id=p.session_id AND e.page_key=p.page_key AND e.event_type='exposure_attended') AS attended
         FROM engagement_pages p WHERE p.session_id = ? ORDER BY p.id LIMIT 50`).all(session.session_id) as Array<{ page_key: string; title: string; content_type: string; active_seconds: number; max_depth: number; chapter_count: number; engagement_level: string; eligible: number | null; attended: number }>,
       actions: db.prepare("SELECT page_key, detail FROM engagement_events WHERE session_id = ? AND event_type='action' ORDER BY id DESC LIMIT 30").all(session.session_id).reverse() as Array<{ page_key: string; detail: string }>,
-      contacted: Boolean(db.prepare("SELECT 1 FROM engagement_events WHERE session_id=? AND event_type='action' AND detail='contact_submission' LIMIT 1").get(session.session_id)),
+      contacted: progress.contacted,
+      progress,
     };
   });
   const trackingStart = db.prepare("SELECT MIN(started_at) AS started FROM engagement_sessions").get() as { started: string | null };

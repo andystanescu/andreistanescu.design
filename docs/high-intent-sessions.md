@@ -52,6 +52,43 @@ Example: an article precedes a CV response on About, then a case study precedes 
 
 Direct and assisted credit are mutually exclusive per page, session and outcome. Multiple pages can assist the same outcome. Never sum page counts to estimate unique sessions. Missing views, delayed events and unlinked actions limit attribution. These sequences establish timing, not causation.
 
+## Visitor journey stages
+
+Each journey receives the first matching stage in this table. A journey is a tab session with at least one recorded page. The stage is separate from the audience classification and the stored engagement level.
+
+| Priority | Stage | Rule |
+| --- | --- | --- |
+| 1 | Enquiry | At least one accepted contact submission, with or without prior intent |
+| 2 | High intent | At least one of the four qualifying signals above, with no accepted enquiry |
+| 3 | Meaningful engagement | Stored engagement level is engaged or deep, with no higher stage |
+| 4 | General browsing | Remaining journeys, including visited and explored |
+
+Stages count journeys once. Keep the first qualifying signal, page, time and distinct qualifying signals even when an enquiry takes priority. Count an enquiry after intent only when the first qualifying event preceded the first accepted enquiry. A direct enquiry can skip earlier stages. Do not treat a browsing or engaged stage as evidence of abandonment.
+
+Use the same audience, session start window and report cutoff as the intent overview. Calculate from the full recorded history for the selected journeys before truncating display lists. Pre-v2 journeys retain their recorded engagement and any accepted enquiry, with intent marked unavailable. Remembered password access alone never qualifies.
+
+The high-intent overview includes journeys that later converted. To compare counts, include both high-intent journeys and enquiry journeys with prior intent across all pages of results. The overview can also include sessions without a recorded page.
+
+## Journey filters
+
+Stage matches the highest recorded stage. Signal matches any qualifying signal, including a later signal before the first accepted enquiry. Select any number of tags. Match any selected value within each group and require both groups to match. All clears only its own group. For example, select Enquiry received and Case study unlocked to find enquiries preceded by a fresh unlock. To include all sessions with that signal, leave the stage at All.
+
+Filters apply only to visitor journeys. Count matching sessions once before pagination and keep the selected audience and period.
+
+## Drop-off analysis
+
+Use all sessions started in the selected period and audience with measurement version 2 or later. Use the same event order and qualification rules as the overview. Journey pagination and tags do not limit this calculation.
+
+A session is complete after at least 30 minutes without recorded activity, measured from the server's last seen time. Count more recent sessions separately as active. Exclude them from both sides of each rate and from last-page and last-signal counts. This is an inactivity estimate. Late events can change the result.
+
+- High intent without enquiry counts completed sessions that qualified and had no accepted contact submission in the same session.
+- Contact without enquiry counts completed sessions with a recorded /contact page view and no accepted submission. A click alone does not count. A view gives no evidence that the visitor started the form.
+- Divide each count by all completed sessions in its own group, including those with an enquiry. Show counts alone below 20 completed sessions per group. Count repeat visits once per session. Report the overlap separately and never add the two counts together.
+
+For completed high-intent sessions without an enquiry, assign one last page and one last signal independently by recorded event ID. Use the final page view, or unknown if none was recorded. Use the most recent successful CV delivery, fresh unlock, Contact attention threshold crossing or second distinct study qualification. Repeat deliveries and fresh unlocks count for ordering. Remembered access does not qualify. Each breakdown sums to the same number of sessions.
+
+These measures describe the last recorded activity. They cannot establish why a visitor left. A CV download can itself be a successful outcome. Off-site contact and enquiries in another session are outside this attribution.
+
 ## Validation
 
 The thresholds are hypotheses. Compare later enquiry rates by signal and audience over complete tracking periods. Check direct enquiries and manually assess enquiry quality before setting targets. Recorded order can differ from action order because attention arrives in batches. External CV hosting, older tracking without linked CV events, direct contact visits, off-site replies and cross-tab visits can understate intent. Time on a locked case study can overstate it. Avoid comparing periods with different signal coverage.

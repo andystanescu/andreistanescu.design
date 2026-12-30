@@ -1,5 +1,7 @@
+import { sessionIdleMinutes } from "./sessionTiming.ts";
+
 const key = "conscept_engagement_session";
-const idleLimit = 30 * 60 * 1000;
+const idleLimit = sessionIdleMinutes * 60 * 1000;
 let written = 0;
 let memory: { id: string; last: number } | undefined;
 

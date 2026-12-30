@@ -30,10 +30,10 @@ test("service reporting metadata survives disablement and removal in both dashbo
   let enabled = true;
   const service = { id: "services", isEnabled: () => enabled, analytics: { detailType: "service", action: { detail: "evidence_open" }, reporting: metadata } };
   const emptyState = load("src/components/EmptyState/EmptyState.tsx", { "./EmptyState.module.css": {} });
-  const overrides = { "next/link": ({ children, ...props }) => React.createElement("a", props, children), "@/components/admin/AdminIcon/AdminIcon": { AdminIcon: () => null }, "@/components/EmptyState/EmptyState": emptyState, "@/platform/extensions/reportingLabels": labels, "./ContentPerformance.module.css": {}, "./VisitorJourneys.module.css": {}, "@/lib/journeyContext": { displayJourneyCountry: () => "United Kingdom" } };
+  const overrides = { "./JourneyFilterTags": { JourneyFilterTags: () => null }, "next/link": ({ children, ...props }) => React.createElement("a", props, children), "@/components/admin/AdminIcon/AdminIcon": { AdminIcon: () => null }, "@/components/EmptyState/EmptyState": emptyState, "@/platform/extensions/reportingLabels": labels, "./ContentPerformance.module.css": {}, "./VisitorJourneys.module.css": {}, "@/lib/journeyContext": { displayJourneyCountry: () => "United Kingdom" } };
   const { ContentPerformance } = load("src/components/admin/ContentPerformance/ContentPerformance.tsx", overrides);
   const { VisitorJourneys } = load("src/components/admin/VisitorJourneys/VisitorJourneys.tsx", overrides);
-  const journey = { access: [], source: "Direct", country: "GB", classification: "likely_human", measurementVersion: 2, engagement: "engaged", started: "2026-01-01 00:00:00", duration: 50, activeSeconds: 50, pageCount: 1, views: [{ page_key: "/services/design" }], actionCount: 1, contacted: false, pages: [{ page_key: "/services/design", title: "Design", content_type: "service", active_seconds: 50, max_depth: 80, chapter_count: 0, engagement_level: "engaged", eligible: null, attended: 0 }], actions: [{ page_key: "/services/design", detail: "evidence_open" }] };
+  const journey = { progress: { stage: "engaged", contacted: false, intentEligible: true, firstIntent: null, signals: [], enquiryAfterIntent: false }, access: [], source: "Direct", country: "GB", classification: "likely_human", measurementVersion: 2, engagement: "engaged", started: "2026-01-01 00:00:00", duration: 50, activeSeconds: 50, pageCount: 1, views: [{ page_key: "/services/design" }], actionCount: 1, contacted: false, pages: [{ page_key: "/services/design", title: "Design", content_type: "service", active_seconds: 50, max_depth: 80, chapter_count: 0, engagement_level: "engaged", eligible: null, attended: 0 }], actions: [{ page_key: "/services/design", detail: "evidence_open" }] };
   try {
     for (const installed of [[service], [service], []]) {
       registerReporting(db, installed);
@@ -56,10 +56,65 @@ test("service reporting metadata survives disablement and removal in both dashbo
       const journeys = renderToStaticMarkup(React.createElement(VisitorJourneys, { journeys: [journey], total: 1, page: 1, pageSize: 10, range: "all", contentType: null, contentPage: 1, titles: {}, reporting }));
       assert.match(journeys, /Service/);
       assert.match(journeys, /Evidence selected/);
+      assert.match(journeys, /Meaningful engagement/);
+      const renderStage = progress => renderToStaticMarkup(React.createElement(VisitorJourneys, {
+        journeys: [{ ...journey, progress: { ...journey.progress, ...progress } }],
+        total: 1, page: 1, pageSize: 10, range: "all", contentType: null, contentPage: 1, titles: {}, reporting,
+      }));
+      assert.match(renderStage({stage:"browsing"}), /General browsing/);
+      const firstIntent = { signal: "cv_served", pageKey: "/services/design", at: "2026-01-01 00:00:10", visitNumber: 2 };
+      const evidence = { firstIntent, signals: ["cv_served","contact_considered"] };
+      const qualifiedJourney = renderStage({ ...evidence, stage: "high_intent" });
+      assert.match(qualifiedJourney, />High intent</);
+      assert.match(qualifiedJourney, /00:00:10 UTC/);
+      assert.match(qualifiedJourney, /CV served .*Design .*Visit 2 to this page/);
+      assert.match(qualifiedJourney, /Other qualifying signals .*Contact considered/);
+      assert.equal(qualifiedJourney.match(/First high-intent signal/g).length,1);
+      const enquiry = renderStage({ ...evidence, stage: "enquiry", contacted: true, enquiryAfterIntent: true });
+      assert.match(enquiry, />Enquiry received</);
+      assert.match(enquiry, /Enquiry followed/);
+      assert.match(renderStage({stage:"enquiry",contacted:true}), /without a prior high-intent signal/);
+      assert.match(renderStage({intentEligible:false}), /tracking was unavailable/);
       enabled = false;
     }
     assert.throws(() => registerReporting(db, [{ ...service, id: "other" }]), /already owned/);
     assert.throws(() => registerReporting(db, [{ ...service, analytics: { ...service.analytics, reporting: { ...metadata, contentType: "service'; DROP TABLE engagement_pages;--" } } }]), /Invalid reporting/);
     assert.equal(db.prepare("SELECT COUNT(*) AS n FROM engagement_pages").get().n, 1);
   } finally { db.close(); }
+});
+
+test("drop-off panel renders session-based rankings and suppresses small group rates independently", () => {
+  const shared = { "./EngagementOverview.module.css": {} };
+  const { DropOffPanel } = load("src/components/admin/EngagementOverview/DropOffPanel.tsx", {
+    ...shared,
+    "./DropOffPanel.module.css": {},
+    "@/lib/sessionTiming": require("../src/lib/sessionTiming.ts"),
+    "@/platform/extensions/reportingLabels": load("src/platform/extensions/reportingLabels.ts"),
+    "./HighIntentPanel": load("src/components/admin/EngagementOverview/HighIntentPanel.tsx", {
+      ...shared, "@/lib/highIntent": require("../src/lib/highIntent.ts"),
+    }),
+    "./CountingDetails": load("src/components/admin/EngagementOverview/CountingDetails.tsx", { "./CountingDetails.module.css": {} }),
+    "../VisitorJourneys/VisitorJourneys": load("src/components/admin/VisitorJourneys/VisitorJourneys.tsx", {
+      "./JourneyFilterTags": {}, "next/link": {}, "@/components/admin/AdminIcon/AdminIcon": {},
+      "@/components/EmptyState/EmptyState": {}, "@/platform/extensions/reportingLabels": {},
+      "./VisitorJourneys.module.css": {}, "@/lib/journeyContext": {},
+    }),
+  });
+  const small = { completed: 1, withoutEnquiry: 1, active: 0, withoutEnquiryRate: null };
+  const render = data => renderToStaticMarkup(React.createElement(DropOffPanel, {
+    data, period: "Last 7 days", audience: "Uncertain", titles: { "/work/test": "Test project" },
+    reporting: [{ indexPath: "/services", indexLabel: "Services" }],
+  }));
+  const html = render({
+    highIntent: { completed: 20, withoutEnquiry: 6, active: 1, withoutEnquiryRate: 0.3 },
+    contact: small, highIntentWithoutEnquiryReachingContact: 1,
+    lastPages: [null, "/work/test", "/services", "/about", "/work", "/contact"].map(pageKey => ({ pageKey, sessions: 1 })),
+    lastSignals: [{ signal: "case_unlock", sessions: 6 }],
+  });
+  for (const label of ["Uncertain", "Last 7 days", "30%", "1 completed session ·", "Page unavailable",
+    "Test project", "Services", "Case study unlocked", "1 additional page", "How this is counted"]) {
+    assert.ok(html.includes(label), label);
+  }
+  const empty = render({ highIntent: { ...small, withoutEnquiry: 0 }, contact: small, lastPages: [], lastSignals: [] });
+  assert.doesNotMatch(empty, /Last page viewed|%|NaN/);
 });

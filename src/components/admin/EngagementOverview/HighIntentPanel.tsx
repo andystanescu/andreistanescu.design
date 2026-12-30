@@ -3,7 +3,7 @@ import styles from "./EngagementOverview.module.css";
 
 const percent = new Intl.NumberFormat("en-GB", { style: "percent", maximumFractionDigits: 1 });
 
-function rate(value: number | null) {
+export function rate(value: number | null) {
   if (value === null) return "—";
   if (value > 0 && value < 0.001) return "<0.1%";
   if (value < 1 && value > 0.999) return ">99.9%";

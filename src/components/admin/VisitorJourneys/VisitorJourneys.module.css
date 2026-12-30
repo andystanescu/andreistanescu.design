@@ -1,6 +1,6 @@
 .panel{width:100%;min-width:0;overflow:hidden;border:1px solid var(--border-default);border-radius:var(--radius-lg);background:var(--bg-surface)}
 .header{display:flex;align-items:center;justify-content:space-between;gap:var(--space-200);padding:var(--space-200) var(--space-300)}.header h2{margin:0;color:var(--text-primary);font:600 14px/20px var(--font-family-body)}.header p{margin:0;color:var(--text-tertiary);font:400 11px/16px var(--font-family-body);text-align:right}
-.columns,.summary{display:grid;grid-template-columns:16px 120px 150px minmax(0,1fr) 56px 120px 110px;align-items:center;gap:var(--space-200);padding-inline:var(--space-300)}.columns{padding-block:var(--space-100);border-top:1px solid var(--border-default);color:var(--text-tertiary);font:500 10px/15px var(--font-family-body);letter-spacing:.06em;text-transform:uppercase}.columns span:nth-last-child(-n+3){text-align:right}
+.columns,.summary{display:grid;grid-template-columns:16px 120px 150px minmax(0,1fr) 56px 120px 150px;align-items:center;gap:var(--space-200);padding-inline:var(--space-300)}.columns{padding-block:var(--space-100);border-top:1px solid var(--border-default);color:var(--text-tertiary);font:500 10px/15px var(--font-family-body);letter-spacing:.06em;text-transform:uppercase}.columns span:nth-last-child(-n+3){text-align:right}
 .journey{border-top:1px solid var(--border-default)}.summary{min-height:44px;padding-block:var(--space-100);cursor:pointer;list-style:none;color:var(--text-secondary);font:400 12px/17px var(--font-family-body)}.summary::-webkit-details-marker,.diagnostics summary::-webkit-details-marker{display:none}.summary:hover,.journey[open]>.summary{background:var(--bg-subtle)}.summary:focus-visible,.diagnostics summary:focus-visible{outline:2px solid var(--focus-ring);outline-offset:-2px}.when strong{color:var(--text-primary);font:500 13px/19px var(--font-family-body)}.when small{display:none}.path{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.count,.attention{text-align:right;color:var(--text-primary)}.attention{font-weight:600}.pagesWord,.activeWord{display:none}
 .mobileCount{display:none}.tag{display:inline-flex;justify-self:end;align-items:center;padding:var(--space-50) var(--space-100);border-radius:var(--radius-full);background:var(--bg-subtle);color:var(--text-secondary);font:500 10px/15px var(--font-family-body);white-space:nowrap}.highlight{border:1px solid var(--accent-foundation);color:var(--text-accent)}
 .source{min-width:0;overflow-wrap:anywhere}
@@ -12,3 +12,44 @@
 
 .accessLabel{display:block;white-space:normal;overflow-wrap:anywhere;color:var(--text-accent);font:400 12px/16px var(--font-family-body)}
 .context{overflow-wrap:anywhere}
+
+.qualification {
+  display: grid;
+  gap: var(--space-50);
+  padding: var(--space-100) var(--space-150);
+  border-inline-start: 2px solid var(--accent-foundation);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font: 400 12px/18px var(--font-family-body);
+  overflow-wrap: anywhere;
+}
+.qualification p { margin: 0; }
+.qualification strong, .qualified .stepPage strong { color: var(--text-accent); }
+.qualified .marker { outline: 1px solid var(--accent-foundation); outline-offset: 2px; }
+.signals .tag { white-space: normal; overflow-wrap: anywhere; }
+@media (min-width:768px) and (max-width:1200px) {
+  .signals { max-width: 12rem; }
+}
+@media (max-width: 480px) {
+  .summary > .tag { white-space: normal; max-width: 7rem; text-align: center; justify-content: center; }
+}
+
+.filters {
+  display: grid;
+  gap: var(--space-150);
+  padding: var(--space-200) var(--space-300);
+  border-top: 1px solid var(--border-default);
+  color: var(--text-primary);
+  font: 500 12px/16px var(--font-family-body);
+}
+.filterTags { display: grid; grid-template-columns: 9rem minmax(0,1fr); gap: var(--space-100); align-items: center; min-width: 0; }
+.filterTags strong { font-weight: 500; }
+.filterNote { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-100); justify-content: space-between; }
+.filterNote p { margin: 0; color: var(--text-tertiary); font-weight: 400; }
+.filterNote button { background: transparent; border: 0; color: var(--text-accent); font: inherit; cursor: pointer; }
+.filterNote button:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+@media(max-width: 1000px) {
+  .filterTags { grid-template-columns: minmax(0,1fr); }
+  .filters { padding: var(--space-200); }
+  .filterNote button { min-height: 44px; }
+}

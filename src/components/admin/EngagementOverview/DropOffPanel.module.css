@@ -1,0 +1,46 @@
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+  font: 400 13px/1.5 var(--font-family-body);
+}
+
+.pair:not(:first-of-type) { border-top: 1px solid var(--border-default); }
+.list {
+  display: grid;
+  gap: var(--space-150);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-50) var(--space-200);
+  overflow-wrap: anywhere;
+}
+
+.list li > div { grid-column: 1 / -1; }
+.list strong { color: var(--text-primary); }
+.details { padding-inline: var(--space-300); }
+.more summary {
+  display: flex;
+  gap: var(--space-50);
+  align-items: center;
+  min-height: var(--space-600);
+  cursor: pointer;
+  color: var(--accent-foundation);
+}
+.expanded, .more[open] .collapsed { display: none; }
+.more[open] .expanded { display: inline; }
+.more summary::after { margin-inline-start: auto; content: "+"; }
+.more[open] summary::after { content: "−"; }
+.more .list { padding-top: var(--space-150); }
+
+@media (max-width: 767px) {
+  .pair { grid-template-columns: 1fr; }
+  .details { padding-inline: var(--space-200); }
+}

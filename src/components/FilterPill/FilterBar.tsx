@@ -5,7 +5,9 @@ import { FilterPill } from "./FilterPill";
 import styles from "./FilterPill.module.css";
 import filterStyles from "./FilterPill.module.css";
 
-export function FilterBar({ options, selected, onSelect, label, moreLabel }: { options: Array<{ value: string; label: string }>; selected: string | null; onSelect: (value: string | null) => void; label: string; moreLabel: string }) {
+export function FilterBar({ options, selected, onSelect, label, moreLabel }: { options: Array<{ value: string; label: string }>; selected: string | string[] | null; onSelect: (value: string | null) => void; label: string; moreLabel: string }) {
+  const multiple = Array.isArray(selected);
+  const isSelected = (value: string) => Array.isArray(selected) ? selected.includes(value) : selected === value;
   const menuId = useId();
   const [promoted, setPromoted] = useState<string | null>(null);
   const [visibleCount, setVisibleCount] = useState(0);
@@ -62,12 +64,12 @@ export function FilterBar({ options, selected, onSelect, label, moreLabel }: { o
   const visible = ordered.slice(0, visibleCount);
   const remaining = ordered.slice(visibleCount);
   return <div className={styles.tagBar} ref={root} role="group" aria-label={label} data-scroll-group>
-    <div className={styles.tagMeasurements} ref={measure} aria-hidden="true"><span className={filterStyles.filter}>All</span><span className={`${filterStyles.filter} ${styles.moreButton}`}>⋯</span>{ordered.map((tag) => <span key={tag.value} className={filterStyles.filter}>{tag.label}</span>)}</div>
-    <FilterPill selected={selected === null} onClick={() => onSelect(null)}>All</FilterPill>
-    {visible.map((tag) => <FilterPill key={tag.value} selected={selected === tag.value} className={styles.visibleTag} onClick={() => onSelect(tag.value)}>{tag.label}</FilterPill>)}
+    <div className={styles.measurementClip}><div className={styles.tagMeasurements} ref={measure} aria-hidden="true"><span className={filterStyles.filter}>All</span><span className={`${filterStyles.filter} ${styles.moreButton}`}>⋯</span>{ordered.map((tag) => <span key={tag.value} className={filterStyles.filter}>{tag.label}</span>)}</div></div>
+    <FilterPill selected={multiple ? selected.length === 0 : selected === null} onClick={() => onSelect(null)}>All</FilterPill>
+    {visible.map((tag) => <FilterPill key={tag.value} selected={isSelected(tag.value)} className={styles.visibleTag} onClick={() => onSelect(tag.value)}>{tag.label}</FilterPill>)}
     {remaining.length > 0 && <div className={styles.moreWrap}>
-      <FilterPill ref={overflowButton} className={styles.moreButton} aria-label={moreLabel} aria-expanded={open} aria-controls={menuId} onClick={() => setOpen(!open)}>⋯</FilterPill>
-      {open && <div id={menuId} className={styles.moreMenu} aria-label={moreLabel}>{remaining.map((tag) => <button key={tag.value} type="button" aria-pressed={selected === tag.value} onClick={() => { setPromoted(tag.value); setOpen(false); onSelect(tag.value); }}>{tag.label}</button>)}</div>}
+      <FilterPill ref={overflowButton} selected={multiple && remaining.some(tag => isSelected(tag.value)) ? true : undefined} className={styles.moreButton} aria-label={moreLabel} aria-expanded={open} aria-controls={menuId} onClick={() => setOpen(!open)}>⋯</FilterPill>
+      {open && <div id={menuId} className={styles.moreMenu} aria-label={moreLabel}>{remaining.map((tag) => <button key={tag.value} type="button" aria-pressed={isSelected(tag.value)} onClick={() => { setPromoted(tag.value); setOpen(false); overflowButton.current?.focus(); onSelect(tag.value); }}>{tag.label}</button>)}</div>}
     </div>}
   </div>;
 }

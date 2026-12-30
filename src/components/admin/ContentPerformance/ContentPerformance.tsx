@@ -8,7 +8,7 @@ import { EmptyState } from "@/components/EmptyState/EmptyState";
 import styles from "./ContentPerformance.module.css";
 
 type Labels = ReturnType<typeof reportingLabels>;
-type Props = { audience?: string; data: ContentPerformanceData; range: OverviewRange; titles: Record<string, string>; editLinks: Record<string, string>; journeyPage: number; reporting?: readonly ExtensionReporting[] };
+type Props = { journeyQuery?: string; audience?: string; data: ContentPerformanceData; range: OverviewRange; titles: Record<string, string>; editLinks: Record<string, string>; journeyPage: number; reporting?: readonly ExtensionReporting[] };
 
 function ExpandIcon() {
   return <span className={styles.expandIcon} aria-hidden="true"><AdminIcon name="action-plus" className={styles.expandPlus} /><AdminIcon name="action-minus" className={styles.expandMinus} /></span>;
@@ -24,8 +24,8 @@ function name(item: PerformanceItem, titles: Record<string, string>, labels: Lab
   const known: Record<string, string> = { "/": "Homepage", "/contact": "Contact", "/about": "About", "/work": "Case studies", "/insights": "Articles", ...labels.paths };
   return known[item.pageKey] || (item.title && !item.title.includes("ConScept") && !item.title.startsWith("/") ? item.title : item.pageKey.split("/").filter(Boolean).map((part) => part.replaceAll("-", " ").replace(/\b\w/g, (letter) => letter.toUpperCase())).join(" / ") || "Homepage");
 }
-function href(range: OverviewRange, group: ContentGroup | null, page: number, journeyPage: number, audience?: string) {
-  const params = new URLSearchParams();
+function href(range: OverviewRange, group: ContentGroup | null, page: number, journeyPage: number, audience?: string, journeyQuery = "") {
+  const params = new URLSearchParams(journeyQuery);
   if (audience) params.set("audience", audience);
   if (range !== "30d") params.set("range", range);
   if (group) params.set("contentType", group);
@@ -117,14 +117,14 @@ function Item({ item, titles, editLinks, range, peers, labels }: { item: Perform
     </div>
   </details>;
 }
-function GroupRows({ audience, group, titles, editLinks, range, journeyPage, selected, labels }: { audience?: string; group: PerformanceGroup; titles: Record<string, string>; editLinks: Record<string, string>; range: OverviewRange; journeyPage: number; selected: boolean; labels: Labels }) {
-  return <><div className={styles.groupHeading}><strong>{labels.groups[group.group]}</strong><span>{group.itemCount} {group.itemCount === 1 ? "page" : "pages"}</span></div>{group.items.map((item) => <Item key={item.pageKey} item={item} titles={titles} editLinks={editLinks} range={range} peers={group.items} labels={labels} />)}{!selected && group.itemCount > group.items.length && <Link className={styles.more} href={href(range, group.group, 1, journeyPage, audience)}>View all {group.itemCount} pages <span aria-hidden="true">→</span></Link>}</>;
+function GroupRows({ journeyQuery, audience, group, titles, editLinks, range, journeyPage, selected, labels }: { journeyQuery?: string; audience?: string; group: PerformanceGroup; titles: Record<string, string>; editLinks: Record<string, string>; range: OverviewRange; journeyPage: number; selected: boolean; labels: Labels }) {
+  return <><div className={styles.groupHeading}><strong>{labels.groups[group.group]}</strong><span>{group.itemCount} {group.itemCount === 1 ? "page" : "pages"}</span></div>{group.items.map((item) => <Item key={item.pageKey} item={item} titles={titles} editLinks={editLinks} range={range} peers={group.items} labels={labels} />)}{!selected && group.itemCount > group.items.length && <Link className={styles.more} href={href(range, group.group, 1, journeyPage, audience, journeyQuery)}>View all {group.itemCount} pages <span aria-hidden="true">→</span></Link>}</>;
 }
 function TypeSummary({ groups, labels }: { groups: PerformanceGroup[]; labels: Labels }) {
   const largest = Math.max(0, ...groups.map((group) => group.engaged));
   return <div className={styles.typeList}>{groups.map((group) => <div className={styles.typeItem} key={group.group}><div><strong>{labels.groups[group.group]}</strong><b>{group.engaged.toLocaleString()}</b></div>{largest >= 20 && <div className={styles.typeBar} aria-hidden="true"><i style={{ width: `${group.engaged / largest * 100}%` }} /></div>}<p>{group.itemCount} {group.itemCount === 1 ? "page" : "pages"} · Median {duration(group.medianAttention)}</p></div>)}</div>;
 }
-export function ContentPerformance({ audience, data, range, titles, editLinks, journeyPage, reporting = [] }: Props) {
+export function ContentPerformance({ journeyQuery, audience, data, range, titles, editLinks, journeyPage, reporting = [] }: Props) {
   const labels = reportingLabels(reporting);
   const { groups, selectedGroup, page, pageSize, total } = data;
   const pages = Math.ceil(total / pageSize);
@@ -133,11 +133,11 @@ export function ContentPerformance({ audience, data, range, titles, editLinks, j
       <div className={styles.panel}>
         <header className={styles.header}><h2 id="content-performance-title">Content performance</h2><p>Selected sessions · ranked by engaged sessions within each type</p></header>
         <div className={styles.tabletTypes}><TypeSummary groups={groups} labels={labels} /></div>
-        {selectedGroup && <div className={styles.filterInfo}><Link href={href(range, null, 1, journeyPage, audience)}>← All content types</Link><span>{labels.groups[selectedGroup]} · page {page} of {Math.max(1, pages)}</span></div>}
+        {selectedGroup && <div className={styles.filterInfo}><Link href={href(range, null, 1, journeyPage, audience, journeyQuery)}>← All content types</Link><span>{labels.groups[selectedGroup]} · page {page} of {Math.max(1, pages)}</span></div>}
         {groups.length ? <>
-          <div className={styles.desktopRows}><div className={styles.columns}><span>Title</span><span>Sessions</span><span>Engaged</span><span>Attention</span><span>High intent</span><span>Contribution rate</span><span /></div>{groups.map((group) => <GroupRows audience={audience} key={group.group} group={group} titles={titles} editLinks={editLinks} range={range} journeyPage={journeyPage} selected={Boolean(selectedGroup)} labels={labels} />)}</div>
-          <div className={styles.mobileRows}>{groups.map((group, index) => <details className={styles.mobileGroup} key={group.group} open={index === 0 || Boolean(selectedGroup)}><summary><span><strong>{labels.groups[group.group]}</strong><small>{group.engaged} engaged sessions · median {duration(group.medianAttention)}</small></span><ExpandIcon /></summary>{group.items.map((item) => <Item key={item.pageKey} item={item} titles={titles} editLinks={editLinks} range={range} peers={group.items} labels={labels} />)}{!selectedGroup && group.itemCount > group.items.length && <Link className={styles.more} href={href(range, group.group, 1, journeyPage, audience)}>View all {group.itemCount} pages →</Link>}</details>)}</div>
-          {selectedGroup && pages > 1 && <nav className={styles.pagination} aria-label={`${labels.groups[selectedGroup]} performance pages`}><span>Page {page} of {pages}</span><div>{page > 1 && <Link href={href(range, selectedGroup, page - 1, journeyPage, audience)}>← Previous</Link>}{page < pages && <Link href={href(range, selectedGroup, page + 1, journeyPage, audience)}>Next →</Link>}</div></nav>}
+          <div className={styles.desktopRows}><div className={styles.columns}><span>Title</span><span>Sessions</span><span>Engaged</span><span>Attention</span><span>High intent</span><span>Contribution rate</span><span /></div>{groups.map((group) => <GroupRows journeyQuery={journeyQuery} audience={audience} key={group.group} group={group} titles={titles} editLinks={editLinks} range={range} journeyPage={journeyPage} selected={Boolean(selectedGroup)} labels={labels} />)}</div>
+          <div className={styles.mobileRows}>{groups.map((group, index) => <details className={styles.mobileGroup} key={group.group} open={index === 0 || Boolean(selectedGroup)}><summary><span><strong>{labels.groups[group.group]}</strong><small>{group.engaged} engaged sessions · median {duration(group.medianAttention)}</small></span><ExpandIcon /></summary>{group.items.map((item) => <Item key={item.pageKey} item={item} titles={titles} editLinks={editLinks} range={range} peers={group.items} labels={labels} />)}{!selectedGroup && group.itemCount > group.items.length && <Link className={styles.more} href={href(range, group.group, 1, journeyPage, audience, journeyQuery)}>View all {group.itemCount} pages →</Link>}</details>)}</div>
+          {selectedGroup && pages > 1 && <nav className={styles.pagination} aria-label={`${labels.groups[selectedGroup]} performance pages`}><span>Page {page} of {pages}</span><div>{page > 1 && <Link href={href(range, selectedGroup, page - 1, journeyPage, audience, journeyQuery)}>← Previous</Link>}{page < pages && <Link href={href(range, selectedGroup, page + 1, journeyPage, audience, journeyQuery)}>Next →</Link>}</div></nav>}
         </> : <EmptyState variant="inline" headingLevel="h3" title="No matching page sessions for this period" description="Try a longer period or a different audience." />}
         <p className={styles.note}>High intent includes sessions that qualified before visiting a page. Contribution rate counts direct and assisted intent as a share of eligible sessions. A dash means fewer than 20 eligible sessions.</p>
       </div>
