@@ -1,6 +1,8 @@
 import { db } from "@/lib/db";
+import type { EnquiryQuality } from "./enquiryQuality";
 
 export type Submission = {
+  quality: EnquiryQuality | null;
   id: number;
   name: string;
   email: string;

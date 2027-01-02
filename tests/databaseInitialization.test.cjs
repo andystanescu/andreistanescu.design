@@ -28,14 +28,45 @@ function load(file) {
 }
 const { initializeDatabase } = load("src/lib/database/initialize.ts");
 
+test("enquiry review preserves existing submissions and is independent of notification delivery", t => {
+  const db = new DatabaseSync(":memory:");
+  t.after(() => db.close());
+  const { classifyEnquiry } = load("src/lib/enquiryQuality.ts");
+  load("src/lib/database/migrations/0001-create-core.ts").createCoreSchema(db);
+  db.exec(`INSERT INTO submissions(name,email,message,emailed,blocked)
+    VALUES ('A','a@example.org','Existing',1,0), ('B','b@example.org','Failed',0,0),
+      ('C','c@example.org','Blocked',0,1)`);
+  initializeDatabase(db, []);
+  const read = id => db.prepare("SELECT * FROM submissions WHERE id=?").get(id);
+  const original = read(1);
+  assert.equal(original.quality, null);
+  for (const quality of ["relevant", "irrelevant", "qualified", "converted"]) {
+    assert.equal(classifyEnquiry(db, 1, quality), true);
+    assert.deepEqual({ ...read(1) }, { ...original, quality });
+  }
+  for (const invalid of [null, "spam", "constructor", 1]) assert.equal(classifyEnquiry(db, 1, invalid), false);
+  assert.equal(read(1).quality, "converted");
+  assert.equal(classifyEnquiry(db, 2, "qualified"), true);
+  db.exec("UPDATE submissions SET emailed=1 WHERE id=2");
+  initializeDatabase(db, []);
+  assert.equal(read(2).quality, "qualified");
+  assert.equal(classifyEnquiry(db, 1, ""), true);
+  assert.equal(read(1).quality, null);
+  assert.equal(classifyEnquiry(db, 3, "irrelevant"), false);
+  assert.equal(read(3).quality, null);
+  assert.equal(classifyEnquiry(db, 999, "qualified"), false);
+  db.exec("UPDATE submissions SET blocked=0 WHERE id=3");
+  assert.equal(classifyEnquiry(db, 3, "relevant"), true);
+});
+
 test("fresh initialization records core migrations and remains repeatable", () => {
   const db = new DatabaseSync(":memory:");
   initializeDatabase(db, []);
-  assert.deepEqual(db.prepare("SELECT version FROM core_schema_migrations ORDER BY version").all().map((row) => row.version), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]);
+  assert.deepEqual(db.prepare("SELECT version FROM core_schema_migrations ORDER BY version").all().map((row) => row.version), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]);
   db.prepare("UPDATE homepage_sections SET headline = ? WHERE key = 'hero'").run("My saved headline");
   initializeDatabase(db, []);
   assert.equal(db.prepare("SELECT headline FROM homepage_sections WHERE key = 'hero'").get().headline, "My saved headline");
-  assert.equal(db.prepare("SELECT COUNT(*) AS count FROM core_schema_migrations").get().count, 14);
+  assert.equal(db.prepare("SELECT COUNT(*) AS count FROM core_schema_migrations").get().count, 16);
   db.close();
 });
 
@@ -47,7 +78,7 @@ test("existing unversioned database upgrades without replacing saved content", (
   initializeDatabase(db, []);
   assert.equal(db.prepare("SELECT title FROM case_studies WHERE id = 1").get().title, "Existing project");
   assert.ok(db.prepare("PRAGMA table_info(case_studies)").all().some((column) => column.name === "company_name"));
-  assert.equal(db.prepare("SELECT COUNT(*) AS count FROM core_schema_migrations").get().count, 14);
+  assert.equal(db.prepare("SELECT COUNT(*) AS count FROM core_schema_migrations").get().count, 16);
   db.close();
 });
 
@@ -86,7 +117,7 @@ test("real Services and Insights initialize together and after a core-only start
     for (const table of ["case_studies", "service_items", "insights"]) assert.equal(db.prepare(`SELECT COUNT(*) AS n FROM ${table}`).get().n, 0);
     assert.equal(db.prepare("SELECT headline FROM homepage_sections WHERE key = 'hero'").get().headline, "Saved before installing extensions");
     initializeDatabase(db, extensions);
-    assert.equal(db.prepare("SELECT COUNT(*) AS count FROM core_schema_migrations").get().count, 14);
+    assert.equal(db.prepare("SELECT COUNT(*) AS count FROM core_schema_migrations").get().count, 16);
   } finally {
     if (previousServices === undefined) delete process.env.SERVICES_ADDON_ENABLED; else process.env.SERVICES_ADDON_ENABLED = previousServices;
     if (previousInsights === undefined) delete process.env.INSIGHTS_ADDON_ENABLED; else process.env.INSIGHTS_ADDON_ENABLED = previousInsights;
@@ -332,7 +363,7 @@ test("failed initialization rolls back schema and migration markers", () => {
   assert.throws(() => initializeDatabase(db, [extension]), /failed extension/);
   assert.equal(db.prepare("SELECT COUNT(*) AS count FROM sqlite_master WHERE type='table' AND name='core_schema_migrations'").get().count, 0);
   initializeDatabase(db, []);
-  assert.equal(db.prepare("SELECT COUNT(*) AS count FROM core_schema_migrations").get().count, 14);
+  assert.equal(db.prepare("SELECT COUNT(*) AS count FROM core_schema_migrations").get().count, 16);
   db.close();
 });
 

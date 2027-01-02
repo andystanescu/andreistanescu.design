@@ -1,4 +1,6 @@
 import { caseInventory, createContentAvailability, observeAvailability } from "./migrations/0014-content-availability";
+import { addEnquiryQuality } from "./migrations/0015-enquiry-quality";
+import { addEnquiryAttribution } from "./migrations/0016-enquiry-attribution";
 import type { DatabaseSync } from "node:sqlite";
 import type { PlatformExtension } from "@/platform/extensions/contract";
 import { enabledExtensions, runExtensionMigrations } from "@/platform/extensions/contract";
@@ -49,6 +51,8 @@ export function initializeDatabase(db: DatabaseSync, extensions: readonly Platfo
     runCoreMigration(db, 12, "legacy-insights-ownership", preserveLegacyInsightsOwnership);
     runCoreMigration(db, 13, "github-connection", createGithubConnection);
     runCoreMigration(db, 14, "content-availability", createContentAvailability);
+    runCoreMigration(db, 15, "enquiry-quality", addEnquiryQuality);
+    runCoreMigration(db, 16, "enquiry-attribution", addEnquiryAttribution);
     registerExtensionPages(db, extensions);
     registerHomepageDestinations(db, extensions);
     registerExtensionAdminRoutes(db, extensions);

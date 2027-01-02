@@ -9,6 +9,7 @@ import { SESSION_COOKIE_NAME, verifySessionToken } from "@/lib/auth";
 import { randomUUID } from "node:crypto";
 import { db } from "@/lib/db";
 import { buildContactMessage } from "@/lib/contactMessage";
+import { linkEnquiry } from "@/lib/enquiryQuality";
 
 export async function POST(request: NextRequest) {
   const body = await request.json().catch(() => null);
@@ -38,7 +39,9 @@ export async function POST(request: NextRequest) {
   const sessionId = typeof body?.engagementSession === "string" ? body.engagementSession : "";
   if (sessionId && !verifySessionToken(request.cookies.get(SESSION_COOKIE_NAME)?.value)) {
     try {
-      recordEngagementBatch(sessionId, [{ eventId: randomUUID(), type: "action", pageKey: "/contact", contentType: "contact", detail: "contact_submission" }], request.headers.get("user-agent") || "", "Direct", MEASUREMENT_VERSION, true, journeyCountryFromHeaders(request.headers));
+      const eventId = randomUUID();
+      const recorded = recordEngagementBatch(sessionId, [{ eventId, type: "action", pageKey: "/contact", contentType: "contact", detail: "contact_submission" }], request.headers.get("user-agent") || "", "Direct", MEASUREMENT_VERSION, true, journeyCountryFromHeaders(request.headers));
+      if (recorded) linkEnquiry(db, id, eventId, sessionId);
     } catch { /* The stored submission remains authoritative. */ }
   }
 

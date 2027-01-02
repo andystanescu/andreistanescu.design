@@ -18,6 +18,7 @@ import { AcquisitionPanel } from "@/components/admin/EngagementOverview/Acquisit
 import { readAcquisitionPerformance } from "@/lib/acquisitionPerformance";
 import { ConversionPanel } from "@/components/admin/EngagementOverview/ConversionPanel";
 import { readConversionAttribution } from "@/lib/conversionAttribution";
+import { readIntentEnquiryRates } from "@/lib/intentEnquiryRates";
 import { readDropOff } from "@/lib/dropOff";
 import { DropOffPanel } from "@/components/admin/EngagementOverview/DropOffPanel";
 import { readHighIntent } from "@/lib/highIntent";
@@ -57,6 +58,7 @@ export default async function AdminHomePage({ searchParams }: { searchParams?: P
   const acquisition = readAcquisitionPerformance(db, range, audience, reportTime);
   const insightReport = readActionableInsights(db, installedExtensions, range, audience, reportTime, acquisition);
   const conversion = readConversionAttribution(db, range, audience, reportTime);
+  const validation = readIntentEnquiryRates(db, range, audience, reportTime);
   const dropOff = readDropOff(db, range, audience, reportTime);
   const intent = readHighIntent(db, range, audience, reportTime);
   const cv = readCvMetrics(db, range, publishedCv()?.purposes ?? [], audience);
@@ -132,7 +134,7 @@ export default async function AdminHomePage({ searchParams }: { searchParams?: P
     <CvActivity trend={trends.totals} data={cv} period={periodLabel} />
     <VisitorJourneys filters={journeyFilters} audience={audience} journeys={engagement.journeys} total={engagement.journeyTotal} page={engagement.journeyPage} pageSize={engagement.journeyPageSize} range={range} contentType={contentPerformance.selectedGroup} contentPage={contentPerformance.page} titles={contentTitles} reporting={reporting} />
     <DropOffPanel data={dropOff} period={periodLabel} audience={audiences[audience]} titles={contentTitles} reporting={reporting} />
-    <ConversionPanel trend={trends.totals} data={conversion} period={periodLabel} audience={audiences[audience]} titles={contentTitles} reporting={reporting} />
+    <ConversionPanel validation={validation} trend={trends.totals} data={conversion} period={periodLabel} audience={audiences[audience]} titles={contentTitles} reporting={reporting} />
     <AcquisitionPanel trends={trends} data={acquisition} period={periodLabel} audience={audiences[audience]} />
     <section className={`${styles.panel} ${styles.actionQueue}`} aria-labelledby="action-queue">
       <div className={styles.panelHeader}><h2 id="action-queue" className="heading-03">Needs attention</h2><span className={styles.panelNote}>Publishing, content quality, metadata and incoming submissions</span></div>

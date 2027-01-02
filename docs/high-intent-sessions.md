@@ -270,4 +270,60 @@ Prioritise increases in drop-off, then repeated enquiry contributions, then enga
 
 ## Validation
 
+### Stage 9.1 — Do qualifying sessions lead to more recorded enquiries?
+
+Use this policy for analysis only. Keep the four version 2 triggers, tracking, dashboard counts and qualification thresholds unchanged. The outcome is the first accepted contact form submission in the same tab session. Delivery, lead quality, offline contact and commercial outcomes require separate evidence.
+
+1. Use the same selected audience and session-start periods as the overview, before journey filters or pagination. Use one report cutoff for both periods. Count only eligible sessions with at least 30 minutes of inactivity by that cutoff. Exclude active sessions from both groups, even if they have enquired. Assign a completed session to its start period even when its later events cross the boundary.
+2. Use intentTimeline and order by event ID. Only triggers strictly before the first accepted enquiry count. Without an enquiry, use all recorded triggers up to the cutoff. Count a session once per comparison, regardless of repeated actions or submissions.
+3. Compare any qualifying signal against none. For each individual signal compare sessions with it against all other eligible completed sessions without it, including those with other signals. A direct enquiry counts as a conversion in the group without the signal. Never use all sessions as a reference that includes the signal group.
+4. A session can contribute to several individual analyses. Do not sum them or assign exclusive credit. For combinations, use the exact set of distinct pre-enquiry signals and compare against the remaining sessions. Treat combinations as exploratory.
+5. Divide converted sessions by completed sessions in each group. Report counts even if the rate is unavailable. Withhold a rate below 20 sessions or for missing signal coverage. A measured zero is valid. Never substitute zero for missing history.
+
+### Evidence required for a directional finding
+
+Use a selected 7, 30 or 90 day window and its immediately preceding equal window. Require verified coverage for the specific trigger and enquiry in both periods, unchanged measurement rules and no unverified days. A version number alone cannot establish the start of tracking for a later addition such as unlocks. If coverage is unknown, withhold the finding. All-time and uncertain-only results are descriptive. Keep combined and likely-human results separate and label conclusions for their own audience.
+
+Apply these initial thresholds independently in **each** period.
+
+| Check | Minimum |
+| --- | --- |
+| Completed sessions with signal | 20 |
+| Completed sessions without signal | 40 |
+| Sessions with an accepted enquiry across both groups | 10 |
+| Absolute difference in unrounded enquiry rates | 2 percentage points |
+| Separation | The two 95% Wilson score intervals must not overlap or touch |
+
+Report higher or lower only when both periods pass in the same direction. Otherwise retain the reason for withholding a conclusion. Insufficient evidence does not establish equal rates. These are conservative reporting choices, not a formal significance test. Repeated visitors, multiple comparisons, differing time to act and the proximity of Contact to submission can influence the comparison. Do not infer causation, individual intent or revenue. Never change qualification automatically.
+
+The policy lives in src/lib/intentValidation.ts. Review these thresholds against real enquiry volume before using the results to change the metric.
+
+### Stage 9.2 — Subsequent enquiry rates by signal
+
+The readIntentEnquiryRates function returns current and previous counts, fractional rates and a comparison decision per signal. Each denominator contains completed eligible sessions. The numerator counts sessions in that group with an accepted enquiry. In the signal group the event order guarantees the enquiry followed qualification. The reference group includes direct enquiries and sessions that qualified on other signals alone.
+
+There is no deployment history for individual events. Use the earliest recorded non-automated event under the current measurement version as conservative evidence of availability. Require an accepted enquiry and the relevant event by the start of each window. Use a served PDF, a successful case-study unlock, case-study attention, or both a Contact CTA and Contact attention. This can withhold a rate when tracking was available but unused. It cannot detect every interruption. Also check site-wide daily activity and audience measurement consistency separately for each window.
+
+Missing coverage suppresses both rates in the affected window. The 20-session display threshold applies to each group independently. A previous gap can block a finding while leaving a covered current rate visible. All-time has no fixed start and returns counts only. The calculation reads existing events and does not update the dashboard.
+
+### Stage 9.3 — Combinations of signals
+
+Evaluate all six pairs, four triples and the set of four. Count each completed session in at most one exact combination. Ignore repeats, signal order and events after the first enquiry. Compare each set with every other eligible completed session, including direct enquiries, single signals and larger sets. Require coverage of all four signals and enquiries to distinguish absence from missing tracking.
+
+Keep counts and the validation decision for every set. Rank only sets with a higher subsequent enquiry rate that passes Stage 9.1 in both periods. Subtract the reference rate from the combination rate in each period and use the smaller percentage-point difference as the score. Equal scores have equal weight. An empty ranking means no combination met the evidence requirements.
+
+This is exploratory. Each set has a different reference group. Testing eleven sets can produce chance findings, and the ranking cannot establish that the leading combination outperforms the others in a direct comparison or predicts future behaviour.
+
+### Stage 9.4 — Manual enquiry review
+
+Record one current decision per accepted submission. Unreviewed is the default and can be restored. Exclude unreviewed records from quality judgements. A relevant request fits the offer. An irrelevant request does not fit or is spam. Qualified means a suitable opportunity with an agreed next step. Converted means a confirmed engagement or job. A converted enquiry is distinct from the dashboard's existing form conversion.
+
+Review submitted and failed notifications alike. Unblock a blocked message before review. Changing a decision neither sends a notification nor changes the recorded analytics events. No historical session links are inferred from names, email addresses or timestamps.
+
+### Stage 9.5 — Attribution in Conversion effectiveness
+
+Store the server-generated event key on the accepted submission only when the same session recorded that Contact submission. The key is unique and cannot be reassigned. Missing analytics, admin activity and honeypot requests leave the submission unlinked. No contact details enter the signal reports.
+
+Use the first accepted enquiry per completed eligible session. A subsequent form cannot replace the first decision, even after deletion. Reclassification updates the quality breakdown on the next dashboard read. Missing or deleted submissions count as unlinked when an event exists. Forms with no tracked event remain outside session reporting. Review decisions never change signal qualification or historical form conversion counts.
+
 The thresholds are hypotheses. Compare later enquiry rates by signal and audience over complete tracking periods. Check direct enquiries and manually assess enquiry quality before setting targets. Recorded order can differ from action order because attention arrives in batches. External CV hosting, older tracking without linked CV events, direct contact visits, off-site replies and cross-tab visits can understate intent. Time on a locked case study can overstate it. Avoid comparing periods with different signal coverage.

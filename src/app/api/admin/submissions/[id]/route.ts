@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { classifyEnquiry } from "@/lib/enquiryQuality";
+import { db } from "@/lib/db";
 import { relativeRedirect } from "@/lib/relativeRedirect";
 import { sendContactNotification } from "@/lib/email";
 import { getSettings } from "@/lib/settings";
@@ -13,6 +15,13 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   const action = form.get("action");
   const category = submission.blocked ? "blocked" : submission.emailed ? "submitted" : "failed";
 
+  if (action === "classify" && !submission.blocked) {
+    const quality = form.get("quality");
+    if (!classifyEnquiry(db, id, quality)) {
+      return NextResponse.json({ error: "Invalid enquiry classification." }, { status: 400 });
+    }
+    return NextResponse.json({ quality: quality || null });
+  }
   if (action === "delete") {
     deleteSubmission(id);
     return relativeRedirect(`/admin/submissions?category=${category}&result=deleted`);

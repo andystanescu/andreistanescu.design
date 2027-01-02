@@ -162,6 +162,10 @@
 .submissionTabActive { border-bottom-color: var(--accent-foundation); color: var(--text-primary); }
 .submissionItem { align-items: flex-start; flex-wrap: wrap; }
 .submissionActions { display: flex; flex-wrap: wrap; gap: var(--space-100); }
+.submissionItem .listItemMeta { flex: 1 1 40ch; }
+.submissionItem .field { width: min(100%, 22ch); }
+.submissionItem .field select { padding-block: var(--space-100); line-height: 1.25; }
+.submissionItem [role="status"]:empty { display: none; }
 
 .listItem {
   display: flex;

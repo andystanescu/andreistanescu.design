@@ -8,11 +8,14 @@ import { intentLabels, pageName } from "../VisitorJourneys/VisitorJourneys";
 import { CountingDetails } from "./CountingDetails";
 import { Ranking } from "./DropOffPanel";
 import { rate } from "./HighIntentPanel";
+import { IntentFindings } from "./IntentFindings";
+import type { readIntentEnquiryRates } from "@/lib/intentEnquiryRates";
 import shared from "./EngagementOverview.module.css";
 import styles from "./CvActivity.module.css";
 
 type Report = ReturnType<typeof readConversionAttribution>;
 type Props = {
+  validation: ReturnType<typeof readIntentEnquiryRates>;
   trend?: TotalTrend;
   data: Report;
   period: string;
@@ -120,7 +123,11 @@ export function ConversionPanel(props: Props) {
         <Attribution data={data} />
         {reached.enquiries > 0 && <Timing {...props} />}
       </>}
+      <IntentFindings report={props.validation} />
       <CountingDetails>
+        <p><strong>Signal validation.</strong> Only completed sessions count after {sessionIdleMinutes} minutes of inactivity. Compare sessions with each signal against those without it. Each exact combination is compared with all remaining sessions. Rates require verified tracking and 20 sessions per group.</p>
+        <p><strong>Repeated findings.</strong> Both periods need at least 20 matching sessions, 40 others and 10 enquiries in total. Rates must differ by at least two percentage points in the same direction with separate 95% confidence intervals. Combinations rank by their smaller advantage across the two periods. These comparisons are exploratory.</p>
+        <p><strong>Enquiry quality.</strong> Each completed session uses the current classification of its first accepted form. Unlinked includes historical or deleted submissions. Unreviewed means a linked form awaits a decision. Converted in this breakdown means confirmed work. The funnel above counts accepted forms.</p>
         <p><strong>Coverage.</strong> Each eligible tab session counts once, through its first accepted enquiry. The overview counts individual forms. Older sessions excluded · {data.excluded}.</p>
         <p><strong>Funnel.</strong> The top row counts each milestone independently. The funnel follows the first recorded order. Visitors can skip a step. Later reading still counts toward reach.</p>
         <p><strong>Rates.</strong> Enquiry rates include active sessions. Each step excludes pending sessions from its rates. After {sessionIdleMinutes} minutes of inactivity, a pending session counts as dropped at its last step. Rates require 20 sessions in their own group.</p>

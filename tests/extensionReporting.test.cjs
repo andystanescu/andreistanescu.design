@@ -108,6 +108,9 @@ function loadDashboardReports() {
   const styles = { "./CvActivity.module.css": { panel: "panel", table: "table", reportTable: "reportTable" }, "./CountingDetails.module.css": {} };
   const reports = { ...dependencies, ...styles, "./DropOffPanel": dropOff,
     "./ReportTable": load("src/components/admin/EngagementOverview/ReportTable.tsx", styles) };
+  reports["./IntentFindings"] = load("src/components/admin/EngagementOverview/IntentFindings.tsx", {
+    ...reports, "@/lib/highIntent": require("../src/lib/highIntent.ts"), "next/link": require("next/link"),
+  });
   const conversion = load("src/components/admin/EngagementOverview/ConversionPanel.tsx", reports);
   const acquisition = load("src/components/admin/EngagementOverview/AcquisitionPanel.tsx", reports);
   const insights = load("src/components/admin/EngagementOverview/ActionableInsights.tsx", {
@@ -146,11 +149,15 @@ test("conversion panel uses the selected audience, first enquiry and recorded mi
   try {
     require("../src/lib/database/migrations/0001-create-core.ts").createCoreSchema(db);
     require("../src/lib/database/migrations/0010-extension-engagement-rules.ts").createExtensionEngagementRules(db);
+    require("../src/lib/database/migrations/0015-enquiry-quality.ts").addEnquiryQuality(db);
+    require("../src/lib/database/migrations/0016-enquiry-attribution.ts").addEnquiryAttribution(db);
     const render = () => renderToStaticMarkup(React.createElement(ConversionPanel, {
+      validation: require("../src/lib/intentEnquiryRates.ts").readIntentEnquiryRates(db, "7d", "uncertain", new Date("2026-01-10T12:00:00Z")),
       data: readConversionAttribution(db, "7d", "uncertain", new Date("2026-01-10T12:00:00Z")), period: "Last 7 days", audience: "Uncertain",
       titles: { "/insights/test": "Example article" }, reporting: [],
     }));
     assert.match(render(), /No eligible sessions/);
+    for (const label of ["Signal validation", "Signal combinations", "Enquiry quality", "Review submissions"]) assert.ok(render().includes(label));
     db.exec("INSERT INTO engagement_sessions(session_id,actor_class,measurement_version,started_at) VALUES ('reader','uncertain',2,'2026-01-10 11:58:00')");
     assert.match(render(), /No eligible sessions led to an enquiry/);
     assert.doesNotMatch(render(), /Time to conversion/);
@@ -167,6 +174,18 @@ test("conversion panel uses the selected audience, first enquiry and recorded mi
     assert.doesNotMatch(html, /NaN|undefined|Infinity/);
     for (let i = 0; i < 19; i++) db.prepare("INSERT INTO engagement_sessions(session_id,actor_class,measurement_version,started_at) VALUES (?,'uncertain',2,'2026-01-10 11:58:00')").run(String(i));
     assert.match(render(), />5%<\/strong>/);
+    db.exec("INSERT INTO submissions(name,email,message,quality,engagement_event_key) VALUES('Private','hidden@example.org','Confidential','qualified','5')");
+    db.exec("UPDATE engagement_sessions SET last_seen_at='2026-01-10 12:59:30' WHERE session_id='reader'");
+    const later = require("../src/lib/intentEnquiryRates.ts").readIntentEnquiryRates(db, "7d", "uncertain", new Date("2026-01-10T13:00:00Z"));
+    assert.equal(later.quality.total.qualified, 0);
+    db.exec("UPDATE engagement_sessions SET last_seen_at='2026-01-10 11:59:30' WHERE session_id='reader'");
+    const completed = renderToStaticMarkup(React.createElement(ConversionPanel, {
+      validation: require("../src/lib/intentEnquiryRates.ts").readIntentEnquiryRates(db, "7d", "uncertain", new Date("2026-01-10T13:00:00Z")),
+      data: readConversionAttribution(db, "7d", "uncertain", new Date("2026-01-10T13:00:00Z")),
+      period: "Last 7 days", audience: "Uncertain", titles: {}, reporting: [],
+    }));
+    assert.match(completed, /data-label="Qualified">1<\/td>/);
+    assert.doesNotMatch(completed, /hidden@example.org|Confidential/);
   } finally { db.close(); }
 });
 

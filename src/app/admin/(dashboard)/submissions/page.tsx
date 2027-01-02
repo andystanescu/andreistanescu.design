@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { listSubmissions } from "@/lib/submissions";
-import { SubmissionActions } from "@/components/admin/SubmissionActions/SubmissionActions";
+import { EnquiryClassification, SubmissionActions } from "@/components/admin/SubmissionActions/SubmissionActions";
 import { StatusBanner } from "@/components/admin/StatusBanner/StatusBanner";
 import styles from "../admin.module.css";
 
@@ -29,6 +29,16 @@ export default async function AdminSubmissionsPage({ searchParams }: { searchPar
     <nav className={styles.submissionTabs} aria-label="Submission categories">{categories.map((item) => <Link key={item} href={`/admin/submissions?category=${item}`} aria-current={category === item ? "page" : undefined} className={`${styles.submissionTab} ${category === item ? styles.submissionTabActive : ""}`}><span>{item[0].toUpperCase() + item.slice(1)}</span><span>{grouped[item].length}</span></Link>)}</nav>
     {query.result && messages[query.result] && <StatusBanner key={query.result} tone={query.result === "retry-failed" ? "error" : "success"} focus>{messages[query.result]}</StatusBanner>}
     <p className={`body-small ${styles.helper}`}>{descriptions[category]}</p>
+    {category !== "blocked" && <details className={`body-small ${styles.helper}`}>
+      <summary>How to classify enquiries</summary>
+      <p>Choose the furthest stage reached. Changes save automatically. Choose Unreviewed to clear your decision.</p>
+      <ul>
+        <li><strong>Relevant</strong> — The request fits the work you offer.</li>
+        <li><strong>Irrelevant</strong> — The request is unrelated or unsolicited spam.</li>
+        <li><strong>Qualified</strong> — You confirmed a suitable opportunity and agreed a next step.</li>
+        <li><strong>Converted</strong> — The enquiry resulted in a confirmed engagement or job.</li>
+      </ul>
+    </details>}
     {grouped[category].length === 0 ? <p className={`body-default ${styles.empty}`}>No {category} submissions.</p> : <ul className={`${styles.list} ${styles.submissionsList}`}>
       {grouped[category].map((submission) => <li id={`submission-${submission.id}`} key={submission.id} className={`${styles.listItem} ${styles.submissionItem}`}>
         <div className={styles.listItemMeta}>
@@ -36,6 +46,7 @@ export default async function AdminSubmissionsPage({ searchParams }: { searchPar
           <p className="body-small" style={{ color: "var(--text-secondary)", whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{submission.message || "No message provided."}</p>
           <p className="body-small" style={{ color: "var(--text-tertiary)" }}>{submission.created_at}{submission.newsletter ? " · subscribed to newsletter" : ""}{category === "failed" && submission.email_error ? ` · ${submission.email_error}` : ""}</p>
         </div>
+        {category !== "blocked" && <EnquiryClassification id={submission.id} initial={submission.quality} />}
         <SubmissionActions id={submission.id} category={category} />
       </li>)}
     </ul>}
