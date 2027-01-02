@@ -1,7 +1,7 @@
 import { Document, Font, Link, Page, StyleSheet, Text, View, pdf, renderToBuffer } from "@react-pdf/renderer";
 import layout, { type DocumentNode } from "@react-pdf/layout";
 import { join } from "node:path";
-import { contactLabels, cvSectionKinds, visibleCvSections, type CvDraft, type CvSection, type CvSources } from "./cvDraft";
+import { achievementsByRole, contactLabels, cvSectionKinds, visibleCvSections, type CvDraft, type CvSection, type CvSources } from "./cvDraft";
 
 for (const [family, file] of [
   ["Body", "inter/400Regular/Inter_400Regular.ttf"],
@@ -52,12 +52,12 @@ function Profile({ section, author }: { section: CvSection; author: string }) {
   </View>;
 }
 
-function Entries({ section, sources, oversized }: { section: CvSection; sources: CvSources; oversized?: Set<string> }) {
+function Entries({ section, sources, oversized, roleItems, legacy }: { legacy?: boolean; roleItems: ReturnType<typeof achievementsByRole>; section: CvSection; sources: CvSources; oversized?: Set<string> }) {
   const { kind, entries } = section;
   function row(index: number, key: string, content: React.ReactNode, count = entries.length) {
     const id = section.id + "-" + index;
-    return <View key={key} id={oversized ? undefined : id} wrap={oversized?.has(id) ?? false} style={{ flexDirection: "row", ...(index === 0 ? { ...rule, paddingTop: 12 } : {}),
-      paddingBottom: index === count - 1 ? 12 : 0 }}>
+    return <View key={key} id={oversized ? undefined : id} wrap={oversized?.has(id) ?? false} style={{ flexDirection: "row", ...(index === 0 ? { ...rule, paddingTop: legacy ? 12 : 9 } : {}),
+      paddingBottom: index === count - 1 ? (legacy ? 12 : 3) : 0 }}>
       <View style={{ width: 100 }}>
         {index === 0 && <Text style={styles.label}>{(section.title || cvSectionKinds[kind]).toUpperCase()}</Text>}
       </View>
@@ -73,6 +73,11 @@ function Entries({ section, sources, oversized }: { section: CvSection; sources:
       items.push([skill?.title || entry.title, ...entry.details.map(d => d.text)].filter(Boolean).join(" "));
       groups.set(category, items);
     }
+    if (!legacy) return <>{Array.from(groups, ([group, skills], index) =>
+      row(index, group, <Text style={{ fontSize: 9.5, lineHeight: 1.45, paddingBottom: 6 }}>
+        {group && <Text style={{ fontFamily: "Heading" }}>{group}   </Text>}
+        {skills.join("  ·  ")}
+      </Text>, groups.size))}</>;
     return <>{Array.from(groups, ([group, skills], index) => row(index, group, <View style={styles.item}>
       {group && <Text style={styles.small} minPresenceAhead={25}>{group}</Text>}
       <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
@@ -86,6 +91,25 @@ function Entries({ section, sources, oversized }: { section: CvSection; sources:
     const title = source?.title ?? entry.title;
     const context = source ? [source.context, source.dates, source.group].filter(Boolean).join(" · ") : entry.context;
     const paragraphs = [source?.description || "", ...entry.details.map(detail => detail.text)].filter(Boolean);
+    if (!legacy && (kind === "experience" || highlight)) {
+      const role = kind === "experience";
+      const heading = role || source?.experienceId ? title : "";
+      return row(index, entry.id, <View style={styles.item}>
+        <View style={{ flexDirection: "row", alignItems: "baseline" }} minPresenceAhead={32}>
+          <View style={{ flex: 1 }}>
+            {heading && <Text style={{ fontFamily: "Heading", fontSize: role ? 12 : 11, lineHeight: 1.25 }}>{heading}</Text>}
+            {(source?.context || entry.context) && <Text style={styles.small}>{source?.context || entry.context}</Text>}
+          </View>
+          {role && source?.dates && <Text style={[styles.small, { marginLeft: 8 }]}>{source.dates}</Text>}
+        </View>
+        {role && source?.group && <Text style={{ fontSize: 9, color: "#3e4650" }}>{source.group}</Text>}
+        {paragraphs.map((value, i) => <Text key={i} orphans={2} widows={2} style={{ marginTop: 3 }}>{value}</Text>)}
+        {role && source && roleItems.get(source.id)?.map(item =>
+          <Text key={item.id} orphans={2} widows={2} style={{ marginTop: 4 }}>
+            <Text style={{ fontFamily: "Heading" }}>{item.title} — </Text>{item.description}
+          </Text>)}
+      </View>);
+    }
     return row(index, entry.id, <View style={[styles.item, ...(highlight && index ? [{ ...rule, paddingTop: 10 }] : [])]}>
       {!highlight && title && <Text style={styles.title} minPresenceAhead={42}>{title}</Text>}
       {!highlight && context && <Text style={styles.small} minPresenceAhead={paragraphs.length ? 36 : 0}>{context}</Text>}
@@ -95,6 +119,7 @@ function Entries({ section, sources, oversized }: { section: CvSection; sources:
 }
 
 export async function cvPdf(draft: CvDraft, sources: CvSources, author: string, purpose: string, inline: boolean) {
+  const roleItems = achievementsByRole(draft, sources);
   const sections = visibleCvSections(draft, sources, author);
   if (!sections.length) return new Response("No CV content available.", { status: 404 });
   const profile = sections.find(section => section.kind === "profile");
@@ -102,10 +127,10 @@ export async function cvPdf(draft: CvDraft, sources: CvSources, author: string, 
   const title = [name, "CV", purpose].filter(Boolean).join(" - ");
   const filename = title.normalize("NFKD").replace(/[^a-zA-Z0-9]+/g, "-").slice(0, 120);
   const document = (oversized?: Set<string>) => <Document title={title} author={name}>
-    <Page size="A4" style={styles.page} wrap={Boolean(oversized)}>
+    <Page size="A4" style={draft.legacyPresentation ? styles.page : [styles.page, { lineHeight: 1.4 }]} wrap={Boolean(oversized)}>
       {sections.map(section => section.kind === "profile"
         ? <Profile key={section.id} section={section} author={author} />
-        : <Entries key={section.id} section={section} sources={sources} oversized={oversized} />)}
+        : <Entries roleItems={roleItems} legacy={draft.legacyPresentation} key={section.id} section={section} sources={sources} oversized={oversized} />)}
       {oversized && <View fixed style={styles.footer}>
         <Text style={[styles.small, { width: 435 }]}>{[name, "Curriculum vitae", profile?.contact?.Portfolio].filter(Boolean).join(" · ").slice(0, 75)}</Text>
         <Text style={[styles.small, { width: 82, textAlign: "right" }]} render={({pageNumber, totalPages}) => `Page ${pageNumber} of ${totalPages}`} />

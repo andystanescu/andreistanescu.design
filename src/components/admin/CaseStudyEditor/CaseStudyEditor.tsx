@@ -28,11 +28,11 @@ import { readCvHighlights, type CvPurpose } from "@/lib/cvHighlights";
 
 type CategoryOption = { id: number; name: string };
 type PasswordEntry = { name: string; masked: string; revealable?: boolean };
-type Props = { study: CaseStudy; metrics: CaseStudyMetric[]; assessment: CaseStudyAssessment; categories: CategoryOption[]; selectedCategoryIds: number[]; relatedReadings: RelatedReadingOption[]; existingTags: string[]; passwordRequired: boolean; passwordEntries: PasswordEntry[]; authorAvatarUrl?: string; action?: string; purposes: CvPurpose[]; companies: string[] };
+type Props = { assignedHighlights?: Record<string, string>; study: CaseStudy; metrics: CaseStudyMetric[]; assessment: CaseStudyAssessment; categories: CategoryOption[]; selectedCategoryIds: number[]; relatedReadings: RelatedReadingOption[]; existingTags: string[]; passwordRequired: boolean; passwordEntries: PasswordEntry[]; authorAvatarUrl?: string; action?: string; purposes: CvPurpose[]; companies: string[] };
 const overallOptions = ["Focused engagement", "Defined initiative", "Strategic initiative", "Transformation programme", "Enterprise programme"];
 type Tab = "details" | "outcomes" | "overview" | "highlights" | "assessment" | "content" | "metadata" | "visibility";
 
-export function CaseStudyEditor({ study, metrics, assessment, categories, selectedCategoryIds, relatedReadings, existingTags, passwordRequired, passwordEntries, authorAvatarUrl, action, purposes, companies }: Props) {
+export function CaseStudyEditor({ assignedHighlights, study, metrics, assessment, categories, selectedCategoryIds, relatedReadings, existingTags, passwordRequired, passwordEntries, authorAvatarUrl, action, purposes, companies }: Props) {
   const editing = study.id > 0;
   const overview = parseCaseStudyOverview(study.overview);
   const [tab, setTab] = useState<Tab>(editing ? "content" : "details");
@@ -187,7 +187,7 @@ export function CaseStudyEditor({ study, metrics, assessment, categories, select
       </section>
 
       <section id="case-study-panel-highlights" role="tabpanel" aria-labelledby="case-study-tab-highlights" hidden={tab !== "highlights"} className={editorStyles.panel} aria-label="CV highlights">
-        <CvHighlightsEditor initialPurposes={purposes} highlights={cvHighlights} onChange={(next) => { setCvHighlights(next); markUnsaved(); }} />
+        <CvHighlightsEditor assigned={assignedHighlights} initialPurposes={purposes} highlights={cvHighlights} onChange={(next) => { setCvHighlights(next); markUnsaved(); }} />
       </section>
 
       <section id="case-study-panel-assessment" role="tabpanel" aria-labelledby="case-study-tab-assessment" hidden={tab !== "assessment"} className={editorStyles.panel} aria-label="Assessment">

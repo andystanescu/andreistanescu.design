@@ -12,6 +12,6 @@ export async function POST(request: Request) {
   if (body.libraryVersion !== libraryRevision(libraries) || (body.purpose && !purpose)) {
     return new Response("Linked content changed. Reload the editor to review the latest version.", { status: 409 });
   }
-  return cvPdf(personaliseCv(draft, libraries.sources, purpose?.id ?? ""), libraries.sources,
+  return cvPdf(personaliseCv(draft, libraries.sources, purpose?.id ?? "", purpose), libraries.sources,
     libraries.author, purpose?.name ?? "", true);
 }

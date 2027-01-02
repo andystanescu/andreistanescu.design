@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseCvHighlights, parseCvPurposes, readCvHighlights } from "../src/lib/cvHighlights.ts";
+import { parseAchievements, parseCvHighlights, parseCvPurposes, readCvHighlights } from "../src/lib/cvHighlights.ts";
 
 test("CV highlights retain purpose assignments and ignore legacy inclusion switches", () => {
   const purposes = parseCvPurposes([{ id: "design", name: " Design systems " }, { id: "product", name: "Product" }]);
@@ -14,4 +14,14 @@ test("invalid purpose and highlight data is rejected", () => {
   assert.throws(() => parseCvPurposes([{ id: "a", name: "Design" }, { id: "b", name: "design" }]));
   assert.throws(() => parseCvHighlights([{ id: "a", text: "Work", purposeIds: ["invalid id!"], publicCv: true }]));
   assert.throws(() => parseCvHighlights([{ id: "a", text: "Work", purposeIds: "design" }]));
+});
+
+test("achievement identities survive edits and purpose lists preserve ranked references only", () => {
+  const achievement = { id: "study:7:h", title: "Speed", description: "Reduced lead time", caseStudyId: 7 };
+  assert.deepEqual(parseAchievements([achievement]), [achievement]);
+  assert.throws(() => parseAchievements([achievement, achievement]));
+  assert.throws(() => parseAchievements([{ ...achievement, caseStudyId: -1 }]));
+  const purpose = { id: "a", name: "Design", achievementIds: ["study:7:h", "abc"], professionalTitle: "Designer" };
+  assert.deepEqual(parseCvPurposes([{ ...purpose, about: " ", title: "extra" }]), [purpose]);
+  assert.throws(() => parseCvPurposes([{ ...purpose, achievementIds: ["abc","abc"] }]));
 });

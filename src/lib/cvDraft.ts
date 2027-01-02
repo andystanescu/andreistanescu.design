@@ -1,10 +1,11 @@
+import type { CvPurpose } from "./cvHighlights";
 export const CV_DRAFT_KEY = "about_cv_draft";
 export const cvSectionKinds = {
   profile: "Profile",
   about: "About",
   work: "Highlights",
-  skills: "Skills",
   experience: "Experience",
+  skills: "Skills",
   education: "Education",
   certifications: "Certifications",
   custom: "Custom section",
@@ -23,10 +24,11 @@ function parseContact(value: unknown): CvContact {
   return Object.fromEntries(contactLabels.filter(label => Object.hasOwn(fields, label))
     .map(label => [label, text(fields[label], 240)]));
 }
-export type CvDraft = { version?: 2; revision: string; sections: CvSection[] };
+export type CvDraft = { legacyPresentation?: boolean; excludedAchievements?: string[]; version?: 2; revision: string; sections: CvSection[] };
 
 export type CvSource = {
   id: string;
+  experienceId?: string;
   legacyId?: string;
   title: string;
   context: string;
@@ -65,6 +67,27 @@ export function cvHighlightsForPreview(section: CvSection, sources: CvSources) {
   )).slice(0, section.highlightLimit);
 }
 
+function excludedAchievements(draft: CvDraft) {
+  return draft.excludedAchievements ?? draft.sections.flatMap(s => s.kind === "work"
+    ? s.entries.flatMap(e => e.excluded && e.sourceId ? [e.sourceId] : []) : []);
+}
+
+// Resolve after applying the limit. Unfeatured achievements stay with their role.
+export function achievementsByRole(draft: CvDraft, sources: CvSources) {
+  const skip = new Set(excludedAchievements(draft));
+  for (const section of draft.sections) if (section.kind === "work") {
+    for (const entry of cvHighlightsForPreview(section, sources)) if (entry.sourceId) skip.add(entry.sourceId);
+  }
+  const groups = new Map<string, CvSource[]>();
+  for (const item of sources.work) {
+    if (!item.experienceId || skip.has(item.id)) continue;
+    const group = groups.get(item.experienceId) ?? [];
+    group.push(item);
+    groups.set(item.experienceId, group);
+  }
+  return groups;
+}
+
 // Older publications only stored the displayed month range.
 function roleDates(source?: CvSource) {
   const [from, to] = source?.dates?.split(" – ") ?? [];
@@ -75,7 +98,9 @@ function roleDates(source?: CvSource) {
   return { end: current ? Infinity : timestamp(end || start), start: timestamp(start) };
 }
 
-export function personaliseCv(draft: CvDraft, sources: CvSources, purposeId: string): CvDraft {
+export function personaliseCv(draft: CvDraft, sources: CvSources, purposeId: string, purpose?: CvPurpose): CvDraft {
+  const selected = purposeId && purpose?.id === purposeId ? purpose : undefined;
+  const rank = selected?.achievementIds && new Map(selected.achievementIds.map((id, i) => [id, i]));
   const roles = new Map(sources.experience.map(role => [role.id, roleDates(role)]));
   const undated = roleDates();
   const work = new Map(sources.work.map(item => [item.id, item]));
@@ -90,6 +115,14 @@ export function personaliseCv(draft: CvDraft, sources: CvSources, purposeId: str
       return { ...section, entries };
     }
     if (!purposeId) return section;
+    if (section.kind === "profile" && selected?.professionalTitle) {
+      const [first, ...rest] = section.entries;
+      return { ...section, entries: [{ ...(first ?? { id: section.id, context: "", details: [] }), title: selected.professionalTitle }, ...rest] };
+    }
+    if (section.kind === "about" && selected?.about) {
+      return { ...section, entries: section === draft.sections.find(s => s.kind === "about")
+        ? [{ id: section.id, title: "", context: "", details: [{ id: section.id, text: selected.about, purposeIds: null }] }] : [] };
+    }
     if (section.kind === "about") {
       const entries = section.entries.map(entry => ({
         ...entry, details: [...entry.details].sort((a, b) => Number(matches(b)) - Number(matches(a))),
@@ -101,11 +134,13 @@ export function personaliseCv(draft: CvDraft, sources: CvSources, purposeId: str
     const entries = section.entries.filter(entry => {
       const source = work.get(entry.sourceId ?? "");
       if (entry.excluded || (entry.sourceId && !source)) return false;
+      if (rank && source) return rank.has(source.id);
       return source?.purposeIds?.includes(purposeId) || entry.details.some(matches);
     });
+    if (rank) entries.sort((a, b) => (rank.get(a.sourceId ?? "") ?? Infinity) - (rank.get(b.sourceId ?? "") ?? Infinity));
     return { ...section, entries };
   });
-  return { ...draft, sections };
+  return purposeId ? { ...draft, sections, excludedAchievements: excludedAchievements(draft) } : { ...draft, sections };
 }
 
 // Keep references and CV-specific edits in the draft. Source text stays in its library.

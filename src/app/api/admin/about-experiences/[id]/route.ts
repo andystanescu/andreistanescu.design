@@ -1,3 +1,4 @@
+import { saveAchievements } from "@/lib/cvAchievements";
 import { relativeRedirect } from "@/lib/relativeRedirect";
 import { NextRequest } from "next/server";
 import { db } from "@/lib/db";
@@ -12,6 +13,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   db.exec("BEGIN IMMEDIATE");
   try {
     db.prepare("UPDATE about_experiences SET start_date=?,end_date=?,job_title=?,company_name=?,business_profile=?,description=?,published=? WHERE id=?").run(...values, form.get("published") ? 1 : 0, id);
+    if (previous) saveAchievements(String(Number(id)), form.get("achievements"));
     if (previous) updateCompanyAfterExperienceRename(db, previous.company_name, values[3]);
     db.exec("COMMIT");
   } catch (error) {

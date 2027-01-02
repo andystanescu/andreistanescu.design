@@ -20,7 +20,7 @@ async function serve(request: NextRequest, context?: { sessionId: unknown; pageK
   const purpose = cv.purposes.find(item => item.id === params.get("purpose"));
   if (params.get("purpose") && !purpose) return new Response("Unknown CV purpose", { status: 404 });
   const inline = params.get("preview") === "1";
-  const response = await cvPdf(personaliseCv(cv.draft, cv.sources, purpose?.id ?? ""), cv.sources, cv.author,
+  const response = await cvPdf(personaliseCv(cv.draft, cv.sources, purpose?.id ?? "", purpose), cv.sources, cv.author,
     purpose?.name ?? "", inline);
   if (!inline && response.ok) trackCv(request, "download", purpose, context);
   return response;

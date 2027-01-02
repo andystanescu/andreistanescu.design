@@ -1,3 +1,4 @@
+import { roleAchievements } from "./cvAchievements";
 import { createHash } from "node:crypto";
 import { db } from "@/lib/db";
 import { getAllExperiencesAdmin } from "@/lib/about";
@@ -39,6 +40,17 @@ export function cvLibraries() {
     }))),
     work: publishedHighlights(),
   };
+  const legacy = new Map(sources.work.map(item => [item.id, item]));
+  const roles = new Map(sources.experience.map(role => [role.id, role]));
+  for (const item of roleAchievements()) {
+    const role = roles.get(item.experienceId);
+    if (!role) continue;
+    const previous = legacy.get(item.id);
+    const source = { id: item.id, experienceId: role.id, title: item.title,
+      context: role.context, description: item.description };
+    if (previous) Object.assign(previous, source);
+    else sources.work.push(source);
+  }
   return { sources, purposes, author };
 }
 
@@ -47,6 +59,7 @@ export function libraryRevision(libraries: ReturnType<typeof cvLibraries>) {
 }
 
 type Publication = {
+  presentationVersion?: number;
   publishedAt: string;
   draft: CvDraft;
   sources: CvSources;
@@ -58,8 +71,9 @@ export function publishedCv() {
   const raw = cvSetting(CV_PUBLICATION_KEY);
   if (!raw) return null;
   const publication = JSON.parse(raw) as Publication;
+  if (!publication.presentationVersion) publication.draft.legacyPresentation = true;
   // Only check availability. Edits to the original text stay private until republished.
   const active = new Set(publishedHighlights().map(item => item.id));
-  publication.sources.work = publication.sources.work.filter(item => active.has(item.id));
+  publication.sources.work = publication.sources.work.filter(item => item.experienceId || active.has(item.id));
   return publication;
 }

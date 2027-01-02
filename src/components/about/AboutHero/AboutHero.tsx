@@ -16,7 +16,7 @@ export function AboutHero({ preview = false }: { preview?: boolean } = {}) {
   const heroImage = settings.about_hero_image;
   const publication = preview ? null : publishedCv();
   const standard = settings.about_cv ? "/api/cv-download" : publication ? "/api/cv/pdf" : "";
-  const purposes = publication?.purposes ?? [];
+  const purposes = publication?.purposes.map(({ id, name }) => ({ id, name })) ?? [];
 
   return (
     <PageHero variant="landing" innerClassName={`${styles.hero} ${personal ? styles.personal : styles.business}`}

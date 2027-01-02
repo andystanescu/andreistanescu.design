@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { cvHighlightsForPreview, hasMissingCvPurpose, parseCvDraft, personaliseCv, populateCvSections, prepareCvDraft, readCvDraft, visibleCvSections } from "../src/lib/cvDraft.ts";
+import { achievementsByRole, cvHighlightsForPreview, hasMissingCvPurpose, parseCvDraft, personaliseCv, populateCvSections, prepareCvDraft, readCvDraft, visibleCvSections } from "../src/lib/cvDraft.ts";
 
 test("web and PDF skip empty sections, headings alone, unavailable and excluded entries", () => {
   const draft = prepareCvDraft();
@@ -80,7 +80,7 @@ test("linked CV entries populate once and exclusions survive source changes and 
   const linked = cv.sections.flatMap(s => s.entries.filter(e => e.sourceId));
   assert.equal(linked.length, 103);
   linked.forEach(e => { e.excluded = true; });
-  linked.at(-1).details.push({ id: "note", text: "Retain", purposeIds: ["design"] });
+  cv.sections.find(s => s.kind === "experience").entries[0].details.push({ id: "note", text: "Retain", purposeIds: ["design"] });
   const saved = parseCvDraft(cv);
   assert.deepEqual(populateCvSections(saved.sections, { ...sources, work: [] }), saved.sections);
   sources.work[0].legacyId = "renamed:h";
@@ -97,7 +97,7 @@ test("linked CV entries populate once and exclusions survive source changes and 
 
 test("new CVs include seven editable sections and retain profile overrides", () => {
   const value = prepareCvDraft();
-  assert.deepEqual(value.sections.map(s => s.title), ["Profile", "About", "Highlights", "Skills", "Experience", "Education", "Certifications"]);
+  assert.deepEqual(value.sections.map(s => s.title), ["Profile", "About", "Highlights", "Experience", "Skills", "Education", "Certifications"]);
   value.sections[0].name = "Example";
   value.sections[0].contact = { Email: "name@example.com", Phone: "123", Portfolio: "example.com", Location: "UK" };
   value.sections[0].entries[0].context = "Contact";
@@ -174,4 +174,30 @@ test("only About and Highlights change by purpose, with current and recent roles
   }
   assert.equal(section(tailored, "about").entries[0].details[0].text, "Targeted");
   assert.equal(section(standard, "about").entries[0].details[0].text, "General");
+});
+
+test("purpose order precedes the limit, with unfeatured achievements under the role and exclusions respected", () => {
+  const sources = { skills: [], experience: [{ id: "role", title: "Lead" }],
+    work: ["a","b","c","excluded"].map(id => ({ id, title: id, experienceId: "role" })) };
+  const draft = prepareCvDraft();
+  draft.sections = populateCvSections(draft.sections, sources);
+  const section = (cv, kind) => cv.sections.find(s => s.kind === kind);
+  const work = section(draft, "work");
+  work.highlightLimit = 2;
+  work.entries[3].excluded = true;
+  section(draft, "profile").entries[0].title = "Designer";
+  section(draft, "about").entries[0].details[0].text = "Standard";
+  const original = structuredClone(draft);
+  for (const [purpose, expected, other] of [
+    [{ id: "x", achievementIds: ["excluded","c","a","b"], professionalTitle: "Lead", about: "Custom" }, ["c","a"], "b"],
+    [{ id: "y", achievementIds: ["b","c"] }, ["b","c"], "a"],
+    [{ id: "" }, ["a","b"], "c"],
+  ]) {
+    const result = personaliseCv(draft, sources, purpose.id, purpose);
+    assert.deepEqual(cvHighlightsForPreview(section(result, "work"), sources).map(e => e.sourceId), expected);
+    assert.deepEqual(achievementsByRole(result, sources).get("role").map(a => a.id), [other]);
+    assert.equal(section(result, "profile").entries[0].title, purpose.professionalTitle ?? "Designer");
+    assert.equal(section(result, "about").entries[0].details[0].text, purpose.about ?? "Standard");
+  }
+  assert.deepEqual(draft, original);
 });

@@ -9,7 +9,7 @@ import { activeEvidenceTransfer, activeTransferForKey, extensionTransferGroups, 
 import { applyPendingCategoryAssignments } from "@/lib/pendingCategoryAssignments";
 import { importCategoryAssignments, importCoreCategories } from "@/lib/coreCategoryTransfer";
 import { uploadFilenames } from "@/lib/contentTransfer";
-import { parseCvHighlights, parseCvPurposes } from "@/lib/cvHighlights";
+import { parseRoleAchievements, parseCvHighlights, parseCvPurposes } from "@/lib/cvHighlights";
 import { parseCvSkills } from "@/lib/cvSkills";
 import { CV_DRAFT_KEY, parseCvDraft, type CvDraft } from "@/lib/cvDraft";
 import { runContentImport, validateImportAssets } from "@/lib/contentImportTransaction";
@@ -89,6 +89,10 @@ export async function POST(request: NextRequest) {
     if (importedSettingValues.has("cv_purposes")) {
       try { parseCvPurposes(JSON.parse(importedSettingValues.get("cv_purposes")!)); }
       catch { return NextResponse.json({ error: "The export contains invalid CV purposes." }, { status: 400 }); }
+    }
+    if (importedSettingValues.has("about_cv_achievements")) {
+      try { parseRoleAchievements(JSON.parse(importedSettingValues.get("about_cv_achievements")!)); }
+      catch { return NextResponse.json({ error: "The export contains invalid CV achievements." }, { status: 400 }); }
     }
     if (importedSettingValues.has("about_cv_skills")) {
       try { parseCvSkills(JSON.parse(importedSettingValues.get("about_cv_skills")!)); }

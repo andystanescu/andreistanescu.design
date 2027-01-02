@@ -1,3 +1,4 @@
+import { roleAchievements } from "@/lib/cvAchievements";
 import { getExistingTags } from "@/lib/existingTags";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
@@ -54,7 +55,9 @@ export default async function EditCaseStudyPage({
   return (
     <>
       {error && <p style={{ color: "var(--border-error)" }}>{error}</p>}
-      <CaseStudyEditor companies={getExperienceCompanies(db)} purposes={readCvPurposes((db.prepare("SELECT value FROM settings WHERE key = 'cv_purposes'").get() as { value: string } | undefined)?.value)} existingTags={getExistingTags()} study={clientStudy} metrics={metrics} assessment={assessment} categories={categories.map((category) => ({ ...category }))} selectedCategoryIds={getCaseStudyCategoryIds(study.id)} relatedReadings={getRelatedReadingOptions({ slug: study.slug, contentType: "case_study" })} passwordRequired={Boolean(study.password_required)} passwordEntries={passwordEntries} authorAvatarUrl={getSettings().about_hero_image} />
+      <CaseStudyEditor assignedHighlights={Object.fromEntries(roleAchievements()
+        .filter(item => item.id.startsWith(`study:${study.id}:`))
+        .map(item => [item.id.split(":")[2], item.experienceId]))} companies={getExperienceCompanies(db)} purposes={readCvPurposes((db.prepare("SELECT value FROM settings WHERE key = 'cv_purposes'").get() as { value: string } | undefined)?.value)} existingTags={getExistingTags()} study={clientStudy} metrics={metrics} assessment={assessment} categories={categories.map((category) => ({ ...category }))} selectedCategoryIds={getCaseStudyCategoryIds(study.id)} relatedReadings={getRelatedReadingOptions({ slug: study.slug, contentType: "case_study" })} passwordRequired={Boolean(study.password_required)} passwordEntries={passwordEntries} authorAvatarUrl={getSettings().about_hero_image} />
     </>
   );
 }

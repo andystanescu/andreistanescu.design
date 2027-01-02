@@ -21,7 +21,7 @@ export default function ContactPage() {
   const page = getPublishedPage("contact"); if (!page) notFound();
   const settings = getSettings(); const content = getContactContent(); const testimonials = getTestimonials();
   const purposeRow = db.prepare("SELECT value FROM settings WHERE key = 'cv_purposes'").get() as { value: string } | undefined;
-  const purposes = readCvPurposes(purposeRow?.value);
+  const purposes = readCvPurposes(purposeRow?.value).map(({ id, name }) => ({ id, name }));
   const linkedin = safeExternal(content.linkedin); const booking = safeExternal(content.booking);
   return <><Nav /><main className={styles.main}>
     <section className={styles.hero}><div className={`container ${styles.heroGrid}`}><div className={styles.intro}>

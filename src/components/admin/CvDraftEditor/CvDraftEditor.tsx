@@ -7,7 +7,7 @@ import { CvPurposeManager } from "@/components/admin/CvPurposeManager/CvPurposeM
 import { StatusBanner } from "@/components/admin/StatusBanner/StatusBanner";
 import { EmptyState } from "@/components/EmptyState/EmptyState";
 import { SegmentedToggle } from "../SegmentedToggle/SegmentedToggle";
-import { cvHighlightsForPreview, personaliseCv, populateCvSections, createCvSection, cvSectionKinds, type CvDetail, type CvDraft, type CvEntry, type CvSection, type CvSectionKind, type CvSources } from "@/lib/cvDraft";
+import { achievementsByRole, cvHighlightsForPreview, personaliseCv, populateCvSections, createCvSection, cvSectionKinds, type CvDetail, type CvDraft, type CvEntry, type CvSection, type CvSectionKind, type CvSources } from "@/lib/cvDraft";
 import type { CvPurpose } from "@/lib/cvHighlights";
 import admin from "@/app/admin/(dashboard)/admin.module.css";
 import styles from "./CvDraftEditor.module.css";
@@ -21,7 +21,7 @@ import { CvDraftPreview, CvSectionPreview, manualFields, getCvSource } from "./C
 const sourceControls = {
   experience: { label: "Roles appear most recent first. All roles are included by default, including roles hidden on About me.", manage: "Manage experience", href: "/admin/about-experiences" },
   skills: { label: "Skills are added automatically from your skills library.", manage: "Manage skill tags", href: "/admin/about/skills" },
-  work: { label: "Highlights are added automatically from published case studies.", manage: "Manage case studies", href: "/admin/case-studies" },
+  work: { label: "Manage achievements under Experience. Assign older case-study highlights to the correct role there.", manage: "Manage experience", href: "/admin/about-experiences" },
 };
 
 
@@ -31,7 +31,7 @@ export function CvDraftEditor({ initialDraft, initialPurposes, sources, author, 
   const [purposes, setPurposes] = useState(initialPurposes);
   const [previewPurpose, setPreviewPurpose] = useState("");
   const purpose = purposes.find(item => item.id === previewPurpose);
-  const preview = personaliseCv(draft, sources, purpose?.id ?? "");
+  const preview = personaliseCv(draft, sources, purpose?.id ?? "", purpose);
   const hasHighlights = preview.sections.some(section => section.kind === "work" && cvHighlightsForPreview(section, sources).length);
   const [saving, setSaving] = useState(false);
   const [baseline, setBaseline] = useState(initialDraft);
@@ -185,7 +185,9 @@ export function CvDraftEditor({ initialDraft, initialPurposes, sources, author, 
               </div>}
               {entry.sourceId && !source && <p role="status">Source unavailable. This item is omitted from the preview.</p>}
               {!entry.excluded && <>
-              {section.kind === "work" && source?.purposeIds && <p className="body-small">Purpose emphasis: {purposes.filter(({ id }) => source.purposeIds?.includes(id)).map(({ name }) => name).join(", ") || "None selected at the source"}</p>}
+              {section.kind === "work" && source && <p className="body-small">
+                {source.experienceId ? source.context : "Needs manual assignment in Experience"} · {purposes.filter(p => p.achievementIds ? p.achievementIds.includes(source.id) : source.purposeIds?.includes(p.id)).map(p => p.name).join(", ") || "Standard only"}
+              </p>}
               {!tagOnly && entry.details.map((detail, detailIndex) => <details className={styles.detail} key={detail.id}>
                 <summary>{`${detailLabel} ${detailIndex + 1} · Options`}</summary>
                 {(section.kind === "about" || section.kind === "work") && <fieldset className={styles.purposeChoices}>
@@ -219,7 +221,7 @@ export function CvDraftEditor({ initialDraft, initialPurposes, sources, author, 
           </span>;
           return { id: section.id, node: <SectionCard label={title} reorder={reorder}>
             <SectionLivePreview page="cv" sectionKey={section.id} preview={
-              <div className={`${styles.canvas} body-small`} data-theme="light"><CvSectionPreview section={section} sources={sources} author={author}
+              <div className={`${styles.canvas} body-small`} data-theme="light"><CvSectionPreview roleItems={achievementsByRole(draft, sources)} section={section} sources={sources} author={author}
                 update={patch => updateSection(section.id, patch)} /></div>
             }>
             <div className={styles.controls}>
@@ -308,13 +310,16 @@ export function CvDraftEditor({ initialDraft, initialPurposes, sources, author, 
           </select>
         </label>
         <p className="body-small" role="status">{purpose
-          ? `Matching About paragraphs appear first. Experience stays in date order. ${hasHighlights ? "Highlights follow your priority order and limit." : "No highlights match this purpose, so this version skips Highlights."}`
+          ? `The selected purpose sets the title, About and highlights. Experience stays in date order. ${hasHighlights ? "Highlights follow your priority order and limit." : "No highlights match this purpose, so this version skips Highlights."}`
           : purposes.length ? "Choose a purpose to preview a personalised CV. Your draft order stays unchanged." : "Add a purpose in the Purposes tab to preview a personalised CV."}</p>
       </div>
       <DraftPdf key={JSON.stringify([draft, purpose])} draft={draft} purpose={purpose?.id ?? ""} libraryVersion={libraryVersion} />
       <CvDraftPreview draft={preview} sources={sources} author={author} />
     </div> },
-    { id: "purposes", label: "Purposes", content: <CvPurposeManager initialPurposes={initialPurposes} onChange={setPurposes} /> },
+    { id: "purposes", label: "Purposes", content: <CvPurposeManager initialPurposes={purposes} achievements={draft.sections.filter(s => s.kind === "work").flatMap(s => s.entries.flatMap(entry => {
+      const source = getCvSource(s, entry, sources);
+      return source ? [source] : [];
+    }))} onChange={setPurposes} /> },
   ]} />
   </div>;
 }

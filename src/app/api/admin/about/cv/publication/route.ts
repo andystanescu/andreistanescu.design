@@ -33,7 +33,11 @@ export async function POST(request: Request) {
     }
     for (const kind of ["experience", "skills", "work"] as const) {
       const ids = new Set(draft.sections.filter(section => section.kind === kind).flatMap(section => section.entries.map(e => e.sourceId)));
-      sources[kind] = sources[kind].filter(source => ids.has(source.id));
+      if (kind === "work" && !draft.sections.some(section => section.kind === "work")) {
+        sources.work = sources.work.filter(item => sources.experience.some(role => role.id === item.experienceId));
+      } else {
+        sources[kind] = sources[kind].filter(source => ids.has(source.id));
+      }
     }
     const hasContent = draft.sections.some(section => section.entries.some(entry =>
       entry.sourceId ? sources[section.kind as keyof typeof sources]?.some(item => item.id === entry.sourceId)
@@ -41,7 +45,7 @@ export async function POST(request: Request) {
     if (!hasContent) return Response.json({ error: "Add CV content before publishing." }, { status: 400 });
     const publishedAt = new Date().toISOString();
     db.prepare("INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value")
-      .run(CV_PUBLICATION_KEY, JSON.stringify({ publishedAt, draft, ...libraries }));
+      .run(CV_PUBLICATION_KEY, JSON.stringify({ publishedAt, presentationVersion: 2, draft, ...libraries }));
     db.exec("COMMIT");
     return Response.json({ publishedAt });
   } catch {

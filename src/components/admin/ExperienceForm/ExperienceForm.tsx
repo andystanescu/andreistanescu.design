@@ -1,3 +1,5 @@
+import { achievementOptions } from "@/lib/cvAchievements";
+import { AchievementEditor } from "./AchievementEditor";
 import { SegmentedToggle } from "@/components/admin/SegmentedToggle/SegmentedToggle";
 import Link from "next/link";
 import type { AboutExperience } from "@/lib/about";
@@ -18,6 +20,7 @@ export function ExperienceForm({ action, item }: Props) {
     <label className={styles.field}><span className="label-small" style={{ color: "var(--text-secondary)" }}>Description</span><textarea className={styles.textarea} name="description" defaultValue={item?.description ?? ""} required /></label>
     <SegmentedToggle name="published" label="About page" onLabel="Show" offLabel="Hide" defaultChecked={item ? !!item.published : true} />
     <p className="body-small">The company remains available when connecting case study highlights to the CV.</p>
+    <AchievementEditor {...achievementOptions(item?.id)} />
     <div className={styles.formActions}><Link href="/admin/about-experiences" className={styles.tertiaryButton}>Cancel</Link><button type="submit" className={styles.submit}><span className="label-button">Save experience</span></button></div>
   </form>;
 }

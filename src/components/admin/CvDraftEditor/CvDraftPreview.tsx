@@ -1,4 +1,4 @@
-import { contactLabels, visibleCvSections, cvHighlightsForPreview, cvSectionKinds, type CvDraft, type CvEntry, type CvSection, type CvSources } from "@/lib/cvDraft";
+import { achievementsByRole, contactLabels, visibleCvSections, cvHighlightsForPreview, cvSectionKinds, type CvDraft, type CvEntry, type CvSection, type CvSources } from "@/lib/cvDraft";
 import styles from "./CvDraftEditor.module.css";
 
 export function getCvSource(section: CvSection, entry: CvEntry, sources: CvSources) {
@@ -20,8 +20,10 @@ export const manualFields = {
 
 type PreviewProps = { sources: CvSources; author: string };
 
-export function CvSectionPreview({ section, sources, author, update }: PreviewProps & {
+export function CvSectionPreview({ section, sources, author, update, roleItems, legacy }: PreviewProps & {
   section: CvSection;
+  legacy?: boolean;
+  roleItems?: ReturnType<typeof achievementsByRole>;
   update?: (change: Partial<CvSection>) => void;
 }) {
   const { kind, entries } = section;
@@ -101,6 +103,8 @@ export function CvSectionPreview({ section, sources, author, update }: PreviewPr
         const editable = update && !source && kind !== "about";
         const suffix = entries.length > 1 ? " " + (index + 1) : "";
         if (source && kind === "work") return <div key={entry.id} className={styles.stack}>
+          {source.experienceId && <strong>{source.title}</strong>}
+          {!legacy && source.context && <p className={styles.caption}>{source.context}</p>}
           <p>{source.description}</p>
           {details(entry, suffix)}
         </div>;
@@ -108,6 +112,8 @@ export function CvSectionPreview({ section, sources, author, update }: PreviewPr
           {(editable || title) && <strong>{editable ? field(titleLabel + suffix, title, 160, title => change(entry, { title })) : title}</strong>}
           {(context || editable) && <p className={`label-small ${styles.caption}`}>{editable ? field(contextLabel + suffix, context, 240, context => change(entry, { context })) : context}</p>}
           {source?.description && <p>{source.description}</p>}
+          {kind === "experience" && source && roleItems?.get(source.id)?.map(item =>
+            <p key={item.id}><strong>{item.title}</strong> — {item.description}</p>)}
           {details(entry, suffix)}
         </div>;
       })}
@@ -116,11 +122,12 @@ export function CvSectionPreview({ section, sources, author, update }: PreviewPr
 }
 
 export function CvDraftPreview({ draft, sources, author }: PreviewProps & { draft: CvDraft }) {
+  const roleItems = achievementsByRole(draft, sources);
   const sections = visibleCvSections(draft, sources, author);
   if (!sections.length) return null;
   return <div className={styles.pages} data-theme="light">
     <div className={`${styles.document} body-small`}>
-      {sections.map(section => <CvSectionPreview key={section.id} section={section} sources={sources} author={author} />)}
+      {sections.map(section => <CvSectionPreview legacy={draft.legacyPresentation} roleItems={roleItems} key={section.id} section={section} sources={sources} author={author} />)}
     </div>
   </div>;
 }

@@ -21,7 +21,7 @@ export default async function PublicCv({ searchParams }: { searchParams: Promise
   return <main className={styles.cv}>
     <nav aria-label="CV options">
       <Button href="/about" variant="tertiary">← About me</Button>
-      {purposes.length > 0 && <CvPurposeSelect purposes={purposes} selected={selected} />}
+      {purposes.length > 0 && <CvPurposeSelect purposes={purposes.map(({ id, name }) => ({ id, name }))} selected={selected} />}
       <Button href={pdf} download>{chosen ? "Download personalised PDF" : "Download PDF"}</Button>
     </nav>
     <header className={styles.intro}>
@@ -31,6 +31,6 @@ export default async function PublicCv({ searchParams }: { searchParams: Promise
     </header>
     <CvPreviewEvents selected={selected} />
     <PdfPreview className={styles.pdf} selected={selected} url={pdf} />
-    <CvDraftPreview draft={personaliseCv(draft, sources, selected)} sources={sources} author={author} />
+    <CvDraftPreview draft={personaliseCv(draft, sources, selected, chosen)} sources={sources} author={author} />
   </main>;
 }
