@@ -5,6 +5,7 @@ import { StatusBanner } from "@/components/admin/StatusBanner/StatusBanner";
 import { useEffect, useRef, useState } from "react";
 import { AdminIcon } from "@/components/admin/AdminIcon/AdminIcon";
 import type { LayoutPage, LayoutSection } from "@/lib/layoutDraft";
+import { LayoutPreview } from "./LayoutPreview";
 import styles from "./LayoutEditor.module.css";
 
 export function LayoutEditor({ page, initial, previewOnly = false }: { page: LayoutPage; initial: { sections: LayoutSection[]; revision: string }; previewOnly?: boolean }) {
@@ -13,23 +14,12 @@ export function LayoutEditor({ page, initial, previewOnly = false }: { page: Lay
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
   const [messageError, setMessageError] = useState(false);
-  const [device, setDevice] = useState(1440);
-  const [availableWidth, setAvailableWidth] = useState(700);
   const [ready, setReady] = useState(false);
   const [dragged, setDragged] = useState<string | null>(null);
   const frame = useRef<HTMLIFrameElement>(null);
-  const viewport = useRef<HTMLDivElement>(null);
   const dirty = JSON.stringify(draft) !== JSON.stringify(saved.sections);
-  const scale = Math.min(1, availableWidth / device);
   const sendDraft = () => frame.current?.contentWindow?.postMessage({ type: "layout-draft", page, sections: draft }, window.location.origin);
 
-  useEffect(() => {
-    const element = viewport.current;
-    if (!element) return;
-    const observer = new ResizeObserver(([entry]) => { if (entry.contentRect.width) setAvailableWidth(entry.contentRect.width); });
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, []);
   useEffect(() => {
     const receive = (event: MessageEvent) => {
       if (event.origin === window.location.origin && event.source === frame.current?.contentWindow && event.data?.type === "layout-ready") setReady(true);
@@ -73,7 +63,7 @@ export function LayoutEditor({ page, initial, previewOnly = false }: { page: Lay
     finally { setSaving(false); }
   }
   return <section className={styles.editor} aria-label="Layout preview editor">
-    <p>{previewOnly ? `Preview the saved ${page === "homepage" ? "homepage" : "About page"} at desktop and mobile sizes. Edit section order and visibility in the section content tab.` : "Drag sections or use the arrows. Changes appear in the preview and reach the website only when you save. Empty sections and sections for the other website mode may not render."}</p>
+    {!previewOnly && <p>Drag sections or use the arrows. Changes appear in the preview and reach the website only when you save. Empty sections and sections for the other website mode may not render.</p>}
     {!previewOnly && <div className={styles.actions}>
       <button type="button" className={styles.primary} disabled={!dirty || saving} onClick={save}>{saving ? "Saving…" : "Save layout"}</button>
       <button type="button" disabled={!dirty || saving} onClick={() => { setDraft(saved.sections); setMessageError(false); setMessage("Draft discarded. The saved layout remains on the website."); }}>Discard changes</button>
@@ -94,15 +84,13 @@ export function LayoutEditor({ page, initial, previewOnly = false }: { page: Lay
         {page === "about" && <p className={styles.note}>How I work · fixed closing section</p>}
         <p className={styles.note}>Footer · fixed</p>
       </fieldset>}
-      <div className={styles.preview}>
-        <div className={styles.actions}><button type="button" aria-pressed={device === 1440} onClick={() => setDevice(1440)}>Desktop</button><button type="button" aria-pressed={device === 390} onClick={() => setDevice(390)}>Mobile</button><span>{device}px · {Math.round(scale * 100)}%</span></div>
-        {!ready && <p role="status">Loading preview… If it does not load, check your admin session.</p>}
-        <div ref={viewport} className={styles.viewport}>
-          <div style={{ width: device * scale, height: 900 * scale, marginInline: "auto" }}>
-            <iframe ref={frame} title={`${page === "homepage" ? "Homepage" : "About"} layout preview`} src={`/admin/layout-preview/${page}`} onLoad={sendDraft} style={{ width: device, height: 900, transform: `scale(${scale})`, transformOrigin: "top left" }} />
-          </div>
-        </div>
-      </div>
+      <LayoutPreview
+        title={page === "homepage" ? "Homepage" : "About"}
+        src={`/admin/layout-preview/${page}`}
+        frameRef={frame}
+        onLoad={sendDraft}
+        ready={ready}
+      />
     </div>
   </section>;
 }

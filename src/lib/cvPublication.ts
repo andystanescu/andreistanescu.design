@@ -46,7 +46,7 @@ export function cvLibraries() {
     const role = roles.get(item.experienceId);
     if (!role) continue;
     const previous = legacy.get(item.id);
-    const source = { id: item.id, experienceId: role.id, title: item.title,
+    const source = { id: item.id, experienceId: role.id, title: item.title ?? "",
       context: role.context, description: item.description };
     if (previous) Object.assign(previous, source);
     else sources.work.push(source);

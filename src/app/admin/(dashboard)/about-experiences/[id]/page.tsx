@@ -9,5 +9,5 @@ export default async function EditAboutExperiencePage({ params }: { params: Prom
   const { id } = await params;
   const item = db.prepare("SELECT * FROM about_experiences WHERE id = ?").get(id) as AboutExperience | undefined;
   if (!item) notFound();
-  return <><h1 className="heading-01">Edit experience</h1><ExperienceForm action={`/api/admin/about-experiences/${item.id}`} item={item} /></>;
+  return <ExperienceForm action={`/api/admin/about-experiences/${item.id}`} item={item} />;
 }

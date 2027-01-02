@@ -36,7 +36,18 @@ export function AdminContentTabs({ tabs, initialTab, header }: { tabs: AdminCont
         ))}
       </div>
       </div>
-      {tabs.map((tab) => <section key={tab.id} id={`${idPrefix}-panel-${tab.id}`} role="tabpanel" hidden={active !== tab.id} aria-labelledby={`${idPrefix}-tab-${tab.id}`}>{tab.content}</section>)}
+      {tabs.map((tab) => <section key={tab.id} id={`${idPrefix}-panel-${tab.id}`} role="tabpanel" onInvalidCapture={event => {
+        const field = event.target;
+        if (!(field instanceof HTMLElement) || !field.closest("[hidden]")) return;
+        event.preventDefault();
+        if (field.closest("form")?.querySelector(":invalid") === field) {
+          setActive(tab.id);
+          requestAnimationFrame(() => {
+            field.focus();
+            if ("reportValidity" in field && typeof field.reportValidity === "function") field.reportValidity();
+          });
+        }
+      }} hidden={active !== tab.id} aria-labelledby={`${idPrefix}-tab-${tab.id}`}>{tab.content}</section>)}
     </div>
   );
 }

@@ -106,7 +106,7 @@ function Entries({ section, sources, oversized, roleItems, legacy }: { legacy?: 
         {paragraphs.map((value, i) => <Text key={i} orphans={2} widows={2} style={{ marginTop: 3 }}>{value}</Text>)}
         {role && source && roleItems.get(source.id)?.map(item =>
           <Text key={item.id} orphans={2} widows={2} style={{ marginTop: 4 }}>
-            <Text style={{ fontFamily: "Heading" }}>{item.title} — </Text>{item.description}
+            {item.title && <Text style={{ fontFamily: "Heading" }}>{item.title} — </Text>}{item.description}
           </Text>)}
       </View>);
     }

@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { AdminIcon } from "@/components/admin/AdminIcon/AdminIcon";
+import { ReorderableList } from "@/components/admin/ReorderableList/ReorderableList";
+import { ExperienceVisibility } from "@/components/admin/ExperienceForm/ExperienceVisibility";
 import { getAllExperiencesAdmin, getSection } from "@/lib/about";
 import { AboutAdminHeader } from "@/components/admin/AboutAdminHeader/AboutAdminHeader";
 import { EmptyState } from "@/components/EmptyState/EmptyState";
@@ -38,22 +40,27 @@ export default function AdminAboutExperiencesPage() {
         </form>
       )}
       {experiences.length === 0 ? <EmptyState variant="inline" title="No experiences yet" description="Add experience to the About page and CV." action={<Button variant="link" href="/admin/about-experiences/new">New experience</Button>} /> : (
-        <ul className={styles.list}>
-          {experiences.map((item) => (
-            <li key={item.id} className={styles.listItem}>
+        <ReorderableList
+          className={`${styles.list} ${styles.contentCardList}`}
+          itemClassName={styles.listItem}
+          items={experiences.map(item => ({
+            id: String(item.id),
+            editHref: `/admin/about-experiences/${item.id}`,
+            node: <>
               <div className={styles.listItemMeta}>
-                <p className="body-default">{item.job_title} — {item.company_name}{!item.published && <span className={styles.unpublished}> — hidden on About page</span>}</p>
+                <p className="body-default">{item.job_title} — {item.company_name}</p>
                 <p className="body-small">{item.start_date} — {item.end_date || "Present"}</p>
               </div>
               <div className={styles.listItemActions}>
-                <Link href={`/admin/about-experiences/${item.id}`} className={styles.editLink} aria-label="Edit experience" title="Edit experience"><AdminIcon name="action-edit" /></Link>
+                <Link href={`/admin/about-experiences/${item.id}`} className={styles.editLink} aria-label={`Edit ${item.job_title} at ${item.company_name}`} title="Edit experience"><AdminIcon name="action-edit" /></Link>
                 <form action={`/api/admin/about-experiences/${item.id}/delete`} method="POST" className={styles.deleteForm}>
                   <button type="submit" className={styles.deleteButton} aria-label="Delete experience" title="Delete experience"><AdminIcon name="action-delete" /></button>
                 </form>
+                <ExperienceVisibility id={item.id} visible={Boolean(item.published)} label={`Show ${item.job_title} at ${item.company_name} on About`} />
               </div>
-            </li>
-          ))}
-        </ul>
+            </>,
+          }))}
+        />
       )}
     </>
   );

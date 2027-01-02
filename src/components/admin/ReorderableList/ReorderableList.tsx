@@ -64,7 +64,8 @@ export function ReorderableList({
   // that only closed over the state value would silently miss that first
   // dragover (read stale null) and never start the reorder.
   const [dragId, setDragId] = useState<string | null>(null);
-  const items = controlled && !dragId ? initialItems : localItems;
+  const canReorder = Boolean(reorderUrl || onReorder);
+  const items = !canReorder || (controlled && !dragId) ? initialItems : localItems;
   const dragIdRef = useRef<string | null>(null);
   const [, startTransition] = useTransition();
   const listRef = useRef<HTMLUListElement>(null);
@@ -174,25 +175,26 @@ export function ReorderableList({
         <li
           key={item.id}
           data-item-id={item.id}
-          draggable={!item.editHref && !handleOnly}
-          onDragStart={(e) => handleDragStart(e, item.id)}
+          draggable={canReorder && !item.editHref && !handleOnly}
+          onDragStart={canReorder ? (e) => handleDragStart(e, item.id) : undefined}
           onClick={(e) => {
             if (!item.editHref || dragIdRef.current || !(e.target instanceof Element) || e.target.closest("a, button, input, select, textarea, form, [data-reorder-handle]")) return;
             router.push(item.editHref);
           }}
           onDragOver={(e) => {
+            if (!canReorder) return;
             e.preventDefault();
             moveDragged(item.id);
           }}
           onDragEnd={handleDragEnd}
-          onDrop={handleDrop}
-          className={`${itemClassName ?? ""} ${styles.draggableRow} ${item.editHref ? styles.editableRow : ""} ${
+          onDrop={canReorder ? handleDrop : undefined}
+          className={`${itemClassName ?? ""} ${canReorder ? styles.draggableRow : ""} ${item.editHref ? styles.editableRow : ""} ${
             dragId === item.id ? styles.dragging : ""
           }`}
         >
-          <span className={styles.handle} aria-hidden="true" title="Drag to reorder" data-reorder-handle draggable={Boolean(item.editHref || handleOnly)}>
+          {canReorder && <span className={styles.handle} aria-hidden="true" title="Drag to reorder" data-reorder-handle draggable={Boolean(item.editHref || handleOnly)}>
             ⠿
-          </span>
+          </span>}
           {item.node}
         </li>
       ))}

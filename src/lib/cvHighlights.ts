@@ -45,7 +45,7 @@ export function readCvHighlights(value: string | null | undefined): CvHighlight[
   try { return parseCvHighlights(JSON.parse(value || "[]")); } catch { return []; }
 }
 
-export type Achievement = { id: string; title: string; description: string; caseStudyId?: number };
+export type Achievement = { id: string; title?: string; description: string; caseStudyId?: number };
 export type RoleAchievement = Achievement & { experienceId: string };
 
 function isAchievementId(value: unknown): value is string {
@@ -57,11 +57,11 @@ export function parseAchievements(value: unknown): Achievement[] {
   const seen = new Set<string>();
   return value.map(item => {
     const { id, title, description, caseStudyId } = item ?? {};
-    if (!isAchievementId(id) || seen.has(id) || typeof title !== "string" || !title.trim() || title.length > 160 ||
+    if (!isAchievementId(id) || seen.has(id) || (title !== undefined && (typeof title !== "string" || title.length > 160)) ||
         typeof description !== "string" || !description.trim() || description.length > 5000 ||
-        (caseStudyId !== undefined && (!Number.isSafeInteger(caseStudyId) || caseStudyId < 1))) throw new Error("Check each achievement title, description and case study.");
+        (caseStudyId !== undefined && (!Number.isSafeInteger(caseStudyId) || caseStudyId < 1))) throw new Error("Check each achievement description and case study.");
     seen.add(id);
-    return { id, title: title.trim(), description: description.trim(), ...(caseStudyId ? { caseStudyId } : {}) };
+    return { id, ...(title?.trim() ? { title: title.trim() } : {}), description: description.trim(), ...(caseStudyId ? { caseStudyId } : {}) };
   });
 }
 

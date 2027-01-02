@@ -34,7 +34,7 @@ export function achievementOptions(roleId?: number) {
     studies: studies.map(({ id, title }) => ({ id, title })),
     pending: studies.filter(study => study.published).flatMap(study =>
       readCvHighlights(study.cv_highlights).filter(h => h.text).map(h => ({
-        id: "study:" + study.id + ":" + h.id, caseStudyId: study.id, title: "", description: h.text,
+        id: "study:" + study.id + ":" + h.id, caseStudyId: study.id, description: h.text,
       })).filter(item => !assigned.has(item.id))),
   };
 }

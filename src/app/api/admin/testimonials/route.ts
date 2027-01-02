@@ -27,8 +27,8 @@ export async function POST(request: Request) {
     const title = String(form.get("title_company") ?? "").trim();
     const source = String(form.get("source") ?? "").trim();
     if (!testimonial || !name || name.length > 200 || title.length > 300 || source.length > 1000) return relativeRedirect("/admin/testimonials?error=Enter+a+testimonial+and+name.");
-    if (id) db.prepare("UPDATE testimonials SET testimonial = ?, name = ?, title_company = ?, source = ?, published = ? WHERE id = ?").run(testimonial, name, title, source, Number(form.has("published")), id);
-    else db.prepare("INSERT INTO testimonials(testimonial, name, title_company, source, published, position) VALUES (?, ?, ?, ?, ?, (SELECT COALESCE(MAX(position), -1) + 1 FROM testimonials))").run(testimonial, name, title, source, Number(form.has("published")));
+    if (id) db.prepare("UPDATE testimonials SET testimonial = ?, name = ?, title_company = ?, source = ? WHERE id = ?").run(testimonial, name, title, source, id);
+    else db.prepare("INSERT INTO testimonials(testimonial, name, title_company, source, published, position) VALUES (?, ?, ?, ?, ?, (SELECT COALESCE(MAX(position), -1) + 1 FROM testimonials))").run(testimonial, name, title, source, 0);
   } else return new Response("Invalid action", { status: 400 });
   return relativeRedirect("/admin/testimonials");
 }

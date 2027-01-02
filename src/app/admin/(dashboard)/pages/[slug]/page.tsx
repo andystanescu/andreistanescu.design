@@ -4,8 +4,10 @@ import { DEDICATED_PAGE_PATHS, getPage } from "@/lib/pages";
 import { RichTextEditor } from "@/components/admin/RichTextEditor/RichTextEditor";
 import { MetadataFields } from "@/components/admin/MetadataFields/MetadataFields";
 import { AdminContentTabs } from "@/components/admin/AdminContentTabs/AdminContentTabs";
+import { PageSettingsActions } from "@/components/admin/PageSettingsForm/PageSettingsForm";
 import { getSettings } from "@/lib/settings";
 import { getContactContent } from "@/lib/contactPageContent";
+import { LayoutPreview } from "@/components/admin/LayoutEditor/LayoutPreview";
 import { ContactContentEditor } from "@/components/admin/ContactContentEditor/ContactContentEditor";
 import { getTestimonials } from "@/lib/testimonials";
 import styles from "../../admin.module.css";
@@ -33,14 +35,22 @@ export default async function EditPagePage({
   return (
     <>
       {error && <p style={{ color: "var(--border-error)" }}>{error}</p>}
-      <form
+      <form id="page-settings"
         className={`${styles.form} ${contactSettings ? styles.contactPageForm : ""}`}
         action={`/api/admin/pages/${page.slug}`}
         method="POST"
       >
         {dedicatedPath && <input type="hidden" name="redirect" value={dedicatedPath} />}
-        <AdminContentTabs header={<div className={styles.pageHeader}><h1 className="heading-01">{contactSettings ? "Contact" : `Edit page: ${page.title}`}</h1>{contactSettings && <p className={`body-small ${styles.helper}`}>Edit each section in its live preview. Reorder sections with the handle or arrows. The hero stays at the top.</p>}</div>} initialTab={contactSettings ? "contact-content" : undefined} tabs={[
-          ...(contactSettings ? [{ id: "layout", label: "Layout preview", content: <div className={styles.panel}><p className="body-small">Preview of the saved contact page.</p><iframe title="Contact page layout preview" src="/contact" tabIndex={-1} style={{ width: "100%", height: 640, border: "1px solid var(--border-default)", pointerEvents: "none" }} /></div> }, { id: "contact-content", label: "Sections", content: <ContactContentEditor initial={getContactContent()} author={contactSettings.author_name} photo={contactSettings.about_hero_image} testimonials={getTestimonials().map((item) => ({ ...item }))} /> }] : []),
+        <AdminContentTabs header={
+          <header className={styles.pageHeader}>
+            <div>
+              <h1 className="heading-01">{contactSettings ? "Contact" : `Edit page: ${page.title}`}</h1>
+              {contactSettings && <p className={`body-small ${styles.helper}`}>Edit each section in its live preview. Reorder sections with the handle or arrows. The hero stays at the top.</p>}
+            </div>
+            <PageSettingsActions redirect={dedicatedPath || "/admin/pages"} />
+          </header>
+        } initialTab={contactSettings ? "contact-content" : undefined} tabs={[
+          ...(contactSettings ? [{ id: "layout", label: "Layout preview", content: <LayoutPreview title="Contact page" src="/contact" /> }, { id: "contact-content", label: "Sections", content: <ContactContentEditor initial={getContactContent()} author={contactSettings.author_name} photo={contactSettings.about_hero_image} testimonials={getTestimonials().map((item) => ({ ...item }))} /> }] : []),
           { id: "details", label: "Details", content: <div>
         <label className={styles.field}>
           <span className="label-small" style={{ color: "var(--text-secondary)" }}>
@@ -103,13 +113,6 @@ export default async function EditPagePage({
             <label className={styles.field}><span className="label-small" style={{ color: "var(--text-secondary)" }}>Confirmation message: body</span><textarea name="confirmation_body" defaultValue={contactSettings.confirmation_body} className={styles.textarea} /></label>
           </div> }] : []),
         ]} />
-
-        <div className={styles.formActions}>
-          <a href={dedicatedPath || "/admin/pages"} className={styles.tertiaryButton}>Cancel</a>
-          <button type="submit" className={styles.submit}>
-            <span className="label-button">Save changes</span>
-          </button>
-        </div>
       </form>
     </>
   );

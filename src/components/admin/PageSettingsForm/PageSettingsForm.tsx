@@ -6,6 +6,17 @@ import styles from "@/app/admin/(dashboard)/admin.module.css";
 import { MetadataFields } from "@/components/admin/MetadataFields/MetadataFields";
 import { AdminContentTabs } from "@/components/admin/AdminContentTabs/AdminContentTabs";
 
+export function PageSettingsActions({ redirect }: { redirect: string }) {
+  return (
+    <div className={styles.formActions}>
+      <a href={redirect} className={styles.tertiaryButton}>Cancel</a>
+      <button type="submit" form="page-settings" className={styles.submit}>
+        <span className="label-button">Save changes</span>
+      </button>
+    </div>
+  );
+}
+
 type PageSettingsFormProps = {
   page: Page;
   error?: string;
@@ -32,7 +43,7 @@ export function PageSettingsForm({ page, error, redirect, note }: PageSettingsFo
         </p>
       )}
       {error && <p style={{ color: "var(--border-error)" }}>{error}</p>}
-      <form className={styles.form} action={`/api/admin/pages/${page.slug}`} method="POST">
+      <form id="page-settings" className={styles.form} action={`/api/admin/pages/${page.slug}`} method="POST">
         <input type="hidden" name="redirect" value={redirect} />
 
         <AdminContentTabs tabs={[
@@ -129,13 +140,6 @@ export function PageSettingsForm({ page, error, redirect, note }: PageSettingsFo
         </div> },
           { id: "metadata", label: "Metadata and SEO", content: <div className={styles.field}><span className="label-eyebrow">Metadata and SEO</span><MetadataFields values={page} /></div> },
         ]} />
-
-        <div className={styles.formActions}>
-          <a href={redirect} className={styles.tertiaryButton}>Cancel</a>
-          <button type="submit" className={styles.submit}>
-            <span className="label-button">Save changes</span>
-          </button>
-        </div>
       </form>
     </>
   );

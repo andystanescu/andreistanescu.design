@@ -25,3 +25,10 @@ test("achievement identities survive edits and purpose lists preserve ranked ref
   assert.deepEqual(parseCvPurposes([{ ...purpose, about: " ", title: "extra" }]), [purpose]);
   assert.throws(() => parseCvPurposes([{ ...purpose, achievementIds: ["abc","abc"] }]));
 });
+
+test("achievements require a description but preserve optional supporting references and old titles", () => {
+  const entry = { id: "a", description: "Improved completion", caseStudyId: 3 };
+  assert.deepEqual(parseAchievements([entry]), [entry]);
+  assert.deepEqual(parseAchievements([{ ...entry, title: "" }]), [entry]);
+  assert.throws(() => parseAchievements([{ ...entry, description: " " }]));
+});

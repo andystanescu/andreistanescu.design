@@ -103,7 +103,7 @@ export function CvSectionPreview({ section, sources, author, update, roleItems, 
         const editable = update && !source && kind !== "about";
         const suffix = entries.length > 1 ? " " + (index + 1) : "";
         if (source && kind === "work") return <div key={entry.id} className={styles.stack}>
-          {source.experienceId && <strong>{source.title}</strong>}
+          {source.experienceId && source.title && <strong>{source.title}</strong>}
           {!legacy && source.context && <p className={styles.caption}>{source.context}</p>}
           <p>{source.description}</p>
           {details(entry, suffix)}
@@ -113,7 +113,7 @@ export function CvSectionPreview({ section, sources, author, update, roleItems, 
           {(context || editable) && <p className={`label-small ${styles.caption}`}>{editable ? field(contextLabel + suffix, context, 240, context => change(entry, { context })) : context}</p>}
           {source?.description && <p>{source.description}</p>}
           {kind === "experience" && source && roleItems?.get(source.id)?.map(item =>
-            <p key={item.id}><strong>{item.title}</strong> — {item.description}</p>)}
+            <p key={item.id}>{item.title && <><strong>{item.title}</strong> — </>}{item.description}</p>)}
           {details(entry, suffix)}
         </div>;
       })}

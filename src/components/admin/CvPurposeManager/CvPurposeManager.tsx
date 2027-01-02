@@ -72,6 +72,6 @@ export function CvPurposeManager({ initialPurposes, achievements = [], previewOn
 }
 
 function label(item: CvSource) {
-  return item.experienceId ? [item.title, item.context].filter(Boolean).join(" — ")
+  return item.experienceId ? [item.title || item.description, item.context].filter(Boolean).join(" — ")
     : "Needs assignment · " + item.title + " — " + item.description;
 }

@@ -170,7 +170,7 @@ export function CvDraftEditor({ initialDraft, initialPurposes, sources, author, 
               {!single && <div className={styles.header}>
                 <div className={styles.entryLabel}>
                   {section.kind === "work" && !entry.excluded && source && <span className="label-small">{shown.has(entry.id) ? "In CV" : "Beyond limit"}</span>}
-                  <strong>{source?.title || entry.title || `Entry ${entryIndex + 1}`}</strong>
+                  <strong>{source?.title || source?.context || entry.title || `Entry ${entryIndex + 1}`}</strong>
                   {source && <p className="body-small">{section.kind === "work" ? source.description : [source.context, source.dates, source.group].filter(Boolean).join(" · ")}</p>}
                 </div>
                 {section.kind === "work" && <div className={styles.actions}>
@@ -178,7 +178,7 @@ export function CvDraftEditor({ initialDraft, initialPurposes, sources, author, 
                   <button type="button" className={admin.tertiaryButton} disabled={entryIndex === section.entries.length - 1} aria-label={`Move highlight ${entryIndex + 1} down`} onClick={() => moveHighlight(entryIndex, 1)}><AdminIcon name="direction-arrow-down" /></button>
                 </div>}
                 {linkedKind && (!entry.sourceId || source) && <SegmentedToggle
-                  label={`Include ${source?.title || entry.title || "entry"} in CV, item ${entryIndex + 1}`}
+                  label={`Include ${source?.title || source?.context || entry.title || "entry"} in CV, item ${entryIndex + 1}`}
                   hideLabel onLabel="Include" offLabel="Exclude" checked={!entry.excluded}
                   onCheckedChange={included => updateEntry(section, entry.id, { excluded: included ? undefined : true })}
                 />}

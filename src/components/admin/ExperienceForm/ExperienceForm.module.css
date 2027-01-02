@@ -1,0 +1,13 @@
+.pair {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: var(--space-300);
+  align-items: end;
+}
+
+.details input,
+.details textarea {
+  min-width: 0;
+  max-width: none;
+}

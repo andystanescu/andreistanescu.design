@@ -17,6 +17,17 @@
 .rowControls input { accent-color: var(--accent-foundation); }
 .note { display: block; font-size: 13px; color: var(--text-tertiary); margin-block: var(--space-100); }
 .preview { min-width: 0; display: grid; gap: var(--space-200); }
-.viewport { overflow: hidden; width: 100%; background: var(--bg-subtle); border: 1px solid var(--border-default); }
-.viewport iframe { display: block; border: 0; background: var(--bg-canvas); max-width: none; }
+.viewport {
+  width: 100%;
+  min-width: 0;
+  height: max(calc(var(--space-1600) * 2), var(--preview-height, 60dvh));
+  container-type: size;
+}
+.canvas {
+  margin-inline: auto;
+  overflow: hidden;
+  background: var(--bg-canvas);
+  box-shadow: var(--shadow-level-2, 0 12px 24px color-mix(in srgb, var(--text-primary) 10%, transparent), 0 4px 8px color-mix(in srgb, var(--text-primary) 12%, transparent));
+}
+.canvas iframe { display: block; border: 0; max-width: none; transform-origin: top left; }
 @media(max-width:1100px) { .workspace { grid-template-columns: minmax(0, 1fr); } }
